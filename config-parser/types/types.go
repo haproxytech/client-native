@@ -1549,6 +1549,11 @@ type DefaultBind struct {
 //test:ok:source 192.168.1.200 usesrc 192.168.1.201
 //test:ok:source 192.168.1.200 usesrc hdr_ip(hdr)
 //test:ok:source 192.168.1.200 usesrc hdr_ip(hdr,occ)
+//test:ok:source [2001:0cb0:0000:0000:0fc0:0000:0000:0abc]
+//test:ok:source [2001:0cb0::0abc]:8000
+//test:ok:source ipv6@[2001:0cb0::0abc]:8000
+//test:ok:source ipv6@[2001:0cb0::0abc]
+//test:ok:source 10.0.0.1 usesrc [2001:0cb0::0abc]:8000
 //test:fail:source 192.168.1.200 interface
 //test:fail:source 192.168.1.200 usesrc
 //test:fail:source

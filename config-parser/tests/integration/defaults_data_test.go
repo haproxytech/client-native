@@ -1189,6 +1189,26 @@ const defaults_source1921681200usesrchdriphdroc = `
 defaults test
   source 192.168.1.200 usesrc hdr_ip(hdr,occ)
 `
+const defaults_source20010cb0000000000fc0000000 = `
+defaults test
+  source [2001:0cb0:0000:0000:0fc0:0000:0000:0abc]
+`
+const defaults_source20010cb00abc8000 = `
+defaults test
+  source [2001:0cb0::0abc]:8000
+`
+const defaults_sourceipv620010cb00abc8000 = `
+defaults test
+  source ipv6@[2001:0cb0::0abc]:8000
+`
+const defaults_sourceipv620010cb00abc = `
+defaults test
+  source ipv6@[2001:0cb0::0abc]
+`
+const defaults_source10001usesrc20010cb00abc800 = `
+defaults test
+  source 10.0.0.1 usesrc [2001:0cb0::0abc]:8000
+`
 const defaults_optionoriginalto = `
 defaults test
   option originalto
