@@ -349,7 +349,7 @@ func parseOcspUpdateOptions(p parser.Parser) (*models.OcspUpdateOptions, error) 
 	if err != nil {
 		return nil, err
 	}
-	address, port := ParseAddress(addressPort)
+	address, port := common.ParseAddress(addressPort)
 	if address != "" {
 		isEmpty = false
 		options.Httpproxy = &models.OcspUpdateOptionsHttpproxy{}
