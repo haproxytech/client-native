@@ -2073,6 +2073,26 @@ const backend_source1921681200usesrchdriphdroc = `
 backend test
   source 192.168.1.200 usesrc hdr_ip(hdr,occ)
 `
+const backend_source20010cb0000000000fc0000000 = `
+backend test
+  source [2001:0cb0:0000:0000:0fc0:0000:0000:0abc]
+`
+const backend_source20010cb00abc8000 = `
+backend test
+  source [2001:0cb0::0abc]:8000
+`
+const backend_sourceipv620010cb00abc8000 = `
+backend test
+  source ipv6@[2001:0cb0::0abc]:8000
+`
+const backend_sourceipv620010cb00abc = `
+backend test
+  source ipv6@[2001:0cb0::0abc]
+`
+const backend_source10001usesrc20010cb00abc800 = `
+backend test
+  source 10.0.0.1 usesrc [2001:0cb0::0abc]:8000
+`
 const backend_optionoriginalto = `
 backend test
   option originalto
