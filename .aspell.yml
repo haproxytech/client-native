@@ -250,3 +250,4 @@ allowed:
   - gocognit
   - nolint
   - healtcheck
+  - abns
