@@ -232,3 +232,12 @@ allowed:
   - dereferences
   - gosentry
   - libafl
+  - reparse
+  - reparsing
+  - tokenization
+  - untrusted
+  - allowlist
+  - gocognit
+  - nolint
+  - healtcheck
+  - abns
