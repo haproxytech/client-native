@@ -165,24 +165,29 @@ func ParseMapEntries(output string, hasID bool) models.MapEntries {
 
 // parseMapEntry parses one entry in one map file/runtime and returns it structured
 func parseMapEntry(line string, hasID bool) *models.MapEntry {
-	if line == "" || strings.HasPrefix(strings.TrimSpace(line), "#") {
+	line = strings.TrimSpace(line)
+	if line == "" || strings.HasPrefix(line, "#") {
 		return nil
 	}
 
 	parts := strings.Fields(line)
-	if len(parts) < 2 {
-		return nil
+	m := &models.MapEntry{}
+
+	if hasID {
+		if len(parts) < 3 {
+			return nil
+		}
+		m.ID = parts[0]
+		m.Key = parts[1]
+		m.Value = strings.Join(parts[2:], " ")
+	} else {
+		if len(parts) < 2 {
+			return nil
+		}
+		m.Key = parts[0]
+		m.Value = strings.Join(parts[1:], " ")
 	}
 
-	m := &models.MapEntry{}
-	if hasID {
-		m.ID = parts[0] // map entries from runtime have ID
-		m.Key = parts[1]
-		m.Value = parts[2]
-	} else {
-		m.Key = parts[0] // map entries from file
-		m.Value = parts[1]
-	}
 	return m
 }
 
