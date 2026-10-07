@@ -199,13 +199,42 @@ func parseMapEntriesFromFile(inputFile io.Reader, hasID bool) models.MapEntries 
 	return me
 }
 
+// escapeRuntimeArg escapes an argument so that HAProxy's runtime CLI consumes it
+// as a single token. The runtime CLI splits arguments on unescaped spaces and
+// tabs and only understands backslash escapes (there is no quoting), so spaces,
+// tabs and backslashes must be escaped. Newlines terminate the command and
+// cannot be represented inside one argument, so they are rejected.
+func escapeRuntimeArg(arg string) (string, error) {
+	if strings.ContainsAny(arg, "\r\n") {
+		return "", ErrRuntimeInvalidChar
+	}
+	var b strings.Builder
+	b.Grow(len(arg))
+	for i := range len(arg) {
+		switch arg[i] {
+		case '\\', ' ', '\t':
+			b.WriteByte('\\')
+		}
+		b.WriteByte(arg[i])
+	}
+	return b.String(), nil
+}
+
 // AddMapEntry adds an entry into the map file
 func (s *SingleRuntime) AddMapEntry(name, key, value string) error {
 	m, _ := s.GetMapEntry(name, key)
 	if m != nil {
 		return fmt.Errorf("%w", native_errors.ErrAlreadyExists)
 	}
-	cmd := fmt.Sprintf("add map %s %s %s", name, key, value)
+	eKey, err := escapeRuntimeArg(key)
+	if err != nil {
+		return err
+	}
+	eValue, err := escapeRuntimeArg(value)
+	if err != nil {
+		return err
+	}
+	cmd := fmt.Sprintf("add map %s %s %s", name, eKey, eValue)
 	if err := s.Execute(cmd); err != nil {
 		return fmt.Errorf("%s %w", err.Error(), native_errors.ErrGeneral)
 	}
@@ -218,7 +247,15 @@ func (s *SingleRuntime) AddMapEntryVersioned(version, name, key, value string) e
 	if m != nil {
 		return fmt.Errorf("%w", native_errors.ErrAlreadyExists)
 	}
-	cmd := fmt.Sprintf("add map @%s %s %s %s", version, name, key, value)
+	eKey, err := escapeRuntimeArg(key)
+	if err != nil {
+		return err
+	}
+	eValue, err := escapeRuntimeArg(value)
+	if err != nil {
+		return err
+	}
+	cmd := fmt.Sprintf("add map @%s %s %s %s", version, name, eKey, eValue)
 	if err := s.Execute(cmd); err != nil {
 		return fmt.Errorf("%s %w", err.Error(), native_errors.ErrGeneral)
 	}
@@ -278,7 +315,11 @@ func (s *SingleRuntime) CommitMap(version, name string) error {
 
 // GetMapEntry returns one map runtime setting
 func (s *SingleRuntime) GetMapEntry(name, id string) (*models.MapEntry, error) {
-	cmd := fmt.Sprintf("get map %s %s", name, id)
+	eKey, err := escapeRuntimeArg(id)
+	if err != nil {
+		return nil, err
+	}
+	cmd := fmt.Sprintf("get map %s %s", name, eKey)
 	response, err := s.ExecuteWithResponse(cmd)
 	if err != nil {
 		return nil, fmt.Errorf("%s %w", err.Error(), native_errors.ErrNotFound)
@@ -308,7 +349,15 @@ func (s *SingleRuntime) GetMapEntry(name, id string) (*models.MapEntry, error) {
 
 // SetMapEntry replaces the value corresponding to each id in a map
 func (s *SingleRuntime) SetMapEntry(name, id, value string) error {
-	cmd := fmt.Sprintf("set map %s %s %s", name, id, value)
+	eKey, err := escapeRuntimeArg(id)
+	if err != nil {
+		return err
+	}
+	eValue, err := escapeRuntimeArg(value)
+	if err != nil {
+		return err
+	}
+	cmd := fmt.Sprintf("set map %s %s %s", name, eKey, eValue)
 	if err := s.Execute(cmd); err != nil {
 		return fmt.Errorf("%s %w", err.Error(), native_errors.ErrNotFound)
 	}
@@ -317,7 +366,11 @@ func (s *SingleRuntime) SetMapEntry(name, id, value string) error {
 
 // DeleteMapEntry deletes all the map entries from the map by its id
 func (s *SingleRuntime) DeleteMapEntry(name, id string) error {
-	cmd := fmt.Sprintf("del map %s %s", name, id)
+	eKey, err := escapeRuntimeArg(id)
+	if err != nil {
+		return err
+	}
+	cmd := fmt.Sprintf("del map %s %s", name, eKey)
 	if err := s.Execute(cmd); err != nil {
 		return fmt.Errorf("%s %w", err.Error(), native_errors.ErrNotFound)
 	}
