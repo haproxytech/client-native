@@ -15,6 +15,7 @@
 package runtime
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 
@@ -28,4 +29,154 @@ func TestParseMapEntriesFromFileLongLine(t *testing.T) {
 	require.Len(t, entries, 3)
 	require.True(t, entries[1].Value == long, "long value changed")
 	require.Equal(t, &models.MapEntry{Key: "c", Value: "3"}, entries[2])
+}
+
+// mapCommands filters the mock's recorded commands down to the map runtime
+// commands, ignoring startup probes such as the initial "help" sent by Init.
+func mapCommands(cmds []string) []string {
+	var out []string
+	for _, c := range cmds {
+		for _, p := range []string{"add map ", "set map ", "del map ", "get map "} {
+			if strings.HasPrefix(c, p) {
+				out = append(out, c)
+				break
+			}
+		}
+	}
+	return out
+}
+
+func TestEscapeRuntimeArg(t *testing.T) {
+	tests := []struct {
+		name    string
+		in      string
+		want    string
+		wantErr bool
+	}{
+		{name: "plain", in: "plain", want: "plain"},
+		{name: "spaces", in: "value with spaces", want: `value\ with\ spaces`},
+		{name: "tab", in: "a\tb", want: "a\\\tb"},
+		{name: "backslash", in: `back\slash`, want: `back\\slash`},
+		{name: "newline rejected", in: "a\nb", wantErr: true},
+		{name: "carriage return rejected", in: "a\rb", wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := escapeRuntimeArg(tt.in)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("escapeRuntimeArg(%q) error = %v, wantErr %v", tt.in, err, tt.wantErr)
+			}
+			if got != tt.want {
+				t.Errorf("escapeRuntimeArg(%q) = %q, want %q", tt.in, got, tt.want)
+			}
+		})
+	}
+}
+
+// Runtime add map/set map get key and value as single CLI tokens. Spaces must be
+// backslash-escaped or HAProxy truncates the value at the first space.
+func TestAddMapEntryEscapesKeyAndValue(t *testing.T) {
+	haProxy := NewHAProxyMock(t)
+	haProxy.Start()
+	defer haProxy.Stop()
+
+	const name = "/etc/haproxy/maps/hosts.map"
+	haProxy.SetResponses(&map[string]string{
+		// not found -> no existing entry, AddMapEntry proceeds
+		"get map " + name + " my\\ key\n": "",
+	})
+
+	s := &SingleRuntime{}
+	if err := s.Init(haProxy.Addr().String(), -1, -1); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := s.AddMapEntry(name, "my key", "value with spaces"); err != nil {
+		t.Fatalf("AddMapEntry() error = %v", err)
+	}
+
+	want := []string{
+		"get map " + name + " my\\ key\n",
+		"add map " + name + " my\\ key value\\ with\\ spaces\n",
+	}
+	if got := mapCommands(haProxy.Commands()); !reflect.DeepEqual(got, want) {
+		t.Errorf("commands = %q, want %q", got, want)
+	}
+}
+
+func TestSetDeleteGetMapEntryEscapeKeyAndValue(t *testing.T) {
+	haProxy := NewHAProxyMock(t)
+	haProxy.Start()
+	defer haProxy.Stop()
+
+	const name = "/etc/haproxy/maps/hosts.map"
+	haProxy.SetResponses(&map[string]string{
+		"get map " + name + " my\\ key\n": "key=my key, value=old\n",
+	})
+
+	s := &SingleRuntime{}
+	if err := s.Init(haProxy.Addr().String(), -1, -1); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := s.SetMapEntry(name, "my key", "value with spaces"); err != nil {
+		t.Fatalf("SetMapEntry() error = %v", err)
+	}
+	if err := s.DeleteMapEntry(name, "my key"); err != nil {
+		t.Fatalf("DeleteMapEntry() error = %v", err)
+	}
+	e, err := s.GetMapEntry(name, "my key")
+	if err != nil {
+		t.Fatalf("GetMapEntry() error = %v", err)
+	}
+	if e.Key != "my key" || e.Value != "old" {
+		t.Errorf("GetMapEntry() = %#v, want my key -> old", e)
+	}
+
+	want := []string{
+		"set map " + name + " my\\ key value\\ with\\ spaces\n",
+		"del map " + name + " my\\ key\n",
+		"get map " + name + " my\\ key\n",
+	}
+	if got := mapCommands(haProxy.Commands()); !reflect.DeepEqual(got, want) {
+		t.Errorf("commands = %q, want %q", got, want)
+	}
+}
+
+// A plain single-token key/value must produce exactly the legacy command, i.e.
+// escaping is a no-op when there is nothing to escape.
+func TestSingleWordMapEntryCommandsUnchanged(t *testing.T) {
+	haProxy := NewHAProxyMock(t)
+	haProxy.Start()
+	defer haProxy.Stop()
+
+	const name = "/etc/haproxy/maps/hosts.map"
+	haProxy.SetResponses(&map[string]string{
+		"get map " + name + " key1\n": "",
+	})
+
+	s := &SingleRuntime{}
+	if err := s.Init(haProxy.Addr().String(), -1, -1); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := s.AddMapEntry(name, "key1", "value1"); err != nil {
+		t.Fatalf("AddMapEntry() error = %v", err)
+	}
+	if err := s.SetMapEntry(name, "key1", "value2"); err != nil {
+		t.Fatalf("SetMapEntry() error = %v", err)
+	}
+	if err := s.DeleteMapEntry(name, "key1"); err != nil {
+		t.Fatalf("DeleteMapEntry() error = %v", err)
+	}
+
+	want := []string{
+		"get map " + name + " key1\n",
+		"add map " + name + " key1 value1\n",
+		"set map " + name + " key1 value2\n",
+		"del map " + name + " key1\n",
+	}
+	if got := mapCommands(haProxy.Commands()); !reflect.DeepEqual(got, want) {
+		t.Errorf("commands = %q, want %q", got, want)
+	}
 }

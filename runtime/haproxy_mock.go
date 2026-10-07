@@ -15,6 +15,7 @@ import (
 type HAProxyMock struct {
 	net.Listener
 	responses map[string]string
+	commands  []string
 	t         *testing.T
 
 	mu      sync.RWMutex
@@ -71,6 +72,14 @@ func (haproxy *HAProxyMock) getResponses() map[string]string {
 	return haproxy.responses
 }
 
+// Commands returns a copy of the commands received by the mock so far.
+func (haproxy *HAProxyMock) Commands() []string {
+	haproxy.mu.RLock()
+	defer haproxy.mu.RUnlock()
+
+	return append([]string(nil), haproxy.commands...)
+}
+
 // setRunning sets the running state of the mock, safe for concurrent use
 func (haproxy *HAProxyMock) setRunning(running bool) {
 	haproxy.mu.Lock()
@@ -109,6 +118,9 @@ func (haproxy *HAProxyMock) handleConnection(conn net.Conn) {
 		if len(split) > 0 {
 			s = split[len(split)-1]
 		}
+		haproxy.mu.Lock()
+		haproxy.commands = append(haproxy.commands, s)
+		haproxy.mu.Unlock()
 		response := haproxy.getResponses()[s]
 		_, err = w.WriteString(response)
 		if err != nil {
