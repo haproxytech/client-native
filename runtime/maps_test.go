@@ -31,6 +31,50 @@ func TestParseMapEntriesFromFileLongLine(t *testing.T) {
 	require.Equal(t, &models.MapEntry{Key: "c", Value: "3"}, entries[2])
 }
 
+// Regression test for values containing spaces.
+// Runtime `show map <file>` output lines are: "<id> <key> <value...>".
+// The value is everything after the key and must keep its internal spaces.
+func TestParseMapEntriesKeepsSpacesInValue(t *testing.T) {
+	output := strings.Join([]string{
+		"# id (file) description",
+		"0x56310b5da3a0 /mykey value with spaces",
+		"0x56310b5da3b0 example.com web-farm",
+		"",
+	}, "\n")
+
+	entries := ParseMapEntries(output, true)
+	if len(entries) != 2 {
+		t.Fatalf("expected 2 entries, got %d: %#v", len(entries), entries)
+	}
+
+	if entries[0].ID != "0x56310b5da3a0" {
+		t.Errorf("ID = %q, want %q", entries[0].ID, "0x56310b5da3a0")
+	}
+	if entries[0].Key != "/mykey" {
+		t.Errorf("Key = %q, want %q", entries[0].Key, "/mykey")
+	}
+	if entries[0].Value != "value with spaces" {
+		t.Errorf("Value = %q, want %q", entries[0].Value, "value with spaces")
+	}
+	if entries[1].Value != "web-farm" {
+		t.Errorf("Value = %q, want %q", entries[1].Value, "web-farm")
+	}
+}
+
+// Same for on-disk map files, whose lines are "<key> <value...>".
+func TestParseMapEntriesFromFileKeepsSpacesInValue(t *testing.T) {
+	entries := parseMapEntriesFromFile(strings.NewReader("# comment\n/mykey value with spaces\n\nexample.com web-farm\n"), false)
+	if len(entries) != 2 {
+		t.Fatalf("expected 2 entries, got %d: %#v", len(entries), entries)
+	}
+	if entries[0].Key != "/mykey" || entries[0].Value != "value with spaces" {
+		t.Errorf("first entry = %#v, want /mykey -> %q", entries[0], "value with spaces")
+	}
+	if entries[1].Key != "example.com" || entries[1].Value != "web-farm" {
+		t.Errorf("second entry = %#v, want example.com -> web-farm", entries[1])
+	}
+}
+
 // mapCommands filters the mock's recorded commands down to the map runtime
 // commands, ignoring startup probes such as the initial "help" sent by Init.
 func mapCommands(cmds []string) []string {
