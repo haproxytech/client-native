@@ -1,0 +1,29 @@
+---
+loggers_section:
+  type: object
+  description: Loggers section with all its children resources
+  x-go-name: LoggersSection
+  allOf:
+    - $ref: "#/definitions/loggers_section_base"
+    - type: object
+      properties:
+        log_target_list:
+          $ref: "#/definitions/log_targets"
+          x-go-name: LogTargetList
+loggers_section_base:
+  title: Loggers Section
+  description: |
+    A named group of log targets. It is referenced by name from the log
+    targets of other sections and from the do-log action.
+  type: object
+  required:
+    - name
+  properties:
+    name:
+      type: string
+      pattern: '^[A-Za-z0-9-_.:]+$'
+      x-nullable: false
+    metadata:
+      additionalProperties:
+        type: object
+  additionalProperties: false

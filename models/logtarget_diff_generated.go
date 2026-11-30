@@ -41,6 +41,12 @@ func (rec LogTarget) Diff(obj LogTarget, opts ...eqdiff.GoMethodGenOptions) map[
 	if rec.Level != obj.Level {
 		diff["Level"] = []interface{}{rec.Level, obj.Level}
 	}
+	for diffKey, diffValue := range DiffSliceString(rec.Loggers, obj.Loggers, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["Loggers"+diffKey] = diffValue
+	}
 	if rec.Minlevel != obj.Minlevel {
 		diff["Minlevel"] = []interface{}{rec.Minlevel, obj.Minlevel}
 	}

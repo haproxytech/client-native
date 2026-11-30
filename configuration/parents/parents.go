@@ -126,6 +126,7 @@ func Parents(childType string) []Parent {
 			{PathParentType: "defaults", ParentType: "Defaults", GenericParentType: "Backend"},
 			{PathParentType: "peers", ParentType: "Peer", GenericParentType: "Backend"},
 			{PathParentType: "log_forwards", ParentType: "LogForward", GenericParentType: "Backend"},
+			{PathParentType: "loggers_sections", ParentType: "LoggersSection", GenericParentType: "Backend"},
 		}
 	case SSLFrontUseChildType:
 		return []Parent{

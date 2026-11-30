@@ -23,6 +23,7 @@ package models
 import (
 	"context"
 	"encoding/json"
+	"strconv"
 
 	"github.com/go-openapi/errors"
 	"github.com/go-openapi/strfmt"
@@ -61,6 +62,11 @@ type LogTarget struct {
 	// Enum: ["emerg","alert","crit","err","warning","notice","info","debug"]
 	// +kubebuilder:validation:Enum="emerg";"alert";"crit";"err";"warning";"notice";"info";"debug";
 	Level string `json:"level,omitempty"`
+
+	// Names of the loggers sections to inherit the log targets from.
+	// It stands alone, as global and nolog do.
+	//
+	Loggers []string `json:"loggers,omitempty"`
 
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +kubebuilder:validation:Schemaless
@@ -101,6 +107,10 @@ func (m *LogTarget) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateLevel(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateLoggers(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -349,6 +359,22 @@ func (m *LogTarget) validateLevel(formats strfmt.Registry) error {
 	// value enum
 	if err := m.validateLevelEnum("level", "body", m.Level); err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func (m *LogTarget) validateLoggers(formats strfmt.Registry) error {
+	if swag.IsZero(m.Loggers) { // not required
+		return nil
+	}
+
+	for i := 0; i < len(m.Loggers); i++ {
+
+		if err := validate.Pattern("loggers"+"."+strconv.Itoa(i), "body", m.Loggers[i], `^[A-Za-z0-9-_.:]+$`); err != nil {
+			return err
+		}
+
 	}
 
 	return nil

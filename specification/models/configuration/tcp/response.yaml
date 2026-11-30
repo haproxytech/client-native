@@ -179,6 +179,17 @@ tcp_response_rule:
       x-dependency:
         action:
           value: do-log
+    loggers:
+      type: array
+      x-omitempty: true
+      x-display-name: Loggers
+      description: Names of the loggers sections to log to instead of the loggers of the proxy.
+      items:
+        type: string
+        pattern: '^[A-Za-z0-9-_.:]+$'
+      x-dependency:
+        action:
+          value: do-log
     rst_ttl:
       type: integer
       x-display-name: RST TTL

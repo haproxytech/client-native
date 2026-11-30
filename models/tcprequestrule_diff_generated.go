@@ -59,6 +59,12 @@ func (rec TCPRequestRule) Diff(obj TCPRequestRule, opts ...eqdiff.GoMethodGenOpt
 	if rec.LogProfile != obj.LogProfile {
 		diff["LogProfile"] = []interface{}{rec.LogProfile, obj.LogProfile}
 	}
+	for diffKey, diffValue := range DiffSliceString(rec.Loggers, obj.Loggers, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["Loggers"+diffKey] = diffValue
+	}
 	if rec.LuaAction != obj.LuaAction {
 		diff["LuaAction"] = []interface{}{rec.LuaAction, obj.LuaAction}
 	}

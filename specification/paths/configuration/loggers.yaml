@@ -1,0 +1,153 @@
+---
+loggers_sections:
+  get:
+    summary: Return an array of loggers sections
+    description: Returns an array of all configured loggers sections.
+    operationId: getLoggersSections
+    parameters:
+      - $ref: "#/parameters/transaction_id"
+      - $ref: "#/parameters/full_section"
+    tags:
+      - LoggersSection
+    responses:
+      '200':
+        description: Successful operation
+        headers:
+          Configuration-Version:
+            description: Configuration file version
+            type: string
+        schema:
+          $ref: "#/definitions/loggers_sections"
+      'default':
+        $ref: '#/responses/DefaultError'
+  post:
+    summary: Add a loggers section
+    description: Adds a new loggers section to the configuration file.
+    operationId: createLoggersSection
+    parameters:
+      - name: data
+        required: true
+        in: body
+        schema:
+          $ref: "#/definitions/loggers_section"
+      - $ref: "#/parameters/transaction_id"
+      - $ref: "#/parameters/version"
+      - $ref: "#/parameters/force_reload"
+      - $ref: "#/parameters/full_section"
+    tags:
+      - LoggersSection
+    responses:
+      '202':
+        description: Configuration change accepted and reload requested
+        headers:
+          Reload-ID:
+            description: ID of the requested reload
+            type: string
+        schema:
+          $ref: "#/definitions/loggers_section"
+      '201':
+        description: Loggers section created
+        schema:
+          $ref: "#/definitions/loggers_section"
+      '409':
+        $ref: '#/responses/AlreadyExists'
+      '400':
+        $ref: '#/responses/BadRequest'
+      'default':
+        $ref: '#/responses/DefaultError'
+loggers_sections_one:
+  get:
+    summary: Return a loggers section
+    description: Returns one loggers section configuration by its name.
+    operationId: getLoggersSection
+    tags:
+      - LoggersSection
+    parameters:
+      - name: name
+        in: path
+        description: Loggers section name
+        required: true
+        type: string
+      - $ref: "#/parameters/transaction_id"
+      - $ref: "#/parameters/full_section"
+    responses:
+      '200':
+        description: Successful operation
+        headers:
+          Configuration-Version:
+            description: Configuration file version
+            type: string
+        schema:
+          $ref: "#/definitions/loggers_section"
+      '404':
+        $ref: '#/responses/NotFound'
+      'default':
+        $ref: '#/responses/DefaultError'
+  put:
+    summary: Replace a loggers section
+    description: Replaces a loggers section configuration by its name.
+    operationId: replaceLoggersSection
+    tags:
+      - LoggersSection
+    parameters:
+      - name: name
+        in: path
+        description: Loggers section name
+        required: true
+        type: string
+      - name: data
+        required: true
+        in: body
+        schema:
+          $ref: "#/definitions/loggers_section"
+      - $ref: "#/parameters/transaction_id"
+      - $ref: "#/parameters/version"
+      - $ref: "#/parameters/force_reload"
+      - $ref: "#/parameters/full_section"
+    responses:
+      '202':
+        description: Configuration change accepted and reload requested
+        headers:
+          Reload-ID:
+            description: ID of the requested reload
+            type: string
+        schema:
+          $ref: "#/definitions/loggers_section"
+      '200':
+        description: Loggers section replaced
+        schema:
+          $ref: "#/definitions/loggers_section"
+      '400':
+        $ref: '#/responses/BadRequest'
+      '404':
+        $ref: '#/responses/NotFound'
+      'default':
+        $ref: '#/responses/DefaultError'
+  delete:
+    summary: Delete a loggers section
+    description: Deletes a loggers section from the configuration by its name.
+    operationId: deleteLoggersSection
+    tags:
+      - LoggersSection
+    parameters:
+      - name: name
+        in: path
+        description: Loggers section name
+        required: true
+        type: string
+      - $ref: "#/parameters/transaction_id"
+      - $ref: "#/parameters/version"
+      - $ref: "#/parameters/force_reload"
+    responses:
+      '202':
+        description: Configuration change accepted and reload requested
+        headers:
+          Reload-ID:
+            description: ID of the requested reload
+            type: string
+      '204':
+        description: Loggers section deleted
+      '404':
+        $ref: '#/responses/NotFound'
+      'default':
+        $ref: '#/responses/DefaultError'

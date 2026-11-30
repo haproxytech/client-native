@@ -25,5 +25,6 @@ func (rec QUICInitialRule) Equal(obj QUICInitialRule, opts ...eqdiff.GoMethodGen
 	return rec.Cond == obj.Cond &&
 		rec.CondTest == obj.CondTest &&
 		rec.LogProfile == obj.LogProfile &&
+		EqualSliceString(rec.Loggers, obj.Loggers, opts...) &&
 		rec.Type == obj.Type
 }

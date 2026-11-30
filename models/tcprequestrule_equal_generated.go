@@ -34,6 +34,7 @@ func (rec TCPRequestRule) Equal(obj TCPRequestRule, opts ...eqdiff.GoMethodGenOp
 		rec.GptValue == obj.GptValue &&
 		rec.LogLevel == obj.LogLevel &&
 		rec.LogProfile == obj.LogProfile &&
+		EqualSliceString(rec.Loggers, obj.Loggers, opts...) &&
 		rec.LuaAction == obj.LuaAction &&
 		rec.LuaParams == obj.LuaParams &&
 		rec.MarkValue == obj.MarkValue &&

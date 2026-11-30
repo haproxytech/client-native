@@ -5440,6 +5440,17 @@ definitions:
           type:
             value: do-log
         x-display-name: Log Profile
+      loggers:
+        description: Names of the loggers sections to log to instead of the loggers of the proxy.
+        items:
+          pattern: ^[A-Za-z0-9-_.:]+$
+          type: string
+        type: array
+        x-dependency:
+          type:
+            value: do-log
+        x-display-name: Loggers
+        x-omitempty: true
       lua_action:
         pattern: ^[^\s]+$
         type: string
@@ -6150,6 +6161,17 @@ definitions:
           type:
             value: do-log
         x-display-name: Log Profile
+      loggers:
+        description: Names of the loggers sections to log to instead of the loggers of the proxy.
+        items:
+          pattern: ^[A-Za-z0-9-_.:]+$
+          type: string
+        type: array
+        x-dependency:
+          type:
+            value: do-log
+        x-display-name: Loggers
+        x-omitempty: true
       lua_action:
         pattern: ^[^\s]+$
         type: string
@@ -6694,6 +6716,17 @@ definitions:
           type:
             value: do-log
         x-display-name: Log Profile
+      loggers:
+        description: Names of the loggers sections to log to instead of the loggers of the proxy.
+        items:
+          pattern: ^[A-Za-z0-9-_.:]+$
+          type: string
+        type: array
+        x-dependency:
+          type:
+            value: do-log
+        x-display-name: Loggers
+        x-omitempty: true
       map_file:
         pattern: ^[^\s]+$
         type: string
@@ -7419,6 +7452,17 @@ definitions:
           action:
             value: do-log
         x-display-name: Log Profile
+      loggers:
+        description: Names of the loggers sections to log to instead of the loggers of the proxy.
+        items:
+          pattern: ^[A-Za-z0-9-_.:]+$
+          type: string
+        type: array
+        x-dependency:
+          action:
+            value: do-log
+        x-display-name: Loggers
+        x-omitempty: true
       lua_action:
         pattern: ^[^\s]+$
         type: string
@@ -7849,6 +7893,17 @@ definitions:
           action:
             value: do-log
         x-display-name: Log Profile
+      loggers:
+        description: Names of the loggers sections to log to instead of the loggers of the proxy.
+        items:
+          pattern: ^[A-Za-z0-9-_.:]+$
+          type: string
+        type: array
+        x-dependency:
+          action:
+            value: do-log
+        x-display-name: Loggers
+        x-omitempty: true
       lua_action:
         pattern: ^[^\s]+$
         type: string
@@ -8300,6 +8355,17 @@ definitions:
           type:
             value: do-log
         x-display-name: Log Profile
+      loggers:
+        description: Names of the loggers sections to log to instead of the loggers of the proxy.
+        items:
+          pattern: ^[A-Za-z0-9-_.:]+$
+          type: string
+        type: array
+        x-dependency:
+          type:
+            value: do-log
+        x-display-name: Loggers
+        x-omitempty: true
       metadata:
         additionalProperties:
           type: object
@@ -8992,6 +9058,9 @@ definitions:
           global:
             required: true
             value: false
+          loggers:
+            required: true
+            value: false
           nolog:
             required: true
             value: false
@@ -9024,6 +9093,9 @@ definitions:
         type: string
         x-dependency:
           global:
+            required: true
+            value: false
+          loggers:
             required: true
             value: false
           nolog:
@@ -9070,6 +9142,20 @@ definitions:
             value: false
           nolog:
             value: false
+      loggers:
+        description: |
+          Names of the loggers sections to inherit the log targets from.
+          It stands alone, as global and nolog do.
+        items:
+          pattern: ^[A-Za-z0-9-_.:]+$
+          type: string
+        type: array
+        x-dependency:
+          global:
+            value: false
+          nolog:
+            value: false
+        x-omitempty: true
       metadata:
         additionalProperties:
           type: object
@@ -12799,6 +12885,40 @@ definitions:
       $ref: "#/definitions/log_profile_step"
     description: List of steps where to override the logging.
     x-omitempty: true
+  loggers_section:
+    allOf:
+      - $ref: '#/definitions/loggers_section_base'
+      - properties:
+          log_target_list:
+            $ref: '#/definitions/log_targets'
+            x-go-name: LogTargetList
+        type: object
+    description: Loggers section with all its children resources
+    type: object
+    x-go-name: LoggersSection
+  loggers_section_base:
+    additionalProperties: false
+    description: |
+      A named group of log targets. It is referenced by name from the log
+      targets of other sections and from the do-log action.
+    properties:
+      metadata:
+        additionalProperties:
+          type: object
+      name:
+        pattern: ^[A-Za-z0-9-_.:]+$
+        type: string
+        x-nullable: false
+    required:
+      - name
+    title: Loggers Section
+    type: object
+  loggers_sections:
+    title: Loggers Sections
+    description: HAProxy loggers sections array
+    type: array
+    items:
+      $ref: "#/definitions/loggers_section"
   http_hardening:
     description: Defines a named HTTP hardening profile.
     properties:
@@ -13302,6 +13422,7 @@ tags:
   - name: LogForward
   - name: LogProfile
   - name: LogTarget
+  - name: LoggersSection
   - name: MailerEntry
   - name: Mailers
   - name: Maps
@@ -25703,6 +25824,60 @@ paths:
       summary: Replace a Log Target list
       tags:
         - LogTarget
+  /services/haproxy/configuration/loggers_sections/{parent_name}/log_targets:
+    get:
+      description: Returns all Log Targets that are configured in specified parent.
+      operationId: getAllLogTargetLoggersSection
+      parameters:
+        - $ref: '#/parameters/parent_name'
+        - $ref: '#/parameters/transaction_id'
+      responses:
+        "200":
+          description: Successful operation
+          headers:
+            Configuration-Version:
+              description: Configuration file version
+              type: string
+          schema:
+            $ref: '#/definitions/log_targets'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Return an array of all Log Targets
+      tags:
+        - LogTarget
+    put:
+      description: Replaces a whole list of Log Targets with the list given in parameter
+      operationId: replaceAllLogTargetLoggersSection
+      parameters:
+        - $ref: '#/parameters/parent_name'
+        - in: body
+          name: data
+          required: true
+          schema:
+            $ref: '#/definitions/log_targets'
+        - $ref: '#/parameters/transaction_id'
+        - $ref: '#/parameters/version'
+        - $ref: '#/parameters/force_reload'
+      responses:
+        "200":
+          description: All Log Target lines replaced
+          schema:
+            $ref: '#/definitions/log_targets'
+        "202":
+          description: Configuration change accepted and reload requested
+          headers:
+            Reload-ID:
+              description: ID of the requested reload
+              type: string
+          schema:
+            $ref: '#/definitions/log_targets'
+        "400":
+          $ref: '#/responses/BadRequest'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Replace a Log Target list
+      tags:
+        - LogTarget
   /services/haproxy/configuration/backends/{parent_name}/log_targets/{index}:
     delete:
       description: Deletes a Log Target configuration by it's index from the specified parent.
@@ -26351,6 +26526,143 @@ paths:
     put:
       description: Replaces a Log Target configuration by it's index in the specified parent.
       operationId: replaceLogTargetLogForward
+      parameters:
+        - description: Log Target Index
+          in: path
+          name: index
+          required: true
+          type: integer
+        - $ref: '#/parameters/parent_name'
+        - in: body
+          name: data
+          required: true
+          schema:
+            $ref: '#/definitions/log_target'
+        - $ref: '#/parameters/transaction_id'
+        - $ref: '#/parameters/version'
+        - $ref: '#/parameters/force_reload'
+      responses:
+        "200":
+          description: Log Target replaced
+          schema:
+            $ref: '#/definitions/log_target'
+        "202":
+          description: Configuration change accepted and reload requested
+          headers:
+            Reload-ID:
+              description: ID of the requested reload
+              type: string
+          schema:
+            $ref: '#/definitions/log_target'
+        "400":
+          $ref: '#/responses/BadRequest'
+        "404":
+          $ref: '#/responses/NotFound'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Replace a Log Target
+      tags:
+        - LogTarget
+  /services/haproxy/configuration/loggers_sections/{parent_name}/log_targets/{index}:
+    delete:
+      description: Deletes a Log Target configuration by it's index from the specified parent.
+      operationId: deleteLogTargetLoggersSection
+      parameters:
+        - description: Log Target Index
+          in: path
+          name: index
+          required: true
+          type: integer
+        - $ref: '#/parameters/parent_name'
+        - $ref: '#/parameters/transaction_id'
+        - $ref: '#/parameters/version'
+        - $ref: '#/parameters/force_reload'
+      responses:
+        "202":
+          description: Configuration change accepted and reload requested
+          headers:
+            Reload-ID:
+              description: ID of the requested reload
+              type: string
+        "204":
+          description: Log Target deleted
+        "404":
+          $ref: '#/responses/NotFound'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Delete a Log Target
+      tags:
+        - LogTarget
+    get:
+      description: Returns one Log Target configuration by it's index in the specified parent.
+      operationId: getLogTargetLoggersSection
+      parameters:
+        - description: Log Target Index
+          in: path
+          name: index
+          required: true
+          type: integer
+        - $ref: '#/parameters/parent_name'
+        - $ref: '#/parameters/transaction_id'
+      responses:
+        "200":
+          description: Successful operation
+          headers:
+            Configuration-Version:
+              description: Configuration file version
+              type: string
+          schema:
+            $ref: '#/definitions/log_target'
+        "404":
+          $ref: '#/responses/NotFound'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Return one Log Target
+      tags:
+        - LogTarget
+    post:
+      description: Adds a new Log Target of the specified type in the specified parent.
+      operationId: createLogTargetLoggersSection
+      parameters:
+        - description: Log Target Index
+          in: path
+          name: index
+          required: true
+          type: integer
+        - $ref: '#/parameters/parent_name'
+        - in: body
+          name: data
+          required: true
+          schema:
+            $ref: '#/definitions/log_target'
+        - $ref: '#/parameters/transaction_id'
+        - $ref: '#/parameters/version'
+        - $ref: '#/parameters/force_reload'
+      responses:
+        "201":
+          description: Log Target created
+          schema:
+            $ref: '#/definitions/log_target'
+        "202":
+          description: Configuration change accepted and reload requested
+          headers:
+            Reload-ID:
+              description: ID of the requested reload
+              type: string
+          schema:
+            $ref: '#/definitions/log_target'
+        "400":
+          $ref: '#/responses/BadRequest'
+        "409":
+          $ref: '#/responses/AlreadyExists'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Add a new Log Target
+      tags:
+        - LogTarget
+    put:
+      description: Replaces a Log Target configuration by it's index in the specified parent.
+      operationId: replaceLogTargetLoggersSection
       parameters:
         - description: Log Target Index
           in: path
@@ -28390,6 +28702,158 @@ paths:
       summary: Modify a Log Profile
       tags:
         - LogProfile
+  /services/haproxy/configuration/loggers_sections:
+    get:
+      description: Returns an array of all configured loggers sections.
+      operationId: getLoggersSections
+      parameters:
+        - $ref: '#/parameters/transaction_id'
+        - $ref: '#/parameters/full_section'
+      responses:
+        "200":
+          description: Successful operation
+          headers:
+            Configuration-Version:
+              description: Configuration file version
+              type: string
+          schema:
+            $ref: '#/definitions/loggers_sections'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Return an array of loggers sections
+      tags:
+        - LoggersSection
+    post:
+      description: Adds a new loggers section to the configuration file.
+      operationId: createLoggersSection
+      parameters:
+        - in: body
+          name: data
+          required: true
+          schema:
+            $ref: '#/definitions/loggers_section'
+        - $ref: '#/parameters/transaction_id'
+        - $ref: '#/parameters/version'
+        - $ref: '#/parameters/force_reload'
+        - $ref: '#/parameters/full_section'
+      responses:
+        "201":
+          description: Loggers section created
+          schema:
+            $ref: '#/definitions/loggers_section'
+        "202":
+          description: Configuration change accepted and reload requested
+          headers:
+            Reload-ID:
+              description: ID of the requested reload
+              type: string
+          schema:
+            $ref: '#/definitions/loggers_section'
+        "400":
+          $ref: '#/responses/BadRequest'
+        "409":
+          $ref: '#/responses/AlreadyExists'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Add a loggers section
+      tags:
+        - LoggersSection
+  /services/haproxy/configuration/loggers_sections/{name}:
+    delete:
+      description: Deletes a loggers section from the configuration by its name.
+      operationId: deleteLoggersSection
+      parameters:
+        - description: Loggers section name
+          in: path
+          name: name
+          required: true
+          type: string
+        - $ref: '#/parameters/transaction_id'
+        - $ref: '#/parameters/version'
+        - $ref: '#/parameters/force_reload'
+      responses:
+        "202":
+          description: Configuration change accepted and reload requested
+          headers:
+            Reload-ID:
+              description: ID of the requested reload
+              type: string
+        "204":
+          description: Loggers section deleted
+        "404":
+          $ref: '#/responses/NotFound'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Delete a loggers section
+      tags:
+        - LoggersSection
+    get:
+      description: Returns one loggers section configuration by its name.
+      operationId: getLoggersSection
+      parameters:
+        - description: Loggers section name
+          in: path
+          name: name
+          required: true
+          type: string
+        - $ref: '#/parameters/transaction_id'
+        - $ref: '#/parameters/full_section'
+      responses:
+        "200":
+          description: Successful operation
+          headers:
+            Configuration-Version:
+              description: Configuration file version
+              type: string
+          schema:
+            $ref: '#/definitions/loggers_section'
+        "404":
+          $ref: '#/responses/NotFound'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Return a loggers section
+      tags:
+        - LoggersSection
+    put:
+      description: Replaces a loggers section configuration by its name.
+      operationId: replaceLoggersSection
+      parameters:
+        - description: Loggers section name
+          in: path
+          name: name
+          required: true
+          type: string
+        - in: body
+          name: data
+          required: true
+          schema:
+            $ref: '#/definitions/loggers_section'
+        - $ref: '#/parameters/transaction_id'
+        - $ref: '#/parameters/version'
+        - $ref: '#/parameters/force_reload'
+        - $ref: '#/parameters/full_section'
+      responses:
+        "200":
+          description: Loggers section replaced
+          schema:
+            $ref: '#/definitions/loggers_section'
+        "202":
+          description: Configuration change accepted and reload requested
+          headers:
+            Reload-ID:
+              description: ID of the requested reload
+              type: string
+          schema:
+            $ref: '#/definitions/loggers_section'
+        "400":
+          $ref: '#/responses/BadRequest'
+        "404":
+          $ref: '#/responses/NotFound'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Replace a loggers section
+      tags:
+        - LoggersSection
   /services/haproxy/configuration/http_hardenings:
     get:
       description: Returns an array of all the configured http_hardening sections in HAProxy

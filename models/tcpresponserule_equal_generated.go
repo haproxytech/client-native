@@ -31,6 +31,7 @@ func (rec TCPResponseRule) Equal(obj TCPResponseRule, opts ...eqdiff.GoMethodGen
 		rec.Expr == obj.Expr &&
 		rec.LogLevel == obj.LogLevel &&
 		rec.LogProfile == obj.LogProfile &&
+		EqualSliceString(rec.Loggers, obj.Loggers, opts...) &&
 		rec.LuaAction == obj.LuaAction &&
 		rec.LuaParams == obj.LuaParams &&
 		rec.MarkValue == obj.MarkValue &&

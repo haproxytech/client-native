@@ -32,6 +32,12 @@ func (rec QUICInitialRule) Diff(obj QUICInitialRule, opts ...eqdiff.GoMethodGenO
 	if rec.LogProfile != obj.LogProfile {
 		diff["LogProfile"] = []interface{}{rec.LogProfile, obj.LogProfile}
 	}
+	for diffKey, diffValue := range DiffSliceString(rec.Loggers, obj.Loggers, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["Loggers"+diffKey] = diffValue
+	}
 	if rec.Type != obj.Type {
 		diff["Type"] = []interface{}{rec.Type, obj.Type}
 	}

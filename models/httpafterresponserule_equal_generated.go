@@ -37,6 +37,7 @@ func (rec HTTPAfterResponseRule) Equal(obj HTTPAfterResponseRule, opts ...eqdiff
 		rec.HdrPrefix == obj.HdrPrefix &&
 		rec.LogLevel == obj.LogLevel &&
 		rec.LogProfile == obj.LogProfile &&
+		EqualSliceString(rec.Loggers, obj.Loggers, opts...) &&
 		rec.MapFile == obj.MapFile &&
 		rec.MapKeyfmt == obj.MapKeyfmt &&
 		rec.MapValuefmt == obj.MapValuefmt &&

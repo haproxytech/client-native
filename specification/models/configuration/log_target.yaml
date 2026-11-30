@@ -8,6 +8,20 @@ log_target:
       type: boolean
     nolog:
       type: boolean
+    loggers:
+      type: array
+      x-omitempty: true
+      description: |
+        Names of the loggers sections to inherit the log targets from.
+        It stands alone, as global and nolog do.
+      items:
+        type: string
+        pattern: '^[A-Za-z0-9-_.:]+$'
+      x-dependency:
+        global:
+          value: false
+        nolog:
+          value: false
     address:
       type: string
       pattern: '^[^\s]+$'
@@ -16,6 +30,9 @@ log_target:
           value: false
           required: true
         nolog:
+          value: false
+          required: true
+        loggers:
           value: false
           required: true
     length:
@@ -59,6 +76,9 @@ log_target:
           value: false
           required: true
         nolog:
+          value: false
+          required: true
+        loggers:
           value: false
           required: true
     level:

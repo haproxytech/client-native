@@ -47,6 +47,7 @@ func (rec HTTPRequestRule) Equal(obj HTTPRequestRule, opts ...eqdiff.GoMethodGen
 		rec.HintName == obj.HintName &&
 		rec.LogLevel == obj.LogLevel &&
 		rec.LogProfile == obj.LogProfile &&
+		EqualSliceString(rec.Loggers, obj.Loggers, opts...) &&
 		rec.LuaAction == obj.LuaAction &&
 		rec.LuaParams == obj.LuaParams &&
 		rec.MapFile == obj.MapFile &&

@@ -776,6 +776,16 @@ definitions:
       $ref: "#/definitions/log_profile_step"
     description: List of steps where to override the logging.
     x-omitempty: true
+  loggers_section:
+    $ref: "models/configuration/loggers.yaml#/loggers_section"
+  loggers_section_base:
+    $ref: "models/configuration/loggers.yaml#/loggers_section_base"
+  loggers_sections:
+    title: Loggers Sections
+    description: HAProxy loggers sections array
+    type: array
+    items:
+      $ref: "#/definitions/loggers_section"
   http_hardening:
     $ref: "models/configuration/http_hardening.yaml#/http_hardening"
   http_hardenings:
@@ -992,6 +1002,7 @@ tags:
   - name: CrtLoad
   - name: Traces
   - name: LogProfile
+  - name: LoggersSection
   - name: HTTPHardening
   - name: Acme
   - name: Profiling
@@ -1295,6 +1306,10 @@ paths:
     $ref: "paths/configuration/log_profile.yaml#/log_profiles"
   /services/haproxy/configuration/log_profiles/{name}:
     $ref: "paths/configuration/log_profile.yaml#/log_profiles_one"
+  /services/haproxy/configuration/loggers_sections:
+    $ref: "paths/configuration/loggers.yaml#/loggers_sections"
+  /services/haproxy/configuration/loggers_sections/{name}:
+    $ref: "paths/configuration/loggers.yaml#/loggers_sections_one"
   /services/haproxy/configuration/http_hardenings:
     $ref: "paths/configuration/http_hardening.yaml#/http_hardenings"
   /services/haproxy/configuration/http_hardenings/{name}:

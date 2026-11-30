@@ -189,7 +189,7 @@ func TestTCPResponseRuleDiffFalse(t *testing.T) {
 	for _, sample := range samples {
 		result := sample.a.Diff(sample.b)
 		listDiffFields := GetListOfDiffFields(result)
-		if len(listDiffFields) != 26 {
+		if len(listDiffFields) != 27 {
 			json := jsoniter.ConfigCompatibleWithStandardLibrary
 			a, err := json.Marshal(&sample.a)
 			if err != nil {
@@ -199,7 +199,7 @@ func TestTCPResponseRuleDiffFalse(t *testing.T) {
 			if err != nil {
 				t.Error(err)
 			}
-			t.Errorf("Expected TCPResponseRule to be different in 26 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
+			t.Errorf("Expected TCPResponseRule to be different in 27 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
 		}
 	}
 }

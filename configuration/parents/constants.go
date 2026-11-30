@@ -50,4 +50,5 @@ const (
 	FCGIAppParentType     CnParentType = "fcgi-app"
 	ResolverParentType    CnParentType = "resolvers"
 	HealthcheckParentType CnParentType = "healthcheck"
+	LoggersParentType     CnParentType = "loggers"
 )

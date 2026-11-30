@@ -36,6 +36,17 @@ quic_initial_rule:
       x-dependency:
         type:
           value: do-log
+    loggers:
+      type: array
+      x-omitempty: true
+      x-display-name: Loggers
+      description: Names of the loggers sections to log to instead of the loggers of the proxy.
+      items:
+        type: string
+        pattern: '^[A-Za-z0-9-_.:]+$'
+      x-dependency:
+        type:
+          value: do-log
     metadata:
       additionalProperties:
         type: object

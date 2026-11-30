@@ -71,6 +71,12 @@ func (rec HTTPAfterResponseRule) Diff(obj HTTPAfterResponseRule, opts ...eqdiff.
 	if rec.LogProfile != obj.LogProfile {
 		diff["LogProfile"] = []interface{}{rec.LogProfile, obj.LogProfile}
 	}
+	for diffKey, diffValue := range DiffSliceString(rec.Loggers, obj.Loggers, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["Loggers"+diffKey] = diffValue
+	}
 	if rec.MapFile != obj.MapFile {
 		diff["MapFile"] = []interface{}{rec.MapFile, obj.MapFile}
 	}

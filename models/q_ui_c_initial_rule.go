@@ -23,6 +23,7 @@ package models
 import (
 	"context"
 	"encoding/json"
+	"strconv"
 
 	"github.com/go-openapi/errors"
 	"github.com/go-openapi/strfmt"
@@ -48,6 +49,9 @@ type QUICInitialRule struct {
 	// log profile
 	LogProfile string `json:"log_profile,omitempty"`
 
+	// Names of the loggers sections to log to instead of the loggers of the proxy.
+	Loggers []string `json:"loggers,omitempty"`
+
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +kubebuilder:validation:Schemaless
 	Metadata map[string]interface{} `json:"metadata,omitempty"`
@@ -64,6 +68,10 @@ func (m *QUICInitialRule) Validate(formats strfmt.Registry) error {
 	var res []error
 
 	if err := m.validateCond(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateLoggers(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -114,6 +122,22 @@ func (m *QUICInitialRule) validateCond(formats strfmt.Registry) error {
 	// value enum
 	if err := m.validateCondEnum("cond", "body", m.Cond); err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func (m *QUICInitialRule) validateLoggers(formats strfmt.Registry) error {
+	if swag.IsZero(m.Loggers) { // not required
+		return nil
+	}
+
+	for i := 0; i < len(m.Loggers); i++ {
+
+		if err := validate.Pattern("loggers"+"."+strconv.Itoa(i), "body", m.Loggers[i], `^[A-Za-z0-9-_.:]+$`); err != nil {
+			return err
+		}
+
 	}
 
 	return nil

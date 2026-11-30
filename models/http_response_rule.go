@@ -118,6 +118,9 @@ type HTTPResponseRule struct {
 	// log profile
 	LogProfile string `json:"log_profile,omitempty"`
 
+	// Names of the loggers sections to log to instead of the loggers of the proxy.
+	Loggers []string `json:"loggers,omitempty"`
+
 	// lua action
 	// Pattern: ^[^\s]+$
 	// +kubebuilder:validation:Pattern=`^[^\s]+$`
@@ -323,6 +326,10 @@ func (m *HTTPResponseRule) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateLogLevel(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateLoggers(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -614,6 +621,22 @@ func (m *HTTPResponseRule) validateLogLevel(formats strfmt.Registry) error {
 	// value enum
 	if err := m.validateLogLevelEnum("log_level", "body", m.LogLevel); err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func (m *HTTPResponseRule) validateLoggers(formats strfmt.Registry) error {
+	if swag.IsZero(m.Loggers) { // not required
+		return nil
+	}
+
+	for i := 0; i < len(m.Loggers); i++ {
+
+		if err := validate.Pattern("loggers"+"."+strconv.Itoa(i), "body", m.Loggers[i], `^[A-Za-z0-9-_.:]+$`); err != nil {
+			return err
+		}
+
 	}
 
 	return nil
