@@ -134,14 +134,36 @@ global
   tune.vars.reqres-max-size 53
   tune.vars.sess-max-size 54
   tune.vars.txn-max-size 55
+  tune.quic.be.cc.cubic-min-losses 2
+  tune.quic.be.cc.hystart on
+  tune.quic.be.cc.max-frame-loss 6
+  tune.quic.be.cc.max-win-size 2m
+  tune.quic.be.cc.reorder-ratio 60
+  tune.quic.be.max-idle-timeout 20000
+  tune.quic.be.sec.glitches-threshold 300
+  tune.quic.be.stream.data-ratio 80
+  tune.quic.be.stream.max-concurrent 50
+  tune.quic.be.stream.rxbuf 3m
+  tune.quic.be.tx.pacing off
+  tune.quic.be.tx.udp-gso off
+  tune.quic.fe.cc.cubic-min-losses 1
+  tune.quic.fe.cc.hystart off
+  tune.quic.fe.cc.max-frame-loss 5
+  tune.quic.fe.cc.max-win-size 1m
+  tune.quic.fe.cc.reorder-ratio 75
+  tune.quic.fe.max-idle-timeout 10000
+  tune.quic.fe.sec.glitches-threshold 200
+  tune.quic.fe.sec.retry-threshold 5
+  tune.quic.fe.sock-per-conn default-on
+  tune.quic.fe.stream.data-ratio 70
+  tune.quic.fe.stream.max-concurrent 100
   tune.quic.fe.stream.max-total 1000
-  tune.quic.frontend.max-idle-timeout 10000
-  tune.quic.frontend.max-streams-bidi 100
-  tune.quic.frontend.max-tx-mem 1k
-  tune.quic.max-frame-loss 5
-  tune.quic.reorder-ratio 75
-  tune.quic.retry-threshold 5
-  tune.quic.socket-owner connection
+  tune.quic.fe.stream.rxbuf 4m
+  tune.quic.fe.tx.pacing on
+  tune.quic.fe.tx.udp-gso on
+  tune.quic.listen on
+  tune.quic.mem.tx-max 1k
+  tune.quic.sec.stateless-reset-rate 500
   tune.quic.zero-copy-fwd-send on
   tune.zlib.memlevel 8
   tune.zlib.windowsize 10

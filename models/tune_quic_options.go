@@ -34,34 +34,161 @@ import (
 //
 // swagger:model tune_quic_options
 type TuneQuicOptions struct {
-	// frontend max idle timeout
+	// Number of lost packets needed for Cubic to consider a loss event on QUIC backend connections
+	// Minimum: 1
+	// +kubebuilder:validation:Minimum=1
+	BeCcCubicMinLosses *int64 `json:"be_cc_cubic_min_losses,omitempty"`
+
+	// Enables or disables the HyStart++ algorithm on QUIC backend connections
+	// Enum: ["enabled","disabled"]
+	// +kubebuilder:validation:Enum="enabled";"disabled";
+	BeCcHystart string `json:"be_cc_hystart,omitempty"`
+
+	// Number of times a single QUIC frame can be marked as lost before a backend connection is closed
+	BeCcMaxFrameLoss *int64 `json:"be_cc_max_frame_loss,omitempty"`
+
+	// Maximum congestion window size of a QUIC backend connection
+	BeCcMaxWinSize *int64 `json:"be_cc_max_win_size,omitempty"`
+
+	// Ratio applied to the packet reordering threshold on QUIC backend connections
+	// Maximum: 100
+	// Minimum: 0
+	// +kubebuilder:validation:Maximum=100
+	// +kubebuilder:validation:Minimum=0
+	BeCcReorderRatio *int64 `json:"be_cc_reorder_ratio,omitempty"`
+
+	// QUIC max_idle_timeout transport parameter on the backend side
+	// Minimum: 0
+	// +kubebuilder:validation:Minimum=0
+	BeMaxIdleTimeout *int64 `json:"be_max_idle_timeout,omitempty"`
+
+	// Automatically kill a QUIC backend connection past a number of glitches
+	BeSecGlitchesThreshold *int64 `json:"be_sec_glitches_threshold,omitempty"`
+
+	// Limit of the data bytes in flight per stream, as a percentage of the QUIC backend stream rxbuf
+	// Maximum: 100
+	// Minimum: 0
+	// +kubebuilder:validation:Maximum=100
+	// +kubebuilder:validation:Minimum=0
+	BeStreamDataRatio *int64 `json:"be_stream_data_ratio,omitempty"`
+
+	// Maximum number of concurrent bidirectional streams per QUIC backend connection
+	BeStreamMaxConcurrent *int64 `json:"be_stream_max_concurrent,omitempty"`
+
+	// Limit of the data bytes in flight over a QUIC backend connection
+	BeStreamRxbuf *int64 `json:"be_stream_rxbuf,omitempty"`
+
+	// Enables or disables pacing for QUIC emission on the backend side
+	// Enum: ["enabled","disabled"]
+	// +kubebuilder:validation:Enum="enabled";"disabled";
+	BeTxPacing string `json:"be_tx_pacing,omitempty"`
+
+	// Enables or disables UDP GSO for QUIC emission on the backend side
+	// Enum: ["enabled","disabled"]
+	// +kubebuilder:validation:Enum="enabled";"disabled";
+	BeTxUDPGso string `json:"be_tx_udp_gso,omitempty"`
+
+	// Number of lost packets needed for Cubic to consider a loss event on QUIC frontend connections
+	// Minimum: 1
+	// +kubebuilder:validation:Minimum=1
+	FeCcCubicMinLosses *int64 `json:"fe_cc_cubic_min_losses,omitempty"`
+
+	// Enables or disables the HyStart++ algorithm on QUIC frontend connections
+	// Enum: ["enabled","disabled"]
+	// +kubebuilder:validation:Enum="enabled";"disabled";
+	FeCcHystart string `json:"fe_cc_hystart,omitempty"`
+
+	// Number of times a single QUIC frame can be marked as lost before a frontend connection is closed
+	FeCcMaxFrameLoss *int64 `json:"fe_cc_max_frame_loss,omitempty"`
+
+	// Maximum congestion window size of a QUIC frontend connection
+	FeCcMaxWinSize *int64 `json:"fe_cc_max_win_size,omitempty"`
+
+	// Ratio applied to the packet reordering threshold on QUIC frontend connections
+	// Maximum: 100
+	// Minimum: 0
+	// +kubebuilder:validation:Maximum=100
+	// +kubebuilder:validation:Minimum=0
+	FeCcReorderRatio *int64 `json:"fe_cc_reorder_ratio,omitempty"`
+
+	// QUIC max_idle_timeout transport parameter on the frontend side
+	// Minimum: 0
+	// +kubebuilder:validation:Minimum=0
+	FeMaxIdleTimeout *int64 `json:"fe_max_idle_timeout,omitempty"`
+
+	// Automatically kill a QUIC frontend connection past a number of glitches
+	FeSecGlitchesThreshold *int64 `json:"fe_sec_glitches_threshold,omitempty"`
+
+	// Number of half open connections past which QUIC Retry is enabled on all listeners
+	FeSecRetryThreshold *int64 `json:"fe_sec_retry_threshold,omitempty"`
+
+	// Whether QUIC frontend connections allocate a dedicated socket or share the listener one
+	// Enum: ["default-on","force-off"]
+	// +kubebuilder:validation:Enum="default-on";"force-off";
+	FeSockPerConn string `json:"fe_sock_per_conn,omitempty"`
+
+	// Limit of the data bytes in flight per stream, as a percentage of the QUIC frontend stream rxbuf
+	// Maximum: 100
+	// Minimum: 0
+	// +kubebuilder:validation:Maximum=100
+	// +kubebuilder:validation:Minimum=0
+	FeStreamDataRatio *int64 `json:"fe_stream_data_ratio,omitempty"`
+
+	// Maximum number of concurrent bidirectional streams per QUIC frontend connection
+	FeStreamMaxConcurrent *int64 `json:"fe_stream_max_concurrent,omitempty"`
+
+	// Limit of the data bytes in flight over a QUIC frontend connection
+	FeStreamRxbuf *int64 `json:"fe_stream_rxbuf,omitempty"`
+
+	// Enables or disables pacing for QUIC emission on the frontend side
+	// Enum: ["enabled","disabled"]
+	// +kubebuilder:validation:Enum="enabled";"disabled";
+	FeTxPacing string `json:"fe_tx_pacing,omitempty"`
+
+	// Enables or disables UDP GSO for QUIC emission on the frontend side
+	// Enum: ["enabled","disabled"]
+	// +kubebuilder:validation:Enum="enabled";"disabled";
+	FeTxUDPGso string `json:"fe_tx_udp_gso,omitempty"`
+
+	// This field is deprecated in favor of fe_max_idle_timeout, which takes precedence when both are set, and will be removed in a future release
 	// Minimum: 0
 	// +kubebuilder:validation:Minimum=0
 	FrontendMaxIdleTimeout *int64 `json:"frontend_max_idle_timeout,omitempty"`
 
-	// frontend max streams bidi
+	// This field is deprecated in favor of fe_stream_max_concurrent, which takes precedence when both are set, and will be removed in a future release
 	FrontendMaxStreamsBidi *int64 `json:"frontend_max_streams_bidi,omitempty"`
 
-	// frontend max tx memory
+	// This field is deprecated in favor of mem_tx_max, which takes precedence when both are set, and will be removed in a future release
 	FrontendMaxTxMemory *int64 `json:"frontend_max_tx_memory,omitempty"`
 
 	// Maximum number of requests handled by a single QUIC frontend connection before graceful shutdown
 	FrontendStreamMaxTotal *int64 `json:"frontend_stream_max_total,omitempty"`
 
-	// max frame loss
+	// Enables or disables the QUIC listeners, which are still created when disabled but do not receive datagrams
+	// Enum: ["enabled","disabled"]
+	// +kubebuilder:validation:Enum="enabled";"disabled";
+	Listen string `json:"listen,omitempty"`
+
+	// This field is deprecated in favor of fe_cc_max_frame_loss, which takes precedence when both are set, and will be removed in a future release
 	MaxFrameLoss *int64 `json:"max_frame_loss,omitempty"`
 
-	// Ratio applied to the packet reordering threshold
+	// Maximum amount of memory usable by the QUIC stack for emission
+	MemTxMax *int64 `json:"mem_tx_max,omitempty"`
+
+	// This field is deprecated in favor of fe_cc_reorder_ratio, which takes precedence when both are set, and will be removed in a future release
 	// Maximum: 100
 	// Minimum: 0
 	// +kubebuilder:validation:Maximum=100
 	// +kubebuilder:validation:Minimum=0
 	ReorderRatio *int64 `json:"reorder_ratio,omitempty"`
 
-	// retry threshold
+	// This field is deprecated in favor of fe_sec_retry_threshold, which takes precedence when both are set, and will be removed in a future release
 	RetryThreshold *int64 `json:"retry_threshold,omitempty"`
 
-	// socket owner
+	// Maximum number of QUIC Stateless Reset packets emitted per second across all threads
+	SecStatelessResetRate *int64 `json:"sec_stateless_reset_rate,omitempty"`
+
+	// This field is deprecated in favor of fe_sock_per_conn, which takes precedence when both are set, and will be removed in a future release. The value connection maps to default-on and listener to force-off
 	// Enum: ["listener","connection"]
 	// +kubebuilder:validation:Enum="listener";"connection";
 	SocketOwner string `json:"socket_owner,omitempty"`
@@ -76,7 +203,71 @@ type TuneQuicOptions struct {
 func (m *TuneQuicOptions) Validate(formats strfmt.Registry) error {
 	var res []error
 
+	if err := m.validateBeCcCubicMinLosses(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateBeCcHystart(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateBeCcReorderRatio(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateBeMaxIdleTimeout(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateBeStreamDataRatio(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateBeTxPacing(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateBeTxUDPGso(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateFeCcCubicMinLosses(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateFeCcHystart(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateFeCcReorderRatio(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateFeMaxIdleTimeout(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateFeSockPerConn(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateFeStreamDataRatio(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateFeTxPacing(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateFeTxUDPGso(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validateFrontendMaxIdleTimeout(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateListen(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -98,12 +289,460 @@ func (m *TuneQuicOptions) Validate(formats strfmt.Registry) error {
 	return nil
 }
 
+func (m *TuneQuicOptions) validateBeCcCubicMinLosses(formats strfmt.Registry) error {
+	if swag.IsZero(m.BeCcCubicMinLosses) { // not required
+		return nil
+	}
+
+	if err := validate.MinimumInt("be_cc_cubic_min_losses", "body", *m.BeCcCubicMinLosses, 1, false); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var tuneQuicOptionsTypeBeCcHystartPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["enabled","disabled"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		tuneQuicOptionsTypeBeCcHystartPropEnum = append(tuneQuicOptionsTypeBeCcHystartPropEnum, v)
+	}
+}
+
+const (
+
+	// TuneQuicOptionsBeCcHystartEnabled captures enum value "enabled"
+	TuneQuicOptionsBeCcHystartEnabled string = "enabled"
+
+	// TuneQuicOptionsBeCcHystartDisabled captures enum value "disabled"
+	TuneQuicOptionsBeCcHystartDisabled string = "disabled"
+)
+
+// prop value enum
+func (m *TuneQuicOptions) validateBeCcHystartEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, tuneQuicOptionsTypeBeCcHystartPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *TuneQuicOptions) validateBeCcHystart(formats strfmt.Registry) error {
+	if swag.IsZero(m.BeCcHystart) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateBeCcHystartEnum("be_cc_hystart", "body", m.BeCcHystart); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *TuneQuicOptions) validateBeCcReorderRatio(formats strfmt.Registry) error {
+	if swag.IsZero(m.BeCcReorderRatio) { // not required
+		return nil
+	}
+
+	if err := validate.MinimumInt("be_cc_reorder_ratio", "body", *m.BeCcReorderRatio, 0, false); err != nil {
+		return err
+	}
+
+	if err := validate.MaximumInt("be_cc_reorder_ratio", "body", *m.BeCcReorderRatio, 100, false); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *TuneQuicOptions) validateBeMaxIdleTimeout(formats strfmt.Registry) error {
+	if swag.IsZero(m.BeMaxIdleTimeout) { // not required
+		return nil
+	}
+
+	if err := validate.MinimumInt("be_max_idle_timeout", "body", *m.BeMaxIdleTimeout, 0, false); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *TuneQuicOptions) validateBeStreamDataRatio(formats strfmt.Registry) error {
+	if swag.IsZero(m.BeStreamDataRatio) { // not required
+		return nil
+	}
+
+	if err := validate.MinimumInt("be_stream_data_ratio", "body", *m.BeStreamDataRatio, 0, false); err != nil {
+		return err
+	}
+
+	if err := validate.MaximumInt("be_stream_data_ratio", "body", *m.BeStreamDataRatio, 100, false); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var tuneQuicOptionsTypeBeTxPacingPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["enabled","disabled"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		tuneQuicOptionsTypeBeTxPacingPropEnum = append(tuneQuicOptionsTypeBeTxPacingPropEnum, v)
+	}
+}
+
+const (
+
+	// TuneQuicOptionsBeTxPacingEnabled captures enum value "enabled"
+	TuneQuicOptionsBeTxPacingEnabled string = "enabled"
+
+	// TuneQuicOptionsBeTxPacingDisabled captures enum value "disabled"
+	TuneQuicOptionsBeTxPacingDisabled string = "disabled"
+)
+
+// prop value enum
+func (m *TuneQuicOptions) validateBeTxPacingEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, tuneQuicOptionsTypeBeTxPacingPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *TuneQuicOptions) validateBeTxPacing(formats strfmt.Registry) error {
+	if swag.IsZero(m.BeTxPacing) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateBeTxPacingEnum("be_tx_pacing", "body", m.BeTxPacing); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var tuneQuicOptionsTypeBeTxUDPGsoPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["enabled","disabled"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		tuneQuicOptionsTypeBeTxUDPGsoPropEnum = append(tuneQuicOptionsTypeBeTxUDPGsoPropEnum, v)
+	}
+}
+
+const (
+
+	// TuneQuicOptionsBeTxUDPGsoEnabled captures enum value "enabled"
+	TuneQuicOptionsBeTxUDPGsoEnabled string = "enabled"
+
+	// TuneQuicOptionsBeTxUDPGsoDisabled captures enum value "disabled"
+	TuneQuicOptionsBeTxUDPGsoDisabled string = "disabled"
+)
+
+// prop value enum
+func (m *TuneQuicOptions) validateBeTxUDPGsoEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, tuneQuicOptionsTypeBeTxUDPGsoPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *TuneQuicOptions) validateBeTxUDPGso(formats strfmt.Registry) error {
+	if swag.IsZero(m.BeTxUDPGso) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateBeTxUDPGsoEnum("be_tx_udp_gso", "body", m.BeTxUDPGso); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *TuneQuicOptions) validateFeCcCubicMinLosses(formats strfmt.Registry) error {
+	if swag.IsZero(m.FeCcCubicMinLosses) { // not required
+		return nil
+	}
+
+	if err := validate.MinimumInt("fe_cc_cubic_min_losses", "body", *m.FeCcCubicMinLosses, 1, false); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var tuneQuicOptionsTypeFeCcHystartPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["enabled","disabled"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		tuneQuicOptionsTypeFeCcHystartPropEnum = append(tuneQuicOptionsTypeFeCcHystartPropEnum, v)
+	}
+}
+
+const (
+
+	// TuneQuicOptionsFeCcHystartEnabled captures enum value "enabled"
+	TuneQuicOptionsFeCcHystartEnabled string = "enabled"
+
+	// TuneQuicOptionsFeCcHystartDisabled captures enum value "disabled"
+	TuneQuicOptionsFeCcHystartDisabled string = "disabled"
+)
+
+// prop value enum
+func (m *TuneQuicOptions) validateFeCcHystartEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, tuneQuicOptionsTypeFeCcHystartPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *TuneQuicOptions) validateFeCcHystart(formats strfmt.Registry) error {
+	if swag.IsZero(m.FeCcHystart) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateFeCcHystartEnum("fe_cc_hystart", "body", m.FeCcHystart); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *TuneQuicOptions) validateFeCcReorderRatio(formats strfmt.Registry) error {
+	if swag.IsZero(m.FeCcReorderRatio) { // not required
+		return nil
+	}
+
+	if err := validate.MinimumInt("fe_cc_reorder_ratio", "body", *m.FeCcReorderRatio, 0, false); err != nil {
+		return err
+	}
+
+	if err := validate.MaximumInt("fe_cc_reorder_ratio", "body", *m.FeCcReorderRatio, 100, false); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *TuneQuicOptions) validateFeMaxIdleTimeout(formats strfmt.Registry) error {
+	if swag.IsZero(m.FeMaxIdleTimeout) { // not required
+		return nil
+	}
+
+	if err := validate.MinimumInt("fe_max_idle_timeout", "body", *m.FeMaxIdleTimeout, 0, false); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var tuneQuicOptionsTypeFeSockPerConnPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["default-on","force-off"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		tuneQuicOptionsTypeFeSockPerConnPropEnum = append(tuneQuicOptionsTypeFeSockPerConnPropEnum, v)
+	}
+}
+
+const (
+
+	// TuneQuicOptionsFeSockPerConnDefaultDashOn captures enum value "default-on"
+	TuneQuicOptionsFeSockPerConnDefaultDashOn string = "default-on"
+
+	// TuneQuicOptionsFeSockPerConnForceDashOff captures enum value "force-off"
+	TuneQuicOptionsFeSockPerConnForceDashOff string = "force-off"
+)
+
+// prop value enum
+func (m *TuneQuicOptions) validateFeSockPerConnEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, tuneQuicOptionsTypeFeSockPerConnPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *TuneQuicOptions) validateFeSockPerConn(formats strfmt.Registry) error {
+	if swag.IsZero(m.FeSockPerConn) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateFeSockPerConnEnum("fe_sock_per_conn", "body", m.FeSockPerConn); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *TuneQuicOptions) validateFeStreamDataRatio(formats strfmt.Registry) error {
+	if swag.IsZero(m.FeStreamDataRatio) { // not required
+		return nil
+	}
+
+	if err := validate.MinimumInt("fe_stream_data_ratio", "body", *m.FeStreamDataRatio, 0, false); err != nil {
+		return err
+	}
+
+	if err := validate.MaximumInt("fe_stream_data_ratio", "body", *m.FeStreamDataRatio, 100, false); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var tuneQuicOptionsTypeFeTxPacingPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["enabled","disabled"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		tuneQuicOptionsTypeFeTxPacingPropEnum = append(tuneQuicOptionsTypeFeTxPacingPropEnum, v)
+	}
+}
+
+const (
+
+	// TuneQuicOptionsFeTxPacingEnabled captures enum value "enabled"
+	TuneQuicOptionsFeTxPacingEnabled string = "enabled"
+
+	// TuneQuicOptionsFeTxPacingDisabled captures enum value "disabled"
+	TuneQuicOptionsFeTxPacingDisabled string = "disabled"
+)
+
+// prop value enum
+func (m *TuneQuicOptions) validateFeTxPacingEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, tuneQuicOptionsTypeFeTxPacingPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *TuneQuicOptions) validateFeTxPacing(formats strfmt.Registry) error {
+	if swag.IsZero(m.FeTxPacing) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateFeTxPacingEnum("fe_tx_pacing", "body", m.FeTxPacing); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var tuneQuicOptionsTypeFeTxUDPGsoPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["enabled","disabled"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		tuneQuicOptionsTypeFeTxUDPGsoPropEnum = append(tuneQuicOptionsTypeFeTxUDPGsoPropEnum, v)
+	}
+}
+
+const (
+
+	// TuneQuicOptionsFeTxUDPGsoEnabled captures enum value "enabled"
+	TuneQuicOptionsFeTxUDPGsoEnabled string = "enabled"
+
+	// TuneQuicOptionsFeTxUDPGsoDisabled captures enum value "disabled"
+	TuneQuicOptionsFeTxUDPGsoDisabled string = "disabled"
+)
+
+// prop value enum
+func (m *TuneQuicOptions) validateFeTxUDPGsoEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, tuneQuicOptionsTypeFeTxUDPGsoPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *TuneQuicOptions) validateFeTxUDPGso(formats strfmt.Registry) error {
+	if swag.IsZero(m.FeTxUDPGso) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateFeTxUDPGsoEnum("fe_tx_udp_gso", "body", m.FeTxUDPGso); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func (m *TuneQuicOptions) validateFrontendMaxIdleTimeout(formats strfmt.Registry) error {
 	if swag.IsZero(m.FrontendMaxIdleTimeout) { // not required
 		return nil
 	}
 
 	if err := validate.MinimumInt("frontend_max_idle_timeout", "body", *m.FrontendMaxIdleTimeout, 0, false); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var tuneQuicOptionsTypeListenPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["enabled","disabled"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		tuneQuicOptionsTypeListenPropEnum = append(tuneQuicOptionsTypeListenPropEnum, v)
+	}
+}
+
+const (
+
+	// TuneQuicOptionsListenEnabled captures enum value "enabled"
+	TuneQuicOptionsListenEnabled string = "enabled"
+
+	// TuneQuicOptionsListenDisabled captures enum value "disabled"
+	TuneQuicOptionsListenDisabled string = "disabled"
+)
+
+// prop value enum
+func (m *TuneQuicOptions) validateListenEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, tuneQuicOptionsTypeListenPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *TuneQuicOptions) validateListen(formats strfmt.Registry) error {
+	if swag.IsZero(m.Listen) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateListenEnum("listen", "body", m.Listen); err != nil {
 		return err
 	}
 

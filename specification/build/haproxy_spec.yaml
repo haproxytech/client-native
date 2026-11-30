@@ -1848,19 +1848,163 @@ definitions:
     type: object
   tune_quic_options:
     properties:
-      frontend_max_idle_timeout:
+      be_cc_cubic_min_losses:
+        description: Number of lost packets needed for Cubic to consider a loss event on QUIC backend connections
+        minimum: 1
+        type: integer
+        x-nullable: true
+      be_cc_hystart:
+        description: Enables or disables the HyStart++ algorithm on QUIC backend connections
+        enum:
+          - enabled
+          - disabled
+        type: string
+      be_cc_max_frame_loss:
+        description: Number of times a single QUIC frame can be marked as lost before a backend connection is closed
+        type: integer
+        x-nullable: true
+      be_cc_max_win_size:
+        description: Maximum congestion window size of a QUIC backend connection
+        type: integer
+        x-nullable: true
+        x-size: true
+      be_cc_reorder_ratio:
+        description: Ratio applied to the packet reordering threshold on QUIC backend connections
+        maximum: 100
+        minimum: 0
+        type: integer
+        x-nullable: true
+      be_max_idle_timeout:
+        description: QUIC max_idle_timeout transport parameter on the backend side
         minimum: 0
         type: integer
         x-default-unit: ms
+        x-duration: true
+        x-nullable: true
+      be_sec_glitches_threshold:
+        description: Automatically kill a QUIC backend connection past a number of glitches
+        type: integer
+        x-nullable: true
+      be_stream_data_ratio:
+        description: Limit of the data bytes in flight per stream, as a percentage of the QUIC backend stream rxbuf
+        maximum: 100
+        minimum: 0
+        type: integer
+        x-nullable: true
+      be_stream_max_concurrent:
+        description: Maximum number of concurrent bidirectional streams per QUIC backend connection
+        type: integer
+        x-nullable: true
+      be_stream_rxbuf:
+        description: Limit of the data bytes in flight over a QUIC backend connection
+        type: integer
+        x-nullable: true
+        x-size: true
+      be_tx_pacing:
+        description: Enables or disables pacing for QUIC emission on the backend side
+        enum:
+          - enabled
+          - disabled
+        type: string
+      be_tx_udp_gso:
+        description: Enables or disables UDP GSO for QUIC emission on the backend side
+        enum:
+          - enabled
+          - disabled
+        type: string
+      fe_cc_cubic_min_losses:
+        description: Number of lost packets needed for Cubic to consider a loss event on QUIC frontend connections
+        minimum: 1
+        type: integer
+        x-nullable: true
+      fe_cc_hystart:
+        description: Enables or disables the HyStart++ algorithm on QUIC frontend connections
+        enum:
+          - enabled
+          - disabled
+        type: string
+      fe_cc_max_frame_loss:
+        description: Number of times a single QUIC frame can be marked as lost before a frontend connection is closed
+        type: integer
+        x-nullable: true
+      fe_cc_max_win_size:
+        description: Maximum congestion window size of a QUIC frontend connection
+        type: integer
+        x-nullable: true
+        x-size: true
+      fe_cc_reorder_ratio:
+        description: Ratio applied to the packet reordering threshold on QUIC frontend connections
+        maximum: 100
+        minimum: 0
+        type: integer
+        x-nullable: true
+      fe_max_idle_timeout:
+        description: QUIC max_idle_timeout transport parameter on the frontend side
+        minimum: 0
+        type: integer
+        x-default-unit: ms
+        x-duration: true
+        x-nullable: true
+      fe_sec_glitches_threshold:
+        description: Automatically kill a QUIC frontend connection past a number of glitches
+        type: integer
+        x-nullable: true
+      fe_sec_retry_threshold:
+        description: Number of half open connections past which QUIC Retry is enabled on all listeners
+        type: integer
+        x-nullable: true
+      fe_sock_per_conn:
+        description: Whether QUIC frontend connections allocate a dedicated socket or share the listener one
+        enum:
+          - default-on
+          - force-off
+        type: string
+      fe_stream_data_ratio:
+        description: Limit of the data bytes in flight per stream, as a percentage of the QUIC frontend stream rxbuf
+        maximum: 100
+        minimum: 0
+        type: integer
+        x-nullable: true
+      fe_stream_max_concurrent:
+        description: Maximum number of concurrent bidirectional streams per QUIC frontend connection
+        type: integer
+        x-nullable: true
+      fe_stream_rxbuf:
+        description: Limit of the data bytes in flight over a QUIC frontend connection
+        type: integer
+        x-nullable: true
+        x-size: true
+      fe_tx_pacing:
+        description: Enables or disables pacing for QUIC emission on the frontend side
+        enum:
+          - enabled
+          - disabled
+        type: string
+      fe_tx_udp_gso:
+        description: Enables or disables UDP GSO for QUIC emission on the frontend side
+        enum:
+          - enabled
+          - disabled
+        type: string
+      frontend_max_idle_timeout:
+        description: This field is deprecated in favor of fe_max_idle_timeout, which takes precedence when both are set, and will be removed in a future release
+        minimum: 0
+        type: integer
+        x-default-unit: ms
+        x-deprecated: true
         x-display-name: QUIC Frontend Max Idle Timeout
         x-duration: true
         x-nullable: true
       frontend_max_streams_bidi:
+        description: This field is deprecated in favor of fe_stream_max_concurrent, which takes precedence when both are set, and will be removed in a future release
         type: integer
+        x-deprecated: true
         x-display-name: QUIC Max Number of Bidirectional Streams
         x-nullable: true
       frontend_max_tx_memory:
+        description: This field is deprecated in favor of mem_tx_max, which takes precedence when both are set, and will be removed in a future release
         type: integer
+        x-deprecated: true
         x-display-name: QUIC Frontend Max Tx Memory
         x-nullable: true
         x-size: true
@@ -1869,25 +2013,47 @@ definitions:
         type: integer
         x-display-name: QUIC Frontend Stream Max Total
         x-nullable: true
+      listen:
+        description: Enables or disables the QUIC listeners, which are still created when disabled but do not receive datagrams
+        enum:
+          - enabled
+          - disabled
+        type: string
       max_frame_loss:
+        description: This field is deprecated in favor of fe_cc_max_frame_loss, which takes precedence when both are set, and will be removed in a future release
         type: integer
+        x-deprecated: true
         x-display-name: QUIC Max Limit for Frame Loss
         x-nullable: true
+      mem_tx_max:
+        description: Maximum amount of memory usable by the QUIC stack for emission
+        type: integer
+        x-nullable: true
+        x-size: true
       reorder_ratio:
-        description: Ratio applied to the packet reordering threshold
+        description: This field is deprecated in favor of fe_cc_reorder_ratio, which takes precedence when both are set, and will be removed in a future release
         maximum: 100
         minimum: 0
         type: integer
+        x-deprecated: true
         x-nullable: true
       retry_threshold:
+        description: This field is deprecated in favor of fe_sec_retry_threshold, which takes precedence when both are set, and will be removed in a future release
         type: integer
+        x-deprecated: true
         x-display-name: QUIC Retry Threshold
         x-nullable: true
+      sec_stateless_reset_rate:
+        description: Maximum number of QUIC Stateless Reset packets emitted per second across all threads
+        type: integer
+        x-nullable: true
       socket_owner:
+        description: This field is deprecated in favor of fe_sock_per_conn, which takes precedence when both are set, and will be removed in a future release. The value connection maps to default-on and listener to force-off
         enum:
           - listener
           - connection
         type: string
+        x-deprecated: true
         x-display-name: QUIC Socket Owner
       zero_copy_fwd_send:
         description: Enables or disables the zero-copy sends for the QUIC multiplexer

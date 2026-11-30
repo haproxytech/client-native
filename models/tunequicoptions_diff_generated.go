@@ -23,6 +23,141 @@ import (
 
 func (rec TuneQuicOptions) Diff(obj TuneQuicOptions, opts ...eqdiff.GoMethodGenOptions) map[string][]interface{} {
 	diff := make(map[string][]interface{})
+	for diffKey, diffValue := range DiffPointerInt64(rec.BeCcCubicMinLosses, obj.BeCcCubicMinLosses, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["BeCcCubicMinLosses"+diffKey] = diffValue
+	}
+	if rec.BeCcHystart != obj.BeCcHystart {
+		diff["BeCcHystart"] = []interface{}{rec.BeCcHystart, obj.BeCcHystart}
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.BeCcMaxFrameLoss, obj.BeCcMaxFrameLoss, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["BeCcMaxFrameLoss"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.BeCcMaxWinSize, obj.BeCcMaxWinSize, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["BeCcMaxWinSize"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.BeCcReorderRatio, obj.BeCcReorderRatio, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["BeCcReorderRatio"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.BeMaxIdleTimeout, obj.BeMaxIdleTimeout, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["BeMaxIdleTimeout"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.BeSecGlitchesThreshold, obj.BeSecGlitchesThreshold, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["BeSecGlitchesThreshold"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.BeStreamDataRatio, obj.BeStreamDataRatio, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["BeStreamDataRatio"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.BeStreamMaxConcurrent, obj.BeStreamMaxConcurrent, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["BeStreamMaxConcurrent"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.BeStreamRxbuf, obj.BeStreamRxbuf, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["BeStreamRxbuf"+diffKey] = diffValue
+	}
+	if rec.BeTxPacing != obj.BeTxPacing {
+		diff["BeTxPacing"] = []interface{}{rec.BeTxPacing, obj.BeTxPacing}
+	}
+	if rec.BeTxUDPGso != obj.BeTxUDPGso {
+		diff["BeTxUDPGso"] = []interface{}{rec.BeTxUDPGso, obj.BeTxUDPGso}
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.FeCcCubicMinLosses, obj.FeCcCubicMinLosses, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["FeCcCubicMinLosses"+diffKey] = diffValue
+	}
+	if rec.FeCcHystart != obj.FeCcHystart {
+		diff["FeCcHystart"] = []interface{}{rec.FeCcHystart, obj.FeCcHystart}
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.FeCcMaxFrameLoss, obj.FeCcMaxFrameLoss, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["FeCcMaxFrameLoss"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.FeCcMaxWinSize, obj.FeCcMaxWinSize, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["FeCcMaxWinSize"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.FeCcReorderRatio, obj.FeCcReorderRatio, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["FeCcReorderRatio"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.FeMaxIdleTimeout, obj.FeMaxIdleTimeout, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["FeMaxIdleTimeout"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.FeSecGlitchesThreshold, obj.FeSecGlitchesThreshold, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["FeSecGlitchesThreshold"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.FeSecRetryThreshold, obj.FeSecRetryThreshold, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["FeSecRetryThreshold"+diffKey] = diffValue
+	}
+	if rec.FeSockPerConn != obj.FeSockPerConn {
+		diff["FeSockPerConn"] = []interface{}{rec.FeSockPerConn, obj.FeSockPerConn}
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.FeStreamDataRatio, obj.FeStreamDataRatio, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["FeStreamDataRatio"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.FeStreamMaxConcurrent, obj.FeStreamMaxConcurrent, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["FeStreamMaxConcurrent"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.FeStreamRxbuf, obj.FeStreamRxbuf, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["FeStreamRxbuf"+diffKey] = diffValue
+	}
+	if rec.FeTxPacing != obj.FeTxPacing {
+		diff["FeTxPacing"] = []interface{}{rec.FeTxPacing, obj.FeTxPacing}
+	}
+	if rec.FeTxUDPGso != obj.FeTxUDPGso {
+		diff["FeTxUDPGso"] = []interface{}{rec.FeTxUDPGso, obj.FeTxUDPGso}
+	}
 	for diffKey, diffValue := range DiffPointerInt64(rec.FrontendMaxIdleTimeout, obj.FrontendMaxIdleTimeout, opts...) {
 		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
 			diffKey = "." + diffKey
@@ -47,11 +182,20 @@ func (rec TuneQuicOptions) Diff(obj TuneQuicOptions, opts ...eqdiff.GoMethodGenO
 		}
 		diff["FrontendStreamMaxTotal"+diffKey] = diffValue
 	}
+	if rec.Listen != obj.Listen {
+		diff["Listen"] = []interface{}{rec.Listen, obj.Listen}
+	}
 	for diffKey, diffValue := range DiffPointerInt64(rec.MaxFrameLoss, obj.MaxFrameLoss, opts...) {
 		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
 			diffKey = "." + diffKey
 		}
 		diff["MaxFrameLoss"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.MemTxMax, obj.MemTxMax, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["MemTxMax"+diffKey] = diffValue
 	}
 	for diffKey, diffValue := range DiffPointerInt64(rec.ReorderRatio, obj.ReorderRatio, opts...) {
 		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
@@ -64,6 +208,12 @@ func (rec TuneQuicOptions) Diff(obj TuneQuicOptions, opts ...eqdiff.GoMethodGenO
 			diffKey = "." + diffKey
 		}
 		diff["RetryThreshold"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.SecStatelessResetRate, obj.SecStatelessResetRate, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["SecStatelessResetRate"+diffKey] = diffValue
 	}
 	if rec.SocketOwner != obj.SocketOwner {
 		diff["SocketOwner"] = []interface{}{rec.SocketOwner, obj.SocketOwner}

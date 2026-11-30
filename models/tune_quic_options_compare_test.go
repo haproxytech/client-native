@@ -88,13 +88,34 @@ func TestTuneQuicOptionsEqualFalse(t *testing.T) {
 		if err != nil {
 			t.Error(err)
 		}
+		result.BeCcCubicMinLosses = Ptr(*sample.BeCcCubicMinLosses + 1)
+		result.BeCcMaxFrameLoss = Ptr(*sample.BeCcMaxFrameLoss + 1)
+		result.BeCcMaxWinSize = Ptr(*sample.BeCcMaxWinSize + 1)
+		result.BeCcReorderRatio = Ptr(*sample.BeCcReorderRatio + 1)
+		result.BeMaxIdleTimeout = Ptr(*sample.BeMaxIdleTimeout + 1)
+		result.BeSecGlitchesThreshold = Ptr(*sample.BeSecGlitchesThreshold + 1)
+		result.BeStreamDataRatio = Ptr(*sample.BeStreamDataRatio + 1)
+		result.BeStreamMaxConcurrent = Ptr(*sample.BeStreamMaxConcurrent + 1)
+		result.BeStreamRxbuf = Ptr(*sample.BeStreamRxbuf + 1)
+		result.FeCcCubicMinLosses = Ptr(*sample.FeCcCubicMinLosses + 1)
+		result.FeCcMaxFrameLoss = Ptr(*sample.FeCcMaxFrameLoss + 1)
+		result.FeCcMaxWinSize = Ptr(*sample.FeCcMaxWinSize + 1)
+		result.FeCcReorderRatio = Ptr(*sample.FeCcReorderRatio + 1)
+		result.FeMaxIdleTimeout = Ptr(*sample.FeMaxIdleTimeout + 1)
+		result.FeSecGlitchesThreshold = Ptr(*sample.FeSecGlitchesThreshold + 1)
+		result.FeSecRetryThreshold = Ptr(*sample.FeSecRetryThreshold + 1)
+		result.FeStreamDataRatio = Ptr(*sample.FeStreamDataRatio + 1)
+		result.FeStreamMaxConcurrent = Ptr(*sample.FeStreamMaxConcurrent + 1)
+		result.FeStreamRxbuf = Ptr(*sample.FeStreamRxbuf + 1)
 		result.FrontendMaxIdleTimeout = Ptr(*sample.FrontendMaxIdleTimeout + 1)
 		result.FrontendMaxStreamsBidi = Ptr(*sample.FrontendMaxStreamsBidi + 1)
 		result.FrontendMaxTxMemory = Ptr(*sample.FrontendMaxTxMemory + 1)
 		result.FrontendStreamMaxTotal = Ptr(*sample.FrontendStreamMaxTotal + 1)
 		result.MaxFrameLoss = Ptr(*sample.MaxFrameLoss + 1)
+		result.MemTxMax = Ptr(*sample.MemTxMax + 1)
 		result.ReorderRatio = Ptr(*sample.ReorderRatio + 1)
 		result.RetryThreshold = Ptr(*sample.RetryThreshold + 1)
+		result.SecStatelessResetRate = Ptr(*sample.SecStatelessResetRate + 1)
 		samples = append(samples, struct {
 			a, b TuneQuicOptions
 		}{sample, result})
@@ -176,13 +197,34 @@ func TestTuneQuicOptionsDiffFalse(t *testing.T) {
 		if err != nil {
 			t.Error(err)
 		}
+		result.BeCcCubicMinLosses = Ptr(*sample.BeCcCubicMinLosses + 1)
+		result.BeCcMaxFrameLoss = Ptr(*sample.BeCcMaxFrameLoss + 1)
+		result.BeCcMaxWinSize = Ptr(*sample.BeCcMaxWinSize + 1)
+		result.BeCcReorderRatio = Ptr(*sample.BeCcReorderRatio + 1)
+		result.BeMaxIdleTimeout = Ptr(*sample.BeMaxIdleTimeout + 1)
+		result.BeSecGlitchesThreshold = Ptr(*sample.BeSecGlitchesThreshold + 1)
+		result.BeStreamDataRatio = Ptr(*sample.BeStreamDataRatio + 1)
+		result.BeStreamMaxConcurrent = Ptr(*sample.BeStreamMaxConcurrent + 1)
+		result.BeStreamRxbuf = Ptr(*sample.BeStreamRxbuf + 1)
+		result.FeCcCubicMinLosses = Ptr(*sample.FeCcCubicMinLosses + 1)
+		result.FeCcMaxFrameLoss = Ptr(*sample.FeCcMaxFrameLoss + 1)
+		result.FeCcMaxWinSize = Ptr(*sample.FeCcMaxWinSize + 1)
+		result.FeCcReorderRatio = Ptr(*sample.FeCcReorderRatio + 1)
+		result.FeMaxIdleTimeout = Ptr(*sample.FeMaxIdleTimeout + 1)
+		result.FeSecGlitchesThreshold = Ptr(*sample.FeSecGlitchesThreshold + 1)
+		result.FeSecRetryThreshold = Ptr(*sample.FeSecRetryThreshold + 1)
+		result.FeStreamDataRatio = Ptr(*sample.FeStreamDataRatio + 1)
+		result.FeStreamMaxConcurrent = Ptr(*sample.FeStreamMaxConcurrent + 1)
+		result.FeStreamRxbuf = Ptr(*sample.FeStreamRxbuf + 1)
 		result.FrontendMaxIdleTimeout = Ptr(*sample.FrontendMaxIdleTimeout + 1)
 		result.FrontendMaxStreamsBidi = Ptr(*sample.FrontendMaxStreamsBidi + 1)
 		result.FrontendMaxTxMemory = Ptr(*sample.FrontendMaxTxMemory + 1)
 		result.FrontendStreamMaxTotal = Ptr(*sample.FrontendStreamMaxTotal + 1)
 		result.MaxFrameLoss = Ptr(*sample.MaxFrameLoss + 1)
+		result.MemTxMax = Ptr(*sample.MemTxMax + 1)
 		result.ReorderRatio = Ptr(*sample.ReorderRatio + 1)
 		result.RetryThreshold = Ptr(*sample.RetryThreshold + 1)
+		result.SecStatelessResetRate = Ptr(*sample.SecStatelessResetRate + 1)
 		samples = append(samples, struct {
 			a, b TuneQuicOptions
 		}{sample, result})
@@ -191,7 +233,7 @@ func TestTuneQuicOptionsDiffFalse(t *testing.T) {
 	for _, sample := range samples {
 		result := sample.a.Diff(sample.b)
 		listDiffFields := GetListOfDiffFields(result)
-		if len(listDiffFields) != 9 {
+		if len(listDiffFields) != 38 {
 			json := jsoniter.ConfigCompatibleWithStandardLibrary
 			a, err := json.Marshal(&sample.a)
 			if err != nil {
@@ -201,7 +243,7 @@ func TestTuneQuicOptionsDiffFalse(t *testing.T) {
 			if err != nil {
 				t.Error(err)
 			}
-			t.Errorf("Expected TuneQuicOptions to be different in 9 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
+			t.Errorf("Expected TuneQuicOptions to be different in 38 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
 		}
 	}
 }

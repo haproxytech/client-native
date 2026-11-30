@@ -22,13 +22,42 @@ import (
 )
 
 func (rec TuneQuicOptions) Equal(obj TuneQuicOptions, opts ...eqdiff.GoMethodGenOptions) bool {
-	return EqualPointerInt64(rec.FrontendMaxIdleTimeout, obj.FrontendMaxIdleTimeout, opts...) &&
+	return EqualPointerInt64(rec.BeCcCubicMinLosses, obj.BeCcCubicMinLosses, opts...) &&
+		rec.BeCcHystart == obj.BeCcHystart &&
+		EqualPointerInt64(rec.BeCcMaxFrameLoss, obj.BeCcMaxFrameLoss, opts...) &&
+		EqualPointerInt64(rec.BeCcMaxWinSize, obj.BeCcMaxWinSize, opts...) &&
+		EqualPointerInt64(rec.BeCcReorderRatio, obj.BeCcReorderRatio, opts...) &&
+		EqualPointerInt64(rec.BeMaxIdleTimeout, obj.BeMaxIdleTimeout, opts...) &&
+		EqualPointerInt64(rec.BeSecGlitchesThreshold, obj.BeSecGlitchesThreshold, opts...) &&
+		EqualPointerInt64(rec.BeStreamDataRatio, obj.BeStreamDataRatio, opts...) &&
+		EqualPointerInt64(rec.BeStreamMaxConcurrent, obj.BeStreamMaxConcurrent, opts...) &&
+		EqualPointerInt64(rec.BeStreamRxbuf, obj.BeStreamRxbuf, opts...) &&
+		rec.BeTxPacing == obj.BeTxPacing &&
+		rec.BeTxUDPGso == obj.BeTxUDPGso &&
+		EqualPointerInt64(rec.FeCcCubicMinLosses, obj.FeCcCubicMinLosses, opts...) &&
+		rec.FeCcHystart == obj.FeCcHystart &&
+		EqualPointerInt64(rec.FeCcMaxFrameLoss, obj.FeCcMaxFrameLoss, opts...) &&
+		EqualPointerInt64(rec.FeCcMaxWinSize, obj.FeCcMaxWinSize, opts...) &&
+		EqualPointerInt64(rec.FeCcReorderRatio, obj.FeCcReorderRatio, opts...) &&
+		EqualPointerInt64(rec.FeMaxIdleTimeout, obj.FeMaxIdleTimeout, opts...) &&
+		EqualPointerInt64(rec.FeSecGlitchesThreshold, obj.FeSecGlitchesThreshold, opts...) &&
+		EqualPointerInt64(rec.FeSecRetryThreshold, obj.FeSecRetryThreshold, opts...) &&
+		rec.FeSockPerConn == obj.FeSockPerConn &&
+		EqualPointerInt64(rec.FeStreamDataRatio, obj.FeStreamDataRatio, opts...) &&
+		EqualPointerInt64(rec.FeStreamMaxConcurrent, obj.FeStreamMaxConcurrent, opts...) &&
+		EqualPointerInt64(rec.FeStreamRxbuf, obj.FeStreamRxbuf, opts...) &&
+		rec.FeTxPacing == obj.FeTxPacing &&
+		rec.FeTxUDPGso == obj.FeTxUDPGso &&
+		EqualPointerInt64(rec.FrontendMaxIdleTimeout, obj.FrontendMaxIdleTimeout, opts...) &&
 		EqualPointerInt64(rec.FrontendMaxStreamsBidi, obj.FrontendMaxStreamsBidi, opts...) &&
 		EqualPointerInt64(rec.FrontendMaxTxMemory, obj.FrontendMaxTxMemory, opts...) &&
 		EqualPointerInt64(rec.FrontendStreamMaxTotal, obj.FrontendStreamMaxTotal, opts...) &&
+		rec.Listen == obj.Listen &&
 		EqualPointerInt64(rec.MaxFrameLoss, obj.MaxFrameLoss, opts...) &&
+		EqualPointerInt64(rec.MemTxMax, obj.MemTxMax, opts...) &&
 		EqualPointerInt64(rec.ReorderRatio, obj.ReorderRatio, opts...) &&
 		EqualPointerInt64(rec.RetryThreshold, obj.RetryThreshold, opts...) &&
+		EqualPointerInt64(rec.SecStatelessResetRate, obj.SecStatelessResetRate, opts...) &&
 		rec.SocketOwner == obj.SocketOwner &&
 		rec.ZeroCopyFwdSend == obj.ZeroCopyFwdSend
 }

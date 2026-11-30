@@ -2195,94 +2195,130 @@ func parseTuneLuaOptions(p parser.Parser) (*models.TuneLuaOptions, error) {
 	return options, nil
 }
 
+// tune.quic value kinds, numbers being the default
+const (
+	quicSize = iota + 1
+	quicTime
+)
+
+// tuneQuicValue binds a tune.quic keyword to its model field. oldName is the spelling removed
+// in HAProxy 3.5 and oldField its deprecated field: both are still read, and written as name.
+type tuneQuicValue struct {
+	name     string
+	field    **int64
+	kind     int
+	oldName  string
+	oldField **int64
+}
+
+func tuneQuicValues(o *models.TuneQuicOptions) []tuneQuicValue {
+	return []tuneQuicValue{
+		{name: "tune.quic.be.cc.cubic-min-losses", field: &o.BeCcCubicMinLosses},
+		{name: "tune.quic.be.cc.max-frame-loss", field: &o.BeCcMaxFrameLoss},
+		{name: "tune.quic.be.cc.max-win-size", field: &o.BeCcMaxWinSize, kind: quicSize},
+		{name: "tune.quic.be.cc.reorder-ratio", field: &o.BeCcReorderRatio},
+		{name: "tune.quic.be.max-idle-timeout", field: &o.BeMaxIdleTimeout, kind: quicTime},
+		{name: "tune.quic.be.sec.glitches-threshold", field: &o.BeSecGlitchesThreshold},
+		{name: "tune.quic.be.stream.data-ratio", field: &o.BeStreamDataRatio},
+		{name: "tune.quic.be.stream.max-concurrent", field: &o.BeStreamMaxConcurrent},
+		{name: "tune.quic.be.stream.rxbuf", field: &o.BeStreamRxbuf, kind: quicSize},
+		{name: "tune.quic.fe.cc.cubic-min-losses", field: &o.FeCcCubicMinLosses},
+		{name: "tune.quic.fe.cc.max-frame-loss", field: &o.FeCcMaxFrameLoss, oldName: "tune.quic.max-frame-loss", oldField: &o.MaxFrameLoss},
+		{name: "tune.quic.fe.cc.max-win-size", field: &o.FeCcMaxWinSize, kind: quicSize},
+		{name: "tune.quic.fe.cc.reorder-ratio", field: &o.FeCcReorderRatio, oldName: "tune.quic.reorder-ratio", oldField: &o.ReorderRatio},
+		{name: "tune.quic.fe.max-idle-timeout", field: &o.FeMaxIdleTimeout, kind: quicTime, oldName: "tune.quic.frontend.max-idle-timeout", oldField: &o.FrontendMaxIdleTimeout},
+		{name: "tune.quic.fe.sec.glitches-threshold", field: &o.FeSecGlitchesThreshold},
+		{name: "tune.quic.fe.sec.retry-threshold", field: &o.FeSecRetryThreshold, oldName: "tune.quic.retry-threshold", oldField: &o.RetryThreshold},
+		{name: "tune.quic.fe.stream.data-ratio", field: &o.FeStreamDataRatio},
+		{name: "tune.quic.fe.stream.max-concurrent", field: &o.FeStreamMaxConcurrent, oldName: "tune.quic.frontend.max-streams-bidi", oldField: &o.FrontendMaxStreamsBidi},
+		{name: "tune.quic.fe.stream.max-total", field: &o.FrontendStreamMaxTotal},
+		{name: "tune.quic.fe.stream.rxbuf", field: &o.FeStreamRxbuf, kind: quicSize},
+		{name: "tune.quic.mem.tx-max", field: &o.MemTxMax, kind: quicSize, oldName: "tune.quic.frontend.max-tx-mem", oldField: &o.FrontendMaxTxMemory},
+		{name: "tune.quic.sec.stateless-reset-rate", field: &o.SecStatelessResetRate},
+	}
+}
+
+func tuneQuicOnOffs(o *models.TuneQuicOptions) map[string]*string {
+	return map[string]*string{
+		"tune.quic.be.cc.hystart":      &o.BeCcHystart,
+		"tune.quic.be.tx.pacing":       &o.BeTxPacing,
+		"tune.quic.be.tx.udp-gso":      &o.BeTxUDPGso,
+		"tune.quic.fe.cc.hystart":      &o.FeCcHystart,
+		"tune.quic.fe.tx.pacing":       &o.FeTxPacing,
+		"tune.quic.fe.tx.udp-gso":      &o.FeTxUDPGso,
+		"tune.quic.listen":             &o.Listen,
+		"tune.quic.zero-copy-fwd-send": &o.ZeroCopyFwdSend,
+	}
+}
+
+// quicSockPerConn translates a value of the deprecated tune.quic.socket-owner into the
+// matching tune.quic.fe.sock-per-conn one, and back.
+func quicSockPerConn(value string) string {
+	switch value {
+	case "connection":
+		return "default-on"
+	case "listener":
+		return "force-off"
+	case "default-on":
+		return "connection"
+	case "force-off":
+		return "listener"
+	}
+	return ""
+}
+
 func parseTuneQuicOptions(p parser.Parser) (*models.TuneQuicOptions, error) {
 	options := &models.TuneQuicOptions{}
-	isEmpty := true
-	intPOption, err := parseTimeoutOption(p, "tune.quic.frontend.max-idle-timeout")
-	if err != nil {
-		return nil, err
-	}
-	if intPOption != nil {
-		isEmpty = false
-		options.FrontendMaxIdleTimeout = intPOption
-	}
-
-	intPOption, err = parseInt64POption(p, "tune.quic.fe.stream.max-total")
-	if err != nil {
-		return nil, err
-	}
-	if intPOption != nil {
-		isEmpty = false
-		options.FrontendStreamMaxTotal = intPOption
-	}
-
-	intPOption, err = parseInt64POption(p, "tune.quic.frontend.max-streams-bidi")
-	if err != nil {
-		return nil, err
-	}
-	if intPOption != nil {
-		isEmpty = false
-		options.FrontendMaxStreamsBidi = intPOption
-	}
-
-	intPOption, err = parseSizeOption(p, "tune.quic.frontend.max-tx-mem")
-	if err != nil {
-		return nil, err
-	}
-	if intPOption != nil {
-		isEmpty = false
-		options.FrontendMaxTxMemory = intPOption
-	}
-
-	intPOption, err = parseInt64POption(p, "tune.quic.max-frame-loss")
-	if err != nil {
-		return nil, err
-	}
-	if intPOption != nil {
-		isEmpty = false
-		options.MaxFrameLoss = intPOption
-	}
-
-	intPOption, err = parseInt64POption(p, "tune.quic.reorder-ratio")
-	if err != nil {
-		return nil, err
-	}
-	if intPOption != nil {
-		isEmpty = false
-		options.ReorderRatio = intPOption
-	}
-
-	intPOption, err = parseInt64POption(p, "tune.quic.retry-threshold")
-	if err != nil {
-		return nil, err
-	}
-	if intPOption != nil {
-		isEmpty = false
-		options.RetryThreshold = intPOption
-	}
-
-	so, err := p.Get(parser.Global, parser.GlobalSectionName, "tune.quic.socket-owner")
-	if err == nil {
-		value, ok := so.(*types.QuicSocketOwner)
-		if !ok {
-			return nil, misc.CreateTypeAssertError("tune.quic.socket-owner")
+	for _, v := range tuneQuicValues(options) {
+		parse := parseInt64POption
+		switch v.kind {
+		case quicSize:
+			parse = parseSizeOption
+		case quicTime:
+			parse = parseTimeoutOption
 		}
-		if value != nil && value.Owner != "" {
-			isEmpty = false
-			options.SocketOwner = value.Owner
+		value, err := parse(p, v.name)
+		if err == nil && value == nil && v.oldName != "" {
+			value, err = parse(p, v.oldName)
+		}
+		if err != nil {
+			return nil, err
+		}
+		*v.field = value
+		if v.oldField != nil && value != nil {
+			*v.oldField = new(*value)
 		}
 	}
 
-	strOption, err := parseOnOffOption(p, "tune.quic.zero-copy-fwd-send")
+	for name, field := range tuneQuicOnOffs(options) {
+		value, err := parseOnOffOption(p, name)
+		if err != nil {
+			return nil, err
+		}
+		*field = value
+	}
+
+	sockPerConn, err := parseStringOption(p, "tune.quic.fe.sock-per-conn")
 	if err != nil {
 		return nil, err
 	}
-	if strOption != "" {
-		isEmpty = false
-		options.ZeroCopyFwdSend = strOption
+	options.FeSockPerConn = sockPerConn
+	options.SocketOwner = quicSockPerConn(sockPerConn)
+	if sockPerConn == "" {
+		so, err := p.Get(parser.Global, parser.GlobalSectionName, "tune.quic.socket-owner")
+		if err == nil {
+			value, ok := so.(*types.QuicSocketOwner)
+			if !ok {
+				return nil, misc.CreateTypeAssertError("tune.quic.socket-owner")
+			}
+			if value != nil {
+				options.SocketOwner = value.Owner
+				options.FeSockPerConn = quicSockPerConn(value.Owner)
+			}
+		}
 	}
 
-	if isEmpty {
+	if options.Equal(models.TuneQuicOptions{}) {
 		return nil, nil //nolint:nilnil
 	}
 	return options, nil
@@ -4063,35 +4099,42 @@ func serializeTuneQuicOptions(p parser.Parser, options *models.TuneQuicOptions, 
 	if options == nil {
 		options = &models.TuneQuicOptions{}
 	}
-	if err := serializeTimeoutOption(p, "tune.quic.frontend.max-idle-timeout", options.FrontendMaxIdleTimeout, configOptions); err != nil {
+	for _, v := range tuneQuicValues(options) {
+		value := *v.field
+		if value == nil && v.oldField != nil {
+			value = *v.oldField
+		}
+		var err error
+		switch v.kind {
+		case quicSize:
+			err = serializeSizeOption(p, v.name, value)
+		case quicTime:
+			err = serializeTimeoutOption(p, v.name, value, configOptions)
+		default:
+			err = serializeInt64POption(p, v.name, value)
+		}
+		if err == nil && v.oldName != "" {
+			err = p.Set(parser.Global, parser.GlobalSectionName, v.oldName, nil)
+		}
+		if err != nil {
+			return err
+		}
+	}
+
+	for name, field := range tuneQuicOnOffs(options) {
+		if err := serializeOnOffOption(p, name, *field); err != nil {
+			return err
+		}
+	}
+
+	sockPerConn := options.FeSockPerConn
+	if sockPerConn == "" {
+		sockPerConn = quicSockPerConn(options.SocketOwner)
+	}
+	if err := serializeStringOption(p, "tune.quic.fe.sock-per-conn", sockPerConn); err != nil {
 		return err
 	}
-	if err := serializeInt64POption(p, "tune.quic.fe.stream.max-total", options.FrontendStreamMaxTotal); err != nil {
-		return err
-	}
-	if err := serializeInt64POption(p, "tune.quic.frontend.max-streams-bidi", options.FrontendMaxStreamsBidi); err != nil {
-		return err
-	}
-	if err := serializeSizeOption(p, "tune.quic.frontend.max-tx-mem", options.FrontendMaxTxMemory); err != nil {
-		return err
-	}
-	if err := serializeInt64POption(p, "tune.quic.max-frame-loss", options.MaxFrameLoss); err != nil {
-		return err
-	}
-	if err := serializeInt64POption(p, "tune.quic.reorder-ratio", options.ReorderRatio); err != nil {
-		return err
-	}
-	if err := serializeInt64POption(p, "tune.quic.retry-threshold", options.RetryThreshold); err != nil {
-		return err
-	}
-	value := &types.QuicSocketOwner{Owner: options.SocketOwner}
-	if options.SocketOwner == "" {
-		value = nil
-	}
-	if err := p.Set(parser.Global, parser.GlobalSectionName, "tune.quic.socket-owner", value); err != nil {
-		return err
-	}
-	return serializeOnOffOption(p, "tune.quic.zero-copy-fwd-send", options.ZeroCopyFwdSend)
+	return p.Set(parser.Global, parser.GlobalSectionName, "tune.quic.socket-owner", nil)
 }
 
 func serializeTuneSSLOptions(p parser.Parser, options *models.TuneSslOptions, configOptions *options.ConfigurationOptions) error {
