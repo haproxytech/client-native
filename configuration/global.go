@@ -18,6 +18,7 @@ package configuration
 import (
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/haproxytech/client-native/v6/config-parser/parsers"
@@ -3664,7 +3665,12 @@ func serializeTuneBufferOptions(p parser.Parser, options *models.TuneBufferOptio
 	if err := serializeInt64Option(p, "tune.buffers.reserve", options.BuffersReserve); err != nil {
 		return err
 	}
-	if err := serializeSizeOption(p, "tune.bufsize", &options.Bufsize); err != nil {
+	// HAProxy < 3.1 only accepts integer values for tune.bufsize, so avoid using serializeSizeOption().
+	bufsize := strconv.FormatInt(options.Bufsize, 10)
+	if bufsize == "0" {
+		bufsize = ""
+	}
+	if err := serializeStringOption(p, "tune.bufsize", bufsize); err != nil {
 		return err
 	}
 	if err := serializeSizeOption(p, "tune.bufsize.small", options.BufsizeSmall); err != nil {

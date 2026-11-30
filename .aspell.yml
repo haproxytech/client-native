@@ -24,6 +24,7 @@ allowed:
   - botmgmt
   - botmgtupdate
   - browserslist
+  - bufsize
   - bvue
   - bwlim
   - caniuse
