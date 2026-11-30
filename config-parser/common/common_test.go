@@ -18,8 +18,34 @@ package common //nolint:testpackage
 
 import (
 	"reflect"
+	"slices"
 	"testing"
 )
+
+func TestSplitLoggers(t *testing.T) {
+	tests := []struct {
+		list string
+		want []string
+		ok   bool
+	}{
+		{"one", []string{"one"}, true},
+		{"one,two", []string{"one", "two"}, true},
+		{"one,two,", []string{"one", "two"}, true},
+		{"", nil, false},
+		{",", nil, false},
+		{",one", nil, false},
+		{"one,,two", nil, false},
+		{"one,,", nil, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.list, func(t *testing.T) {
+			got, ok := SplitLoggers(tt.list)
+			if ok != tt.ok || !slices.Equal(got, tt.want) {
+				t.Errorf("SplitLoggers(%q) = %v, %v, want %v, %v", tt.list, got, ok, tt.want, tt.ok)
+			}
+		})
+	}
+}
 
 func TestStringSplitWithCommentIgnoreEmpty(t *testing.T) {
 	tests := []struct {

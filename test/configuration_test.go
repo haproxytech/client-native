@@ -739,6 +739,7 @@ frontend test
 
 frontend test_2 from test_defaults
   mode http
+  log to mylog,otherlog
   option httplog
   option dontlognull
   option contstats
@@ -1044,6 +1045,13 @@ log-profile logp1
   on connect drop
   on error format "%ci: error" sd "%a %b sd"
   on any sd "custom sd"
+
+loggers mylog # {"comment": "application logs"}
+  log 127.0.0.1:514 local0
+  log stderr format raw daemon notice
+
+loggers otherlog
+  log 127.0.0.1:1515 len 8192 format rfc5424 sample 1,2-5:6 profile logp1 local2 info
 
 http-hardening hardening1
   all on

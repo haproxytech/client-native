@@ -89,6 +89,8 @@ func expectedChildResources[P, T any](res map[string][]T, parentKey, parentNameK
 			pkey = configuration.LogProfileParentName
 		case "log_forwards":
 			pkey = configuration.LogForwardParentName
+		case "loggers_sections":
+			pkey = configuration.LoggersParentName
 		case "userlists":
 			pkey = "userlist"
 		case "mailers_sections":
@@ -437,6 +439,7 @@ func StructuredToLogTargetMap() map[string]models.LogTargets {
 	_ = expectedChildResources[models.Backend, models.LogTarget](resources, "backends", "name", "log_target_list")
 	_ = expectedChildResources[models.Frontend, models.LogTarget](resources, "frontends", "name", "log_target_list")
 	_ = expectedChildResources[models.LogForward, models.LogTarget](resources, "log_forwards", "name", "log_target_list")
+	_ = expectedChildResources[models.LoggersSection, models.LogTarget](resources, "loggers_sections", "name", "log_target_list")
 	_ = expectedChildResources[models.PeerSection, models.LogTarget](resources, "peers", "name", "log_target_list")
 	_ = expectedRootChildResources[models.Defaults](resources, "defaults", "name", "log_target_list")
 	_ = expectedRootChildResources[models.Global](resources, "global", "name", "log_target_list")
@@ -605,6 +608,15 @@ func StructuredToUserMap() map[string]models.Users {
 	for k, v := range resources {
 		res[k] = toSliceOfPtrs(v)
 	}
+	return res
+}
+
+func StructuredToLoggersSectionMap() map[string]models.LoggersSections {
+	resources, _ := expectedResources[models.LoggersSection]("loggers_sections")
+	res := make(map[string]models.LoggersSections)
+	keyRoot := ""
+	t := toResMap(keyRoot, resources)
+	res[keyRoot] = t[keyRoot]
 	return res
 }
 

@@ -3062,6 +3062,14 @@
             ]
         },
         "test_2": {
+            "log_target_list": [
+                {
+                    "loggers": [
+                        "mylog",
+                        "otherlog"
+                    ]
+                }
+            ],
             "backlog": 2048,
             "client_timeout": 4000,
             "clitcpka": "enabled",
@@ -3298,6 +3306,41 @@
                     "step": "any",
                     "drop": "disabled",
                     "sd": "custom sd"
+                }
+            ]
+        }
+    },
+    "loggers_sections": {
+        "mylog": {
+            "name": "mylog",
+            "metadata": {
+                "comment": "application logs"
+            },
+            "log_target_list": [
+                {
+                    "address": "127.0.0.1:514",
+                    "facility": "local0"
+                },
+                {
+                    "address": "stderr",
+                    "format": "raw",
+                    "facility": "daemon",
+                    "level": "notice"
+                }
+            ]
+        },
+        "otherlog": {
+            "name": "otherlog",
+            "log_target_list": [
+                {
+                    "address": "127.0.0.1:1515",
+                    "length": 8192,
+                    "format": "rfc5424",
+                    "sample_range": "1,2-5",
+                    "sample_size": 6,
+                    "profile": "logp1",
+                    "facility": "local2",
+                    "level": "info"
                 }
             ]
         }
