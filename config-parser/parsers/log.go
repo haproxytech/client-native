@@ -68,6 +68,16 @@ func (l *Log) parse(line string, parts []string, comment string) (*types.Log, er
 	if len(parts) < 3 {
 		return nil, &errors.ParseError{Parser: "Log", Line: line}
 	}
+	if parts[1] == "to" {
+		loggers, ok := common.SplitLoggers(parts[2])
+		if !ok || len(parts) > 3 {
+			return nil, &errors.ParseError{Parser: "Log", Line: line}
+		}
+		return &types.Log{
+			Loggers: loggers,
+			Comment: comment,
+		}, nil
+	}
 	log := &types.Log{
 		Address: parts[1],
 		Comment: comment,
@@ -189,6 +199,13 @@ func (l *Log) Result() ([]common.ReturnResultLine, error) {
 		if log.NoLog {
 			result[index] = common.ReturnResultLine{
 				Data:    "no log",
+				Comment: log.Comment,
+			}
+			continue
+		}
+		if len(log.Loggers) > 0 {
+			result[index] = common.ReturnResultLine{
+				Data:    "log to " + strings.Join(log.Loggers, ","),
 				Comment: log.Comment,
 			}
 			continue

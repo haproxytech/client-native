@@ -401,6 +401,17 @@ func (p *configParser) ProcessLine(line string, parts []string, comment string, 
 					if p.Options.Log {
 						p.Options.Logger.Tracef("%slog-profile section %s active", p.Options.LogPrefix, data.Name)
 					}
+				case "loggers":
+					parserSectionName := parser.(*extra.Section) //nolint:forcetypeassert
+					rawData, _ := parserSectionName.Get(false)
+					data := rawData.(*types.Section) //nolint:forcetypeassert
+					config.Loggers = p.getLoggersParser()
+					config.Loggers.Section = *data
+					p.Parsers[Loggers][data.Name] = config.Loggers
+					config.Active = config.Loggers
+					if p.Options.Log {
+						p.Options.Logger.Tracef("%sloggers section %s active", p.Options.LogPrefix, data.Name)
+					}
 				case "http-hardening":
 					parserSectionName := parser.(*extra.Section) //nolint:forcetypeassert
 					rawData, _ := parserSectionName.Get(false)

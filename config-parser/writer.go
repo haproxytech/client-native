@@ -39,9 +39,14 @@ func (p *configParser) String() string {
 	var result strings.Builder
 
 	p.writeParsers("", p.Parsers[Comments][CommentsSectionName], &result, false)
-	p.writeParsers("global", p.Parsers[Global][GlobalSectionName], &result, true)
 
 	sections := []Section{
+		// "log to" resolves the loggers sections it names while the line is
+		// parsed, so they are written ahead of every section that can use
+		// it, global included. In turn "log global" finds no global log
+		// target from inside a loggers section.
+		Loggers,
+		Global,
 		HTTPHardening,
 		Defaults,
 		UserList,
@@ -66,6 +71,11 @@ func (p *configParser) String() string {
 	for _, section := range sections {
 		var sortedSections []string
 		switch section { //nolint:exhaustive
+		case Loggers:
+			sortedSections = p.getSortedLoggers()
+		case Global:
+			p.writeParsers("global", p.Parsers[Global][GlobalSectionName], &result, true)
+			continue
 		case Defaults:
 			var err error
 			sortedSections, err = getSortedListWithFrom(p.Parsers[section])

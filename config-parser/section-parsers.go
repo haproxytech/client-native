@@ -63,6 +63,7 @@ func (p *configParser) createParsers(parser map[string]ParserInterface, sequence
 	addParser(parser, &sequence, &extra.Section{Name: "crt-store"})
 	addParser(parser, &sequence, &extra.Section{Name: "traces"})
 	addParser(parser, &sequence, &extra.Section{Name: "log-profile"})
+	addParser(parser, &sequence, &extra.Section{Name: "loggers"})
 	addParser(parser, &sequence, &extra.Section{Name: "http-hardening"})
 	addParser(parser, &sequence, &extra.Section{Name: "acme"})
 	addParser(parser, &sequence, &extra.Section{Name: "healthcheck"})
@@ -1073,6 +1074,13 @@ func (p *configParser) getLogProfileParser() *Parsers {
 	sequence := []Section{}
 	addParser(parser, &sequence, &simple.Word{Name: "log-tag"})
 	addParser(parser, &sequence, &parsers.OnLogStep{})
+	return p.createParsers(parser, sequence)
+}
+
+func (p *configParser) getLoggersParser() *Parsers {
+	parser := map[string]ParserInterface{}
+	sequence := []Section{}
+	addParser(parser, &sequence, &parsers.Log{})
 	return p.createParsers(parser, sequence)
 }
 

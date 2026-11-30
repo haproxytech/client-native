@@ -27,6 +27,7 @@ import (
 
 type DoLog struct {
 	Profile  string
+	Loggers  []string
 	Cond     string
 	CondTest string
 	Comment  string
@@ -50,10 +51,26 @@ func (f *DoLog) Parse(parts []string, parserType types.ParserType, comment strin
 		return nil
 	}
 	// command[0] is "do-log". The remaining tokens are an optional
-	// "profile <name>" plus an optional "if|unless <cond>".
+	// "profile <name>" and an optional "to <loggers_list>", in any order,
+	// plus an optional "if|unless <cond>".
 	rest := command[1:]
-	if len(rest) >= 2 && rest[0] == "profile" {
-		f.Profile = rest[1]
+	var hasProfile, hasLoggers bool
+arguments:
+	for len(rest) >= 2 {
+		switch {
+		case rest[0] == "profile" && !hasProfile:
+			f.Profile = rest[1]
+			hasProfile = true
+		case rest[0] == "to" && !hasLoggers:
+			loggers, ok := common.SplitLoggers(rest[1])
+			if !ok {
+				return stderrors.New("invalid loggers list")
+			}
+			f.Loggers = loggers
+			hasLoggers = true
+		default:
+			break arguments
+		}
 		rest = rest[2:]
 	}
 	if len(rest) == 0 {
@@ -77,6 +94,10 @@ func (f *DoLog) String() string {
 	if f.Profile != "" {
 		b.WriteString(" profile ")
 		b.WriteString(f.Profile)
+	}
+	if len(f.Loggers) > 0 {
+		b.WriteString(" to ")
+		b.WriteString(strings.Join(f.Loggers, ","))
 	}
 	if f.Cond != "" {
 		b.WriteString(" ")

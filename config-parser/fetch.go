@@ -17,6 +17,7 @@ limitations under the License.
 package parser
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"sort"
@@ -24,6 +25,7 @@ import (
 	"github.com/haproxytech/client-native/v6/config-parser/common"
 	"github.com/haproxytech/client-native/v6/config-parser/errors"
 	"github.com/haproxytech/client-native/v6/config-parser/sorter"
+	"github.com/haproxytech/client-native/v6/config-parser/types"
 )
 
 func (p *configParser) lock() {
@@ -421,6 +423,40 @@ func (p *configParser) getSortedList(data map[string]*Parsers) []string {
 	}
 	sort.Strings(result)
 	return result
+}
+
+// getSortedLoggers returns the loggers section names, each one after the
+// loggers sections its "log to" lines name and by name otherwise: HAProxy only
+// finds the sections declared above such a line. A name that is not a loggers
+// section, or that closes a cycle, orders nothing; HAProxy refuses both.
+func (p *configParser) getSortedLoggers() []string {
+	data := p.Parsers[Loggers]
+	levels := make(map[string]int, len(data))
+	var level func(name string) int
+	level = func(name string) int {
+		if l, ok := levels[name]; ok {
+			return l
+		}
+		levels[name] = 0 // ends the recursion on a cycle
+		l := 0
+		lines, _ := data[name].Get("log")
+		logs, _ := lines.([]types.Log)
+		for _, log := range logs {
+			for _, dep := range log.Loggers {
+				if _, ok := data[dep]; ok {
+					l = max(l, level(dep)+1)
+				}
+			}
+		}
+		levels[name] = l
+		return l
+	}
+	names := p.getSortedList(data)
+	for _, name := range names {
+		level(name)
+	}
+	slices.SortStableFunc(names, func(a, b string) int { return cmp.Compare(levels[a], levels[b]) })
+	return names
 }
 
 // getSortedListWithFrom returns list of parses sorted,

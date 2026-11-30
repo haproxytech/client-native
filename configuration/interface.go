@@ -59,6 +59,7 @@ type Configuration interface {
 	HTTPErrorsSection
 	LogProfile
 	HTTPHardening
+	LoggersSection
 	LogTarget
 	LogForward
 	MailerEntry

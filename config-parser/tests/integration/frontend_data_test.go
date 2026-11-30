@@ -821,6 +821,14 @@ const frontend_nolog = `
 frontend test
   no log
 `
+const frontend_logtomylog = `
+frontend test
+  log to mylog
+`
+const frontend_logtomylogotherloginheritfromsev = `
+frontend test
+  log to mylog,otherlog # inherit from several loggers sections
+`
 const frontend_logstdoutformatshortdaemonsendlo = `
 frontend test
   log stdout format short daemon # send log to systemd
@@ -1913,6 +1921,14 @@ const frontend_httprequestdologifFALSE = `
 frontend test
   http-request do-log if FALSE
 `
+const frontend_httprequestdologtomylog = `
+frontend test
+  http-request do-log to mylog
+`
+const frontend_httprequestdologprofilemyprofile = `
+frontend test
+  http-request do-log profile myprofile to mylog,otherlog if FALSE
+`
 const frontend_httprequestcapturereqcookcntFirs = `
 frontend test
   http-request capture req.cook_cnt(FirstVisit),bool len 10
@@ -2417,6 +2433,14 @@ const frontend_httpresponsedologifFALSE = `
 frontend test
   http-response do-log if FALSE
 `
+const frontend_httpresponsedologtomylog = `
+frontend test
+  http-response do-log to mylog
+`
+const frontend_httpresponsedologprofilemyprofil = `
+frontend test
+  http-response do-log profile myprofile to mylog,otherlog if FALSE
+`
 const frontend_httpresponsecapturereshdrServeri = `
 frontend test
   http-response capture res.hdr(Server) id 0
@@ -2668,6 +2692,14 @@ frontend test
 const frontend_httpafterresponsedologifFALSE = `
 frontend test
   http-after-response do-log if FALSE
+`
+const frontend_httpafterresponsedologtomylog = `
+frontend test
+  http-after-response do-log to mylog
+`
+const frontend_httpafterresponsedologprofilemyp = `
+frontend test
+  http-after-response do-log profile myprofile to mylog,otherlog if FALSE
 `
 const frontend_httperrorstatus400 = `
 frontend test
@@ -3481,6 +3513,18 @@ const frontend_tcprequestsessiondologifTRUE = `
 frontend test
   tcp-request session do-log if TRUE
 `
+const frontend_tcprequestcontentdologtomylog = `
+frontend test
+  tcp-request content do-log to mylog
+`
+const frontend_tcprequestconnectiondologprofile = `
+frontend test
+  tcp-request connection do-log profile myprofile to mylog,otherlog if TRUE
+`
+const frontend_tcprequestsessiondologtomylogifT = `
+frontend test
+  tcp-request session do-log to mylog if TRUE
+`
 const frontend_tcprequestcontentcapturestrDNSre = `
 frontend test
   tcp-request content capture str("DNS resolution failure") len 32 unless dns_successful
@@ -3600,6 +3644,14 @@ frontend test
 const frontend_tcpresponsecontentdologifTRUE = `
 frontend test
   tcp-response content do-log if TRUE
+`
+const frontend_tcpresponsecontentdologtomylog = `
+frontend test
+  tcp-response content do-log to mylog
+`
+const frontend_tcpresponsecontentdologprofilemy = `
+frontend test
+  tcp-response content do-log profile myprofile to mylog,otherlog if TRUE
 `
 const frontend_redirectprefixhttpwwwbarcomcode3 = `
 frontend test
@@ -3736,4 +3788,12 @@ frontend test
 const frontend_quicinitialdologprofilemyprofile_ = `
 frontend test
   quic-initial do-log profile myprofile if TRUE
+`
+const frontend_quicinitialdologtomylog = `
+frontend test
+  quic-initial do-log to mylog
+`
+const frontend_quicinitialdologprofilemyprofile__ = `
+frontend test
+  quic-initial do-log profile myprofile to mylog,otherlog if TRUE
 `

@@ -606,6 +606,10 @@ type Action interface {
 //test:ok:http-request set-retries var(txn.retries) if TRUE
 //test:ok:http-request do-log
 //test:ok:http-request do-log if FALSE
+//test:ok:http-request do-log to mylog
+//test:ok:http-request do-log profile myprofile to mylog,otherlog if FALSE
+//test:fail:http-request do-log to
+//test:fail:http-request do-log to mylog,,otherlog
 type HTTPRequests struct{}
 
 //name:http-response
@@ -803,6 +807,8 @@ type HTTPRequests struct{}
 //test:ok:http-response set-fc-tos 200
 //test:ok:http-response do-log
 //test:ok:http-response do-log if FALSE
+//test:ok:http-response do-log to mylog
+//test:ok:http-response do-log profile myprofile to mylog,otherlog if FALSE
 type HTTPResponses struct{}
 
 //name:http-after-response
@@ -894,6 +900,8 @@ type HTTPResponses struct{}
 //test:fail:http-after-response sc-set-gpt0(1) if FALSE
 //test:ok:http-after-response do-log
 //test:ok:http-after-response do-log if FALSE
+//test:ok:http-after-response do-log to mylog
+//test:ok:http-after-response do-log profile myprofile to mylog,otherlog if FALSE
 type HTTPAfterResponse struct{}
 
 //name:http-error
@@ -1300,6 +1308,9 @@ type TCPType interface { //nolint:iface
 //test:ok:tcp-request connection do-log if TRUE
 //test:ok:tcp-request session do-log
 //test:ok:tcp-request session do-log if TRUE
+//test:ok:tcp-request content do-log to mylog
+//test:ok:tcp-request connection do-log profile myprofile to mylog,otherlog if TRUE
+//test:ok:tcp-request session do-log to mylog if TRUE
 type TCPRequests struct{}
 
 //name:tcp-response
@@ -1358,6 +1369,8 @@ type TCPRequests struct{}
 //test:ok:tcp-response content set-fc-tos 0x02
 //test:ok:tcp-response content do-log
 //test:ok:tcp-response content do-log if TRUE
+//test:ok:tcp-response content do-log to mylog
+//test:ok:tcp-response content do-log profile myprofile to mylog,otherlog if TRUE
 type TCPResponses struct{}
 
 //name:redirect
@@ -1451,7 +1464,11 @@ type Stats struct{}
 //test:ok:quic-initial do-log unless TRUE
 //test:ok:quic-initial do-log profile myprofile
 //test:ok:quic-initial do-log profile myprofile if TRUE
+//test:ok:quic-initial do-log to mylog
+//test:ok:quic-initial do-log profile myprofile to mylog,otherlog if TRUE
 //test:fail:quic-initial do-log bogus token
 //test:fail:quic-initial do-log profile
+//test:fail:quic-initial do-log to
+//test:fail:quic-initial do-log to mylog to otherlog
 //test:fail:quic-initial do-log if
 type QuicInitial struct{}

@@ -680,6 +680,7 @@ func ParseHTTPResponseRule(f types.Action) *models.HTTPResponseRule { //nolint:m
 		return &models.HTTPResponseRule{
 			Type:       models.HTTPResponseRuleTypeDoDashLog,
 			LogProfile: v.Profile,
+			Loggers:    v.Loggers,
 			Cond:       v.Cond,
 			CondTest:   v.CondTest,
 			Metadata:   misc.ParseMetadata(v.Comment),
@@ -1098,6 +1099,7 @@ func SerializeHTTPResponseRule(f models.HTTPResponseRule, opt *options.Configura
 	case "do-log":
 		rule = &actions.DoLog{
 			Profile:  f.LogProfile,
+			Loggers:  f.Loggers,
 			Cond:     f.Cond,
 			CondTest: f.CondTest,
 			Comment:  comment,

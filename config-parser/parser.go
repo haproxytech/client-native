@@ -49,6 +49,7 @@ const (
 	CrtStore      Section = "crt-store"
 	Traces        Section = "traces"
 	LogProfile    Section = "log-profile"
+	Loggers       Section = "loggers"
 	HTTPHardening Section = "http-hardening"
 	Acme          Section = "acme"
 	// spoe sections

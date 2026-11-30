@@ -285,6 +285,7 @@ func ParseQUICInitialRule(f types.Action) (*models.QUICInitialRule, error) {
 		return &models.QUICInitialRule{
 			Type:       "do-log",
 			LogProfile: v.Profile,
+			Loggers:    v.Loggers,
 			Cond:       v.Cond,
 			CondTest:   v.CondTest,
 			Metadata:   misc.ParseMetadata(v.Comment),
@@ -327,6 +328,7 @@ func SerializeQUICInitialRule(f models.QUICInitialRule) (types.Action, error) {
 	case "do-log":
 		rule = &actions.DoLog{
 			Profile:  f.LogProfile,
+			Loggers:  f.Loggers,
 			Cond:     f.Cond,
 			CondTest: f.CondTest,
 			Comment:  comment,

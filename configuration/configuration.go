@@ -53,6 +53,7 @@ const (
 	HTTPHardeningParentName = "http-hardening"
 	AcmeParentName          = "acme"
 	HealthcheckParentName   = "healthcheck"
+	LoggersParentName       = "loggers"
 )
 
 // ClientParams is just a placeholder for all client options

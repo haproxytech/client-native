@@ -243,6 +243,7 @@ func ParseLogTarget(l types.Log) *models.LogTarget {
 		Global:      l.Global,
 		Length:      l.Length,
 		Level:       l.Level,
+		Loggers:     l.Loggers,
 		Minlevel:    l.MinLevel,
 		Nolog:       l.NoLog,
 		Profile:     l.Profile,
@@ -264,6 +265,7 @@ func SerializeLogTarget(l models.LogTarget) types.Log {
 		Global:      l.Global,
 		Length:      l.Length,
 		Level:       l.Level,
+		Loggers:     l.Loggers,
 		MinLevel:    l.Minlevel,
 		NoLog:       l.Nolog,
 		Profile:     l.Profile,
@@ -292,6 +294,8 @@ func logTargetSectionType(p parser.Parser, parentType string, parentName string)
 		section = parser.LogForward
 	case PeersParentName:
 		section = parser.Peers
+	case LoggersParentName:
+		section = parser.Loggers
 	}
 	return section, parentName
 }

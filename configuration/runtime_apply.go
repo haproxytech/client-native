@@ -86,7 +86,7 @@ type runtimeRegistry map[parser.Section]map[string]entry
 // reload-prone types first, so a reload is detected early. Unlisted types go
 // before all listed ones.
 var scanOrder = []parser.Section{ //nolint:gochecknoglobals
-	parser.Global, parser.HTTPHardening, parser.Defaults, parser.UserList, parser.Peers, parser.Mailers,
+	parser.Global, parser.Loggers, parser.HTTPHardening, parser.Defaults, parser.UserList, parser.Peers, parser.Mailers,
 	parser.Resolvers, parser.Cache, parser.Ring, parser.Traces, parser.LogForward,
 	parser.LogProfile, parser.HTTPErrors, parser.HealthChecks, parser.Acme,
 	parser.CrtStore, parser.FCGIApp, parser.Frontends, parser.Listen, parser.Backends,

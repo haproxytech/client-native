@@ -909,13 +909,15 @@ type HTTPCheckV2 struct {
 	Comment         string
 }
 
-//sections:defaults,frontend,backend
+//sections:defaults,frontend,backend,loggers
 //name:log
 //is:multiple
 //no:init
 //no:parse
 //test:ok:log global
 //test:ok:no log
+//test:ok:log to mylog
+//test:ok:log to mylog,otherlog # inherit from several loggers sections
 //test:ok:log stdout format short daemon # send log to systemd
 //test:ok:log stdout format raw daemon # send everything to stdout
 //test:ok:log stderr format raw daemon notice # send important events to stderr
@@ -935,9 +937,13 @@ type HTTPCheckV2 struct {
 //test:fail:log 127.0.0.1:1515 sample :3 local2
 //test:fail:log 127.0.0.1:1515 sample 1:test local2
 //test:fail:log sample 1:1
+//test:fail:log to
+//test:fail:log to mylog otherlog
+//test:fail:log to mylog,,otherlog
 type Log struct {
 	Global      bool
 	NoLog       bool
+	Loggers     []string
 	Address     string
 	Length      int64
 	Format      string

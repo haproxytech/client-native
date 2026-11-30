@@ -27,8 +27,10 @@ import (
 
 func TestLog(t *testing.T) {
 	tests := map[string]bool{
-		"log global": true,
-		"no log":     true,
+		"log global":   true,
+		"no log":       true,
+		"log to mylog": true,
+		"log to mylog,otherlog # inherit from several loggers sections":         true,
 		"log stdout format short daemon # send log to systemd":                  true,
 		"log stdout format raw daemon # send everything to stdout":              true,
 		"log stderr format raw daemon notice # send important events to stderr": true,
@@ -47,9 +49,12 @@ func TestLog(t *testing.T) {
 		"log 127.0.0.1:1515 sample test local2":                                 false,
 		"log 127.0.0.1:1515 sample :3 local2":                                   false,
 		"log 127.0.0.1:1515 sample 1:test local2":                               false,
-		"log sample 1:1": false,
-		"---":            false,
-		"--- ---":        false,
+		"log sample 1:1":         false,
+		"log to":                 false,
+		"log to mylog otherlog":  false,
+		"log to mylog,,otherlog": false,
+		"---":                    false,
+		"--- ---":                false,
 	}
 	parser := &parsers.Log{}
 	for command, shouldPass := range tests {

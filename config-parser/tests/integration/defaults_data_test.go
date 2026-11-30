@@ -1089,6 +1089,14 @@ const defaults_nolog = `
 defaults test
   no log
 `
+const defaults_logtomylog = `
+defaults test
+  log to mylog
+`
+const defaults_logtomylogotherloginheritfromsev = `
+defaults test
+  log to mylog,otherlog # inherit from several loggers sections
+`
 const defaults_logstdoutformatshortdaemonsendlo = `
 defaults test
   log stdout format short daemon # send log to systemd
@@ -2169,6 +2177,14 @@ const defaults_httprequestdologifFALSE = `
 defaults test
   http-request do-log if FALSE
 `
+const defaults_httprequestdologtomylog = `
+defaults test
+  http-request do-log to mylog
+`
+const defaults_httprequestdologprofilemyprofile = `
+defaults test
+  http-request do-log profile myprofile to mylog,otherlog if FALSE
+`
 const defaults_httprequestaddheaderAuthorizatio = `
 defaults test
   http-request add-header Authorization Basic\ eC1oYXByb3h5LXJlY3J1aXRzOlBlb3BsZSB3aG8gZGVjb2RlIG1lc3NhZ2VzIG9mdGVuIGxvdmUgd29ya2luZyBhdCBIQVByb3h5LiBEbyBub3QgYmUgc2h5LCBjb250YWN0IHVz
@@ -2665,6 +2681,14 @@ const defaults_httpresponsedologifFALSE = `
 defaults test
   http-response do-log if FALSE
 `
+const defaults_httpresponsedologtomylog = `
+defaults test
+  http-response do-log to mylog
+`
+const defaults_httpresponsedologprofilemyprofil = `
+defaults test
+  http-response do-log profile myprofile to mylog,otherlog if FALSE
+`
 const defaults_httpresponsereturnstatus200conte = `
 defaults test
   http-response return status 200 content-type "text/plain" string "My content" if { var(txn.myip) -m found }
@@ -2912,6 +2936,14 @@ defaults test
 const defaults_httpafterresponsedologifFALSE = `
 defaults test
   http-after-response do-log if FALSE
+`
+const defaults_httpafterresponsedologtomylog = `
+defaults test
+  http-after-response do-log to mylog
+`
+const defaults_httpafterresponsedologprofilemyp = `
+defaults test
+  http-after-response do-log profile myprofile to mylog,otherlog if FALSE
 `
 const defaults_httperrorstatus400 = `
 defaults test
@@ -3973,6 +4005,18 @@ const defaults_tcprequestsessiondologifTRUE = `
 defaults test
   tcp-request session do-log if TRUE
 `
+const defaults_tcprequestcontentdologtomylog = `
+defaults test
+  tcp-request content do-log to mylog
+`
+const defaults_tcprequestconnectiondologprofile = `
+defaults test
+  tcp-request connection do-log profile myprofile to mylog,otherlog if TRUE
+`
+const defaults_tcprequestsessiondologtomylogifT = `
+defaults test
+  tcp-request session do-log to mylog if TRUE
+`
 const defaults_statsauthadmin1AdMiN123 = `
 defaults test
   stats auth admin1:AdMiN123
@@ -4100,4 +4144,12 @@ defaults test
 const defaults_quicinitialdologprofilemyprofile_ = `
 defaults test
   quic-initial do-log profile myprofile if TRUE
+`
+const defaults_quicinitialdologtomylog = `
+defaults test
+  quic-initial do-log to mylog
+`
+const defaults_quicinitialdologprofilemyprofile__ = `
+defaults test
+  quic-initial do-log profile myprofile to mylog,otherlog if TRUE
 `

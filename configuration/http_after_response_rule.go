@@ -530,6 +530,7 @@ func ParseHTTPAfterRule(f types.Action) (*models.HTTPAfterResponseRule, error) {
 		return &models.HTTPAfterResponseRule{
 			Type:       "do-log",
 			LogProfile: v.Profile,
+			Loggers:    v.Loggers,
 			Cond:       v.Cond,
 			CondTest:   v.CondTest,
 			Metadata:   misc.ParseMetadata(v.Comment),
@@ -762,6 +763,7 @@ func SerializeHTTPAfterRule(f models.HTTPAfterResponseRule) (types.Action, error
 	case "do-log":
 		rule = &actions.DoLog{
 			Profile:  f.LogProfile,
+			Loggers:  f.Loggers,
 			Cond:     f.Cond,
 			CondTest: f.CondTest,
 			Comment:  comment,

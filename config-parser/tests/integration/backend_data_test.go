@@ -1089,6 +1089,14 @@ const backend_nolog = `
 backend test
   no log
 `
+const backend_logtomylog = `
+backend test
+  log to mylog
+`
+const backend_logtomylogotherloginheritfromsev = `
+backend test
+  log to mylog,otherlog # inherit from several loggers sections
+`
 const backend_logstdoutformatshortdaemonsendlo = `
 backend test
   log stdout format short daemon # send log to systemd
@@ -2969,6 +2977,14 @@ const backend_httprequestdologifFALSE = `
 backend test
   http-request do-log if FALSE
 `
+const backend_httprequestdologtomylog = `
+backend test
+  http-request do-log to mylog
+`
+const backend_httprequestdologprofilemyprofile = `
+backend test
+  http-request do-log profile myprofile to mylog,otherlog if FALSE
+`
 const backend_httprequestaddheaderAuthorizatio = `
 backend test
   http-request add-header Authorization Basic\ eC1oYXByb3h5LXJlY3J1aXRzOlBlb3BsZSB3aG8gZGVjb2RlIG1lc3NhZ2VzIG9mdGVuIGxvdmUgd29ya2luZyBhdCBIQVByb3h5LiBEbyBub3QgYmUgc2h5LCBjb250YWN0IHVz
@@ -3465,6 +3481,14 @@ const backend_httpresponsedologifFALSE = `
 backend test
   http-response do-log if FALSE
 `
+const backend_httpresponsedologtomylog = `
+backend test
+  http-response do-log to mylog
+`
+const backend_httpresponsedologprofilemyprofil = `
+backend test
+  http-response do-log profile myprofile to mylog,otherlog if FALSE
+`
 const backend_httpresponsereturnstatus200conte = `
 backend test
   http-response return status 200 content-type "text/plain" string "My content" if { var(txn.myip) -m found }
@@ -3712,6 +3736,14 @@ backend test
 const backend_httpafterresponsedologifFALSE = `
 backend test
   http-after-response do-log if FALSE
+`
+const backend_httpafterresponsedologtomylog = `
+backend test
+  http-after-response do-log to mylog
+`
+const backend_httpafterresponsedologprofilemyp = `
+backend test
+  http-after-response do-log profile myprofile to mylog,otherlog if FALSE
 `
 const backend_httperrorstatus400 = `
 backend test
@@ -4773,6 +4805,18 @@ const backend_tcprequestsessiondologifTRUE = `
 backend test
   tcp-request session do-log if TRUE
 `
+const backend_tcprequestcontentdologtomylog = `
+backend test
+  tcp-request content do-log to mylog
+`
+const backend_tcprequestconnectiondologprofile = `
+backend test
+  tcp-request connection do-log profile myprofile to mylog,otherlog if TRUE
+`
+const backend_tcprequestsessiondologtomylogifT = `
+backend test
+  tcp-request session do-log to mylog if TRUE
+`
 const backend_tcpresponsecontentluafoo = `
 backend test
   tcp-response content lua.foo
@@ -4888,6 +4932,14 @@ backend test
 const backend_tcpresponsecontentdologifTRUE = `
 backend test
   tcp-response content do-log if TRUE
+`
+const backend_tcpresponsecontentdologtomylog = `
+backend test
+  tcp-response content do-log to mylog
+`
+const backend_tcpresponsecontentdologprofilemy = `
+backend test
+  tcp-response content do-log profile myprofile to mylog,otherlog if TRUE
 `
 const backend_redirectprefixhttpwwwbarcomcode3 = `
 backend test

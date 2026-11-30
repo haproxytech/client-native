@@ -916,6 +916,7 @@ func ParseHTTPRequestRule(f types.Action) (*models.HTTPRequestRule, error) { //n
 		rule = &models.HTTPRequestRule{
 			Type:       models.HTTPRequestRuleTypeDoDashLog,
 			LogProfile: v.Profile,
+			Loggers:    v.Loggers,
 			Cond:       v.Cond,
 			CondTest:   v.CondTest,
 			Metadata:   misc.ParseMetadata(v.Comment),
@@ -1530,6 +1531,7 @@ func SerializeHTTPRequestRule(f models.HTTPRequestRule, opt *options.Configurati
 	case "do-log":
 		rule = &actions.DoLog{
 			Profile:  f.LogProfile,
+			Loggers:  f.Loggers,
 			Cond:     f.Cond,
 			CondTest: f.CondTest,
 			Comment:  comment,

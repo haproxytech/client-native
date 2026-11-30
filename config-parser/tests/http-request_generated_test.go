@@ -224,6 +224,8 @@ func TestRequestshttp(t *testing.T) {
 		"http-request set-retries var(txn.retries) if TRUE":                                                                  true,
 		"http-request do-log":                                                                                                true,
 		"http-request do-log if FALSE":                                                                                       true,
+		"http-request do-log to mylog":                                                                                       true,
+		"http-request do-log profile myprofile to mylog,otherlog if FALSE":                                                   true,
 		`http-request add-header Authorization Basic\ eC1oYXByb3h5LXJlY3J1aXRzOlBlb3BsZSB3aG8gZGVjb2RlIG1lc3NhZ2VzIG9mdGVuIGxvdmUgd29ya2luZyBhdCBIQVByb3h5LiBEbyBub3QgYmUgc2h5LCBjb250YWN0IHVz`:  true,
 		`http-request add-header Authorisation "Basic eC1oYXByb3h5LXJlY3J1aXRzOlBlb3BsZSB3aG8gZGVjb2RlIG1lc3NhZ2VzIG9mdGVuIGxvdmUgd29ya2luZyBhdCBIQVByb3h5LiBEbyBub3QgYmUgc2h5LCBjb250YWN0IHVz"`: true,
 		`http-request return status 200 content-type "text/plain" string "My content" if { var(txn.myip) -m found }`:                                                                             true,
@@ -337,8 +339,10 @@ func TestRequestshttp(t *testing.T) {
 		"http-request set-bandwidth-limit my-limit 10s":                                                                           false,
 		"http-request set-bandwidth-limit my-limit period 10s limit":                                                              false,
 		"http-request set-bandwidth-limit my-limit limit period 10s":                                                              false,
-		"---":     false,
-		"--- ---": false,
+		"http-request do-log to":                 false,
+		"http-request do-log to mylog,,otherlog": false,
+		"---":                                    false,
+		"--- ---":                                false,
 	}
 	parser := &http.Requests{}
 	for command, shouldPass := range tests {
