@@ -784,6 +784,14 @@ definitions:
         minimum: 1
         type: integer
         x-nullable: true
+      healthcheck:
+        description: Name of the healthcheck section used to check this server, in place of the check settings of its proxy
+        pattern: ^[^\s]+$
+        type: string
+        x-display-name: Health Check Section
+        x-dynamic-enum:
+          operation: getHealthChecks
+          property: name
       idle_ping:
         minimum: 0
         type: integer

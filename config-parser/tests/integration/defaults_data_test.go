@@ -361,6 +361,10 @@ const defaults_defaultserverinitaddrlastlibcnon_ = `
 defaults test
   default-server init-addr last,libc,none,127.0.0.1
 `
+const defaults_defaultserverhealthcheckmycheck = `
+defaults test
+  default-server healthcheck my-check
+`
 const defaults_defaultserverinter1500ms = `
 defaults test
   default-server inter 1500ms

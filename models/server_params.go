@@ -209,6 +209,11 @@ type ServerParams struct {
 	// +kubebuilder:validation:Minimum=1
 	HealthCheckPort *int64 `json:"health_check_port,omitempty"`
 
+	// Name of the healthcheck section used to check this server, in place of the check settings of its proxy
+	// Pattern: ^[^\s]+$
+	// +kubebuilder:validation:Pattern=`^[^\s]+$`
+	Healthcheck string `json:"healthcheck,omitempty"`
+
 	// idle ping
 	// Minimum: 0
 	// +kubebuilder:validation:Minimum=0
@@ -650,6 +655,10 @@ func (m *ServerParams) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateHealthCheckPort(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateHealthcheck(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -1607,6 +1616,18 @@ func (m *ServerParams) validateHealthCheckPort(formats strfmt.Registry) error {
 	}
 
 	if err := validate.MaximumInt("health_check_port", "body", *m.HealthCheckPort, 65535, false); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *ServerParams) validateHealthcheck(formats strfmt.Registry) error {
+	if swag.IsZero(m.Healthcheck) { // not required
+		return nil
+	}
+
+	if err := validate.Pattern("healthcheck", "body", m.Healthcheck, `^[^\s]+$`); err != nil {
 		return err
 	}
 

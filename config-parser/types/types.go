@@ -537,6 +537,8 @@ type CPUSet struct {
 //test:ok:default-server force-tlsv13
 //test:ok:default-server init-addr last,libc,none
 //test:ok:default-server init-addr last,libc,none,127.0.0.1
+//test:ok:default-server healthcheck my-check
+//test:fail:default-server healthcheck
 //test:ok:default-server inter 1500ms
 //test:ok:default-server inter 1000 weight 13
 //test:ok:default-server fastinter 2500ms
@@ -1184,6 +1186,8 @@ type Peer struct {
 //name:server
 //is:multiple
 //test:ok:server name 127.0.0.1:8080
+//test:ok:server name 127.0.0.1 check healthcheck my-check
+//test:fail:server name 127.0.0.1 healthcheck
 //test:ok:server name 127.0.0.1
 //test:ok:server addr 127.0.0.1
 //test:ok:server addr ::1

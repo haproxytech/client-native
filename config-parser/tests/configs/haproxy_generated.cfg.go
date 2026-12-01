@@ -150,6 +150,7 @@ backend test
   default-server force-tlsv13
   default-server init-addr last,libc,none
   default-server init-addr last,libc,none,127.0.0.1
+  default-server healthcheck my-check
   default-server inter 1500ms
   default-server inter 1000 weight 13
   default-server fastinter 2500ms
@@ -305,6 +306,7 @@ backend test
   external-check path /usr/bin:/bin
   external-check command /bin/true
   server name 127.0.0.1:8080
+  server name 127.0.0.1 check healthcheck my-check
   server name 127.0.0.1
   server addr 127.0.0.1
   server addr ::1
@@ -1267,6 +1269,7 @@ defaults test
   default-server force-tlsv13
   default-server init-addr last,libc,none
   default-server init-addr last,libc,none,127.0.0.1
+  default-server healthcheck my-check
   default-server inter 1500ms
   default-server inter 1000 weight 13
   default-server fastinter 2500ms
@@ -3098,6 +3101,7 @@ peers test
   default-server force-tlsv13
   default-server init-addr last,libc,none
   default-server init-addr last,libc,none,127.0.0.1
+  default-server healthcheck my-check
   default-server inter 1500ms
   default-server inter 1000 weight 13
   default-server fastinter 2500ms
@@ -3744,6 +3748,8 @@ var configTests = []configTest{{`  set-param name fmt if acl
 `, 3},
 	{`  default-server init-addr last,libc,none,127.0.0.1
 `, 3},
+	{`  default-server healthcheck my-check
+`, 3},
 	{`  default-server inter 1500ms
 `, 3},
 	{`  default-server inter 1000 weight 13
@@ -4075,6 +4081,8 @@ var configTests = []configTest{{`  set-param name fmt if acl
 	{`  peer name 127.0.0.1:8080 shard 1
 `, 1},
 	{`  server name 127.0.0.1:8080
+`, 1},
+	{`  server name 127.0.0.1 check healthcheck my-check
 `, 1},
 	{`  server name 127.0.0.1
 `, 1},

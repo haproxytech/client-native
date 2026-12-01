@@ -177,6 +177,10 @@ const peers_defaultserverinitaddrlastlibcnon_ = `
 peers test
   default-server init-addr last,libc,none,127.0.0.1
 `
+const peers_defaultserverhealthcheckmycheck = `
+peers test
+  default-server healthcheck my-check
+`
 const peers_defaultserverinter1500ms = `
 peers test
   default-server inter 1500ms

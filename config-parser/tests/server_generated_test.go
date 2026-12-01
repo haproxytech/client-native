@@ -28,6 +28,7 @@ import (
 func TestServer(t *testing.T) {
 	tests := map[string]bool{
 		"server name 127.0.0.1:8080":                                true,
+		"server name 127.0.0.1 check healthcheck my-check":          true,
 		"server name 127.0.0.1":                                     true,
 		"server addr 127.0.0.1":                                     true,
 		"server addr ::1":                                           true,
@@ -189,6 +190,7 @@ func TestServer(t *testing.T) {
 		"server name 127.0.0.1 no-check-sni-auto":                             true,
 		"server name 127.0.0.1 ktls on":                                       true,
 		"server name 127.0.0.1 ktls off":                                      true,
+		"server name 127.0.0.1 healthcheck":                                   false,
 		"server addr":                                                         false,
 		"server name 127.0.0.1 idle-ping":                                     false,
 		"server name 127.0.0.1 check-pool-conn-name":                          false,
