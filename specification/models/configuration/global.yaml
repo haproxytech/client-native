@@ -1620,6 +1620,16 @@ ocsp_update_options:
       x-display-name: OCSP Update Minimum Delay
       x-duration: false
       x-default-unit: s
+    timeout:
+      type: integer
+      minimum: 0
+      x-nullable: true
+      description: >-
+        Sets the timeout of the request that fetches an OCSP response during an automatic update,
+        from the connection attempt to the full response. HAProxy uses 10s when not set
+      x-display-name: OCSP Update Timeout
+      x-duration: true
+      x-default-unit: ms
     httpproxy:
       type: object
       x-omitempty: true

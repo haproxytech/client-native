@@ -434,7 +434,8 @@
                 "address": "127.0.0.1",
                 "port": 123
             },
-            "mode": "enabled"
+            "mode": "enabled",
+            "timeout": 5000
         },
         "tune_buffer_options": {
             "rcvbuf_backend": 1024,

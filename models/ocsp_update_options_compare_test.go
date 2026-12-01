@@ -91,6 +91,7 @@ func TestOcspUpdateOptionsEqualFalse(t *testing.T) {
 		result.Disable = Ptr(!*sample.Disable)
 		result.Maxdelay = Ptr(*sample.Maxdelay + 1)
 		result.Mindelay = Ptr(*sample.Mindelay + 1)
+		result.Timeout = Ptr(*sample.Timeout + 1)
 		samples = append(samples, struct {
 			a, b OcspUpdateOptions
 		}{sample, result})
@@ -175,6 +176,7 @@ func TestOcspUpdateOptionsDiffFalse(t *testing.T) {
 		result.Disable = Ptr(!*sample.Disable)
 		result.Maxdelay = Ptr(*sample.Maxdelay + 1)
 		result.Mindelay = Ptr(*sample.Mindelay + 1)
+		result.Timeout = Ptr(*sample.Timeout + 1)
 		samples = append(samples, struct {
 			a, b OcspUpdateOptions
 		}{sample, result})
@@ -183,7 +185,7 @@ func TestOcspUpdateOptionsDiffFalse(t *testing.T) {
 	for _, sample := range samples {
 		result := sample.a.Diff(sample.b)
 		listDiffFields := GetListOfDiffFields(result)
-		if len(listDiffFields) != 5 {
+		if len(listDiffFields) != 6 {
 			json := jsoniter.ConfigCompatibleWithStandardLibrary
 			a, err := json.Marshal(&sample.a)
 			if err != nil {
@@ -193,7 +195,7 @@ func TestOcspUpdateOptionsDiffFalse(t *testing.T) {
 			if err != nil {
 				t.Error(err)
 			}
-			t.Errorf("Expected OcspUpdateOptions to be different in 5 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
+			t.Errorf("Expected OcspUpdateOptions to be different in 6 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
 		}
 	}
 }

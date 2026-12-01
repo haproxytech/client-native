@@ -26,7 +26,8 @@ func (rec OcspUpdateOptions) Equal(obj OcspUpdateOptions, opts ...eqdiff.GoMetho
 		EqualPointerOcspUpdateOptionsHttpproxy(rec.Httpproxy, obj.Httpproxy, opts...) &&
 		EqualPointerInt64(rec.Maxdelay, obj.Maxdelay, opts...) &&
 		EqualPointerInt64(rec.Mindelay, obj.Mindelay, opts...) &&
-		rec.Mode == obj.Mode
+		rec.Mode == obj.Mode &&
+		EqualPointerInt64(rec.Timeout, obj.Timeout, opts...)
 }
 
 func EqualPointerOcspUpdateOptionsHttpproxy(x, y *OcspUpdateOptionsHttpproxy, opts ...eqdiff.GoMethodGenOptions) bool {

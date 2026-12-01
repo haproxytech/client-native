@@ -565,6 +565,7 @@ func (p *configParser) getGlobalParser() *Parsers { //nolint: maintidx
 	addParser(parser, &sequence, &simple.Number{Name: "ocsp-update.mindelay"})
 	addParser(parser, &sequence, &simple.Number{Name: "ocsp-update.maxdelay"})
 	addParser(parser, &sequence, &simple.OnOff{Name: "ocsp-update.mode"})
+	addParser(parser, &sequence, &simple.Time{Name: "ocsp-update.timeout"})
 	addParser(parser, &sequence, &simple.Enabled{Name: "h1-accept-payload-with-any-method"})
 	addParser(parser, &sequence, &simple.Enabled{Name: "h1-do-not-close-on-insecure-transfer-encoding"})
 	addParser(parser, &sequence, &simple.Enabled{Name: "expose-deprecated-directives"})

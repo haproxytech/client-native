@@ -346,6 +346,7 @@ global
   ocsp-update.maxdelay 10
   ocsp-update.mindelay 7
   ocsp-update.mode on
+  ocsp-update.timeout 5s
   dns-accept-family ipv4,ipv6
   shm-stats-file some_file
   shm-stats-file-max-objects 100

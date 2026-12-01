@@ -135,6 +135,18 @@ func TestGlobalTuneDefaultsPurge(t *testing.T) {
 	}
 }
 
+func TestGlobalOcspUpdateTimeout(t *testing.T) {
+	const config = "global\n  ocsp-update.timeout 5s\n"
+	require.JSONEq(t, `{"ocsp_update_options":{"timeout":5000}}`, parseGlobalJSON(t, config))
+
+	rendered := serializeGlobalJSON(t, "global\n", `{"ocsp_update_options":{"timeout":5000}}`)
+	require.Contains(t, rendered, "\n  ocsp-update.timeout 5000\n")
+	// disable has a default in the model, so it is written with the object
+	require.JSONEq(t, `{"ocsp_update_options":{"disable":false,"timeout":5000}}`, parseGlobalJSON(t, rendered))
+
+	require.NotContains(t, serializeGlobalJSON(t, config, `{}`), "ocsp-update.timeout")
+}
+
 func TestGlobalHAProxy35KeywordsRejectInvalid(t *testing.T) {
 	for _, payload := range []string{
 		`{"tune_options":{"comp_res_ring":"on"}}`,
@@ -144,6 +156,7 @@ func TestGlobalHAProxy35KeywordsRejectInvalid(t *testing.T) {
 		`{"tune_ssl_options":{"keyupdate_rate_limit":-1}}`,
 		`{"worker_id":"node 1"}`,
 		`{"on_unreliable_rules":"alert"}`,
+		`{"ocsp_update_options":{"timeout":-1}}`,
 		`{"unresolvable_server_fqdn":"ignore"}`,
 		`{"acceptable_http_request_violations":["none\n  maxconn 1"]}`,
 		`{"acceptable_http_response_violations":["all, -http-1.0-status-1xx"]}`,

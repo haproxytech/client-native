@@ -405,6 +405,15 @@ func parseOcspUpdateOptions(p parser.Parser) (*models.OcspUpdateOptions, error) 
 		options.Mode = mode
 	}
 
+	timeout, err := parseTimeoutOption(p, "ocsp-update.timeout")
+	if err != nil {
+		return nil, err
+	}
+	if timeout != nil {
+		isEmpty = false
+		options.Timeout = timeout
+	}
+
 	if isEmpty {
 		return nil, nil //nolint:nilnil
 	}
@@ -3946,7 +3955,7 @@ func SerializeGlobalSection(p parser.Parser, data *models.Global, opt *options.C
 		return err
 	}
 
-	if err := serializeOcspUpdateOptions(p, data.OcspUpdateOptions); err != nil {
+	if err := serializeOcspUpdateOptions(p, data.OcspUpdateOptions, opt); err != nil {
 		return err
 	}
 
@@ -4060,7 +4069,7 @@ func serializeDefaultPath(p parser.Parser, data *models.GlobalDefaultPath) error
 	return p.Set(parser.Global, parser.GlobalSectionName, "default-path", dp)
 }
 
-func serializeOcspUpdateOptions(p parser.Parser, options *models.OcspUpdateOptions) error {
+func serializeOcspUpdateOptions(p parser.Parser, options *models.OcspUpdateOptions, opt *options.ConfigurationOptions) error {
 	if options == nil {
 		options = &models.OcspUpdateOptions{}
 	}
@@ -4099,7 +4108,11 @@ func serializeOcspUpdateOptions(p parser.Parser, options *models.OcspUpdateOptio
 		return err
 	}
 
-	return serializeOnOffOption(p, "ocsp-update.mode", options.Mode)
+	if err := serializeOnOffOption(p, "ocsp-update.mode", options.Mode); err != nil {
+		return err
+	}
+
+	return serializeTimeoutOption(p, "ocsp-update.timeout", options.Timeout, opt)
 }
 
 func serializeWurflOptions(p parser.Parser, options *models.WurflOptions) error {

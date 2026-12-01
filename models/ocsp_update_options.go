@@ -52,6 +52,11 @@ type OcspUpdateOptions struct {
 	// Enum: ["enabled","disabled"]
 	// +kubebuilder:validation:Enum="enabled";"disabled";
 	Mode string `json:"mode,omitempty"`
+
+	// Sets the timeout of the request that fetches an OCSP response during an automatic update, from the connection attempt to the full response. HAProxy uses 10s when not set
+	// Minimum: 0
+	// +kubebuilder:validation:Minimum=0
+	Timeout *int64 `json:"timeout,omitempty"`
 }
 
 // Validate validates this ocsp update options
@@ -67,6 +72,10 @@ func (m *OcspUpdateOptions) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateMode(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateTimeout(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -131,6 +140,18 @@ func (m *OcspUpdateOptions) validateMode(formats strfmt.Registry) error {
 
 	// value enum
 	if err := m.validateModeEnum("mode", "body", m.Mode); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *OcspUpdateOptions) validateTimeout(formats strfmt.Registry) error {
+	if swag.IsZero(m.Timeout) { // not required
+		return nil
+	}
+
+	if err := validate.MinimumInt("timeout", "body", *m.Timeout, 0, false); err != nil {
 		return err
 	}
 

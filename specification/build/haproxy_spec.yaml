@@ -2471,6 +2471,14 @@ definitions:
           - disabled
         type: string
         x-display-name: OCSP Update Mode
+      timeout:
+        description: Sets the timeout of the request that fetches an OCSP response during an automatic update, from the connection attempt to the full response. HAProxy uses 10s when not set
+        minimum: 0
+        type: integer
+        x-default-unit: ms
+        x-display-name: OCSP Update Timeout
+        x-duration: true
+        x-nullable: true
     type: object
   lua_options:
     properties:
