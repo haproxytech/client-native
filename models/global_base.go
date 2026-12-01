@@ -59,6 +59,12 @@ type GlobalBase struct {
 	// thread group lines
 	ThreadGroupLines []*ThreadGroup `json:"thread_group_lines,omitempty"`
 
+	// Refines which HTTP request violations are accepted by proxies using option accept-unsafe-violations-in-http-request. Each item is one directive, a comma-delimited list of violation names that replaces the current list, or extends or reduces it when prefixed with + or -
+	AcceptableHTTPRequestViolations []string `json:"acceptable_http_request_violations,omitempty"`
+
+	// Refines which HTTP response violations are accepted by proxies using option accept-unsafe-violations-in-http-response. Each item is one directive, a comma-delimited list of violation names that replaces the current list, or extends or reduces it when prefixed with + or -
+	AcceptableHTTPResponseViolations []string `json:"acceptable_http_response_violations,omitempty"`
+
 	// chroot
 	// Pattern: ^[^\s]+$
 	// +kubebuilder:validation:Pattern=`^[^\s]+$`
@@ -325,6 +331,11 @@ type GlobalBase struct {
 	// +kubebuilder:validation:Minimum=1
 	WarnBlockedTrafficAfter *int64 `json:"warn_blocked_traffic_after,omitempty"`
 
+	// Replaces the worker process identifier generated at boot and exported as HAPROXY_WORKER_ID
+	// Pattern: ^[^\s]+$
+	// +kubebuilder:validation:Pattern=`^[^\s]+$`
+	WorkerID string `json:"worker_id,omitempty"`
+
 	// wurfl options
 	WurflOptions *WurflOptions `json:"wurfl_options,omitempty"`
 }
@@ -358,6 +369,14 @@ func (m *GlobalBase) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateThreadGroupLines(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateAcceptableHTTPRequestViolations(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateAcceptableHTTPResponseViolations(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -534,6 +553,10 @@ func (m *GlobalBase) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateWarnBlockedTrafficAfter(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateWorkerID(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -722,6 +745,38 @@ func (m *GlobalBase) validateThreadGroupLines(formats strfmt.Registry) error {
 				}
 				return err
 			}
+		}
+
+	}
+
+	return nil
+}
+
+func (m *GlobalBase) validateAcceptableHTTPRequestViolations(formats strfmt.Registry) error {
+	if swag.IsZero(m.AcceptableHTTPRequestViolations) { // not required
+		return nil
+	}
+
+	for i := 0; i < len(m.AcceptableHTTPRequestViolations); i++ {
+
+		if err := validate.Pattern("acceptable_http_request_violations"+"."+strconv.Itoa(i), "body", m.AcceptableHTTPRequestViolations[i], `^[^\s]+$`); err != nil {
+			return err
+		}
+
+	}
+
+	return nil
+}
+
+func (m *GlobalBase) validateAcceptableHTTPResponseViolations(formats strfmt.Registry) error {
+	if swag.IsZero(m.AcceptableHTTPResponseViolations) { // not required
+		return nil
+	}
+
+	for i := 0; i < len(m.AcceptableHTTPResponseViolations); i++ {
+
+		if err := validate.Pattern("acceptable_http_response_violations"+"."+strconv.Itoa(i), "body", m.AcceptableHTTPResponseViolations[i], `^[^\s]+$`); err != nil {
+			return err
 		}
 
 	}
@@ -1579,6 +1634,18 @@ func (m *GlobalBase) validateWarnBlockedTrafficAfter(formats strfmt.Registry) er
 	}
 
 	if err := validate.MinimumInt("warn_blocked_traffic_after", "body", *m.WarnBlockedTrafficAfter, 1, false); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *GlobalBase) validateWorkerID(formats strfmt.Registry) error {
+	if swag.IsZero(m.WorkerID) { // not required
+		return nil
+	}
+
+	if err := validate.Pattern("worker_id", "body", m.WorkerID, `^[^\s]+$`); err != nil {
 		return err
 	}
 

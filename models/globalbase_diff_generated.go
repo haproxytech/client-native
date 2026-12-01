@@ -67,6 +67,18 @@ func (rec GlobalBase) Diff(obj GlobalBase, opts ...eqdiff.GoMethodGenOptions) ma
 		}
 		diff["ThreadGroupLines"+diffKey] = diffValue
 	}
+	for diffKey, diffValue := range DiffSliceString(rec.AcceptableHTTPRequestViolations, obj.AcceptableHTTPRequestViolations, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["AcceptableHTTPRequestViolations"+diffKey] = diffValue
+	}
+	for diffKey, diffValue := range DiffSliceString(rec.AcceptableHTTPResponseViolations, obj.AcceptableHTTPResponseViolations, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["AcceptableHTTPResponseViolations"+diffKey] = diffValue
+	}
 	if rec.Chroot != obj.Chroot {
 		diff["Chroot"] = []interface{}{rec.Chroot, obj.Chroot}
 	}
@@ -381,6 +393,9 @@ func (rec GlobalBase) Diff(obj GlobalBase, opts ...eqdiff.GoMethodGenOptions) ma
 			diffKey = "." + diffKey
 		}
 		diff["WarnBlockedTrafficAfter"+diffKey] = diffValue
+	}
+	if rec.WorkerID != obj.WorkerID {
+		diff["WorkerID"] = []interface{}{rec.WorkerID, obj.WorkerID}
 	}
 	for diffKey, diffValue := range DiffPointerWurflOptions(rec.WurflOptions, obj.WurflOptions, opts...) {
 		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {

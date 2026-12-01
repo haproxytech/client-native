@@ -2561,6 +2561,20 @@ definitions:
     additionalProperties: false
     description: HAProxy global configuration
     properties:
+      acceptable_http_request_violations:
+        description: Refines which HTTP request violations are accepted by proxies using option accept-unsafe-violations-in-http-request. Each item is one directive, a comma-delimited list of violation names that replaces the current list, or extends or reduces it when prefixed with + or -
+        items:
+          pattern: ^[^\s]+$
+          type: string
+        type: array
+        x-omitempty: true
+      acceptable_http_response_violations:
+        description: Refines which HTTP response violations are accepted by proxies using option accept-unsafe-violations-in-http-response. Each item is one directive, a comma-delimited list of violation names that replaces the current list, or extends or reduces it when prefixed with + or -
+        items:
+          pattern: ^[^\s]+$
+          type: string
+        type: array
+        x-omitempty: true
       chroot:
         pattern: ^[^\s]+$
         type: string
@@ -3019,6 +3033,11 @@ definitions:
         x-default-unit: ms
         x-duration: true
         x-nullable: true
+      worker_id:
+        description: Replaces the worker process identifier generated at boot and exported as HAPROXY_WORKER_ID
+        pattern: ^[^\s]+$
+        type: string
+        x-display-name: Worker ID
       wurfl_options:
         $ref: '#/definitions/wurfl_options'
     title: Global Base

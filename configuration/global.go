@@ -2862,6 +2862,16 @@ func ParseGlobalSection(p parser.Parser) (*models.Global, error) { //nolint:goco
 	}
 	global.HTTPFailCodes = failCodes
 
+	global.AcceptableHTTPRequestViolations, err = parseStringArrayOption(p, "acceptable-http-request-violations")
+	if err != nil {
+		return nil, err
+	}
+
+	global.AcceptableHTTPResponseViolations, err = parseStringArrayOption(p, "acceptable-http-response-violations")
+	if err != nil {
+		return nil, err
+	}
+
 	insecureForkWanted, err := parseBoolOption(p, "insecure-fork-wanted")
 	if err != nil {
 		return nil, err
@@ -2948,6 +2958,12 @@ func ParseGlobalSection(p parser.Parser) (*models.Global, error) { //nolint:goco
 		return nil, err
 	}
 	global.Node = node
+
+	workerID, err := parseStringOption(p, "worker-id")
+	if err != nil {
+		return nil, err
+	}
+	global.WorkerID = workerID
 
 	var numaCPUMapping string
 	data, err = p.Get(parser.Global, parser.GlobalSectionName, "numa-cpu-mapping")
@@ -3831,6 +3847,14 @@ func SerializeGlobalSection(p parser.Parser, data *models.Global, opt *options.C
 		return err
 	}
 
+	if err := serializeStringArrayOption(p, "acceptable-http-request-violations", data.AcceptableHTTPRequestViolations); err != nil {
+		return err
+	}
+
+	if err := serializeStringArrayOption(p, "acceptable-http-response-violations", data.AcceptableHTTPResponseViolations); err != nil {
+		return err
+	}
+
 	if err := serializeBoolOption(p, "insecure-fork-wanted", data.InsecureForkWanted); err != nil {
 		return err
 	}
@@ -3886,6 +3910,10 @@ func SerializeGlobalSection(p parser.Parser, data *models.Global, opt *options.C
 	}
 
 	if err := serializeStringOption(p, "node", data.Node); err != nil {
+		return err
+	}
+
+	if err := serializeStringOption(p, "worker-id", data.WorkerID); err != nil {
 		return err
 	}
 

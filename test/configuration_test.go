@@ -211,6 +211,7 @@ global
   ssl-default-server-curves brainpoolP384r1,brainpoolP512r1
   ssl-skip-self-issued-ca
   node node
+  worker-id "node1-${HAPROXY_WORKER_ID}"
   description description
   expose-deprecated-directives
   expose-experimental-directives
@@ -335,6 +336,9 @@ global
   http-err-codes +501,505
   http-fail-codes 400,402-444,446-480,490 -450 +500
   http-fail-codes +501,505
+  acceptable-http-request-violations none
+  acceptable-http-request-violations +non-ascii-in-url,fragment-in-url
+  acceptable-http-response-violations all,-http-1.0-status-1xx
   ocsp-update.disable off
   ocsp-update.httpproxy 127.0.0.1:123
   ocsp-update.maxdelay 10

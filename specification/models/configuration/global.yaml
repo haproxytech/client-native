@@ -49,6 +49,11 @@ global_base:
       x-display-name: User
     node:
       type: string
+    worker_id:
+      type: string
+      pattern: '^[^\s]+$'
+      x-display-name: Worker ID
+      description: Replaces the worker process identifier generated at boot and exported as HAPROXY_WORKER_ID
     description:
       type: string
       description: Text that describes the instance
@@ -333,6 +338,24 @@ global_base:
       x-omitempty: true
       items:
         $ref: "#/definitions/http_codes"
+    acceptable_http_request_violations:
+      type: array
+      description: >-
+        Refines which HTTP request violations are accepted by proxies using option accept-unsafe-violations-in-http-request.
+        Each item is one directive, a comma-delimited list of violation names that replaces the current list, or extends or reduces it when prefixed with + or -
+      x-omitempty: true
+      items:
+        type: string
+        pattern: '^[^\s]+$'
+    acceptable_http_response_violations:
+      type: array
+      description: >-
+        Refines which HTTP response violations are accepted by proxies using option accept-unsafe-violations-in-http-response.
+        Each item is one directive, a comma-delimited list of violation names that replaces the current list, or extends or reduces it when prefixed with + or -
+      x-omitempty: true
+      items:
+        type: string
+        pattern: '^[^\s]+$'
     set_var:
       type: array
       x-omitempty: true

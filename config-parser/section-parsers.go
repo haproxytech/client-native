@@ -255,6 +255,8 @@ func (p *configParser) getGlobalParser() *Parsers { //nolint: maintidx
 	addParser(parser, &sequence, &simple.StringSlice{Name: "resetenv"})
 	addParser(parser, &sequence, &simple.ArrayKeyValue{Name: "setenv"})
 	addParser(parser, &sequence, &simple.StringSlice{Name: "unsetenv"})
+	// sets HAPROXY_WORKER_ID for the directives that follow
+	addParser(parser, &sequence, &simple.Word{Name: "worker-id"})
 	addParser(parser, &sequence, &parsers.Daemon{})
 	addParser(parser, &sequence, &parsers.DefaultPath{})
 	addParser(parser, &sequence, &simple.String{Name: "localpeer"})
@@ -550,6 +552,8 @@ func (p *configParser) getGlobalParser() *Parsers { //nolint: maintidx
 	addParser(parser, &sequence, &simple.Number{Name: "ssl-security-level"})
 	addParser(parser, &sequence, &parsers.HTTPErrCodes{})
 	addParser(parser, &sequence, &parsers.HTTPFailCodes{})
+	addParser(parser, &sequence, &simple.ArrayString{Name: "acceptable-http-request-violations"})
+	addParser(parser, &sequence, &simple.ArrayString{Name: "acceptable-http-response-violations"})
 	addParser(parser, &sequence, &simple.OnOff{Name: "ocsp-update.disable"})
 	addParser(parser, &sequence, &simple.Word{Name: "ocsp-update.httpproxy"})
 	addParser(parser, &sequence, &simple.Number{Name: "ocsp-update.mindelay"})

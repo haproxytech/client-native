@@ -29,6 +29,8 @@ func (rec GlobalBase) Equal(obj GlobalBase, opts ...eqdiff.GoMethodGenOptions) b
 		EqualSlicePointerSetVarFmt(rec.SetVarFmts, obj.SetVarFmts, opts...) &&
 		EqualSlicePointerSetVar(rec.SetVars, obj.SetVars, opts...) &&
 		EqualSlicePointerThreadGroup(rec.ThreadGroupLines, obj.ThreadGroupLines, opts...) &&
+		EqualSliceString(rec.AcceptableHTTPRequestViolations, obj.AcceptableHTTPRequestViolations, opts...) &&
+		EqualSliceString(rec.AcceptableHTTPResponseViolations, obj.AcceptableHTTPResponseViolations, opts...) &&
 		rec.Chroot == obj.Chroot &&
 		EqualPointerInt64(rec.CloseSpreadTime, obj.CloseSpreadTime, opts...) &&
 		rec.ClusterSecret == obj.ClusterSecret &&
@@ -101,6 +103,7 @@ func (rec GlobalBase) Equal(obj GlobalBase, opts ...eqdiff.GoMethodGenOptions) b
 		rec.Ulimitn == obj.Ulimitn &&
 		rec.User == obj.User &&
 		EqualPointerInt64(rec.WarnBlockedTrafficAfter, obj.WarnBlockedTrafficAfter, opts...) &&
+		rec.WorkerID == obj.WorkerID &&
 		EqualPointerWurflOptions(rec.WurflOptions, obj.WurflOptions, opts...)
 }
 

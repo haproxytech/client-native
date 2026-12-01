@@ -72,6 +72,17 @@ func TestGlobalHAProxy35Keywords(t *testing.T) {
 		{"keyupdate rate limit", []string{"tune.ssl.keyupdate-rate-limit 0"}, `{"tune_ssl_options":{"keyupdate_rate_limit":0}}`},
 		{"ktls unsafe", []string{"tune.ssl.ktls-unsafe"}, `{"tune_ssl_options":{"ktls_unsafe":true}}`},
 		{"vars from map max", []string{"tune.vars.from-map.max 0"}, `{"tune_vars_options":{"from_map_max":0}}`},
+		{"worker id", []string{`worker-id "node1-${HAPROXY_WORKER_ID}"`}, `{"worker_id":"\"node1-${HAPROXY_WORKER_ID}\""}`},
+		{
+			"request violations",
+			[]string{"acceptable-http-request-violations none", "acceptable-http-request-violations +non-ascii-in-url,fragment-in-url"},
+			`{"acceptable_http_request_violations":["none","+non-ascii-in-url,fragment-in-url"]}`,
+		},
+		{
+			"response violations",
+			[]string{"acceptable-http-response-violations all", "acceptable-http-response-violations -http-1.0-status-1xx"},
+			`{"acceptable_http_response_violations":["all","-http-1.0-status-1xx"]}`,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			config := "global\n  " + strings.Join(tc.lines, "\n  ") + "\n"
@@ -129,6 +140,9 @@ func TestGlobalHAProxy35KeywordsRejectInvalid(t *testing.T) {
 		`{"tune_options":{"fd_tables":"per-thread"}}`,
 		`{"tune_options":{"sched_remote_work_budget":-1}}`,
 		`{"tune_ssl_options":{"keyupdate_rate_limit":-1}}`,
+		`{"worker_id":"node 1"}`,
+		`{"acceptable_http_request_violations":["none\n  maxconn 1"]}`,
+		`{"acceptable_http_response_violations":["all, -http-1.0-status-1xx"]}`,
 	} {
 		t.Run(payload, func(t *testing.T) {
 			var global models.Global

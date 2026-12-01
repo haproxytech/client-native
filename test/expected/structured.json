@@ -291,6 +291,7 @@
         "stats_calculate_max_counters": "enabled",
         "strict_limits": true,
         "thread_groups": 1,
+        "worker_id": "\"node1-${HAPROXY_WORKER_ID}\"",
         "tune_options": {
             "applet_zero_copy_forwarding": "disabled",
             "cli_max_payload_size": 262144,
@@ -415,6 +416,13 @@
             {
                 "value": "+501,505"
             }
+        ],
+        "acceptable_http_request_violations": [
+            "none",
+            "+non-ascii-in-url,fragment-in-url"
+        ],
+        "acceptable_http_response_violations": [
+            "all,-http-1.0-status-1xx"
         ],
         "ocsp_update_options": {
             "disable": false,

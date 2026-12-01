@@ -80,6 +80,9 @@ global
   ssl-load-extra-del-ext
   log 127.0.0.1:514 local0 notice
   no-memory-trimming
+  acceptable-http-request-violations none
+  acceptable-http-request-violations +non-ascii-in-url
+  acceptable-http-response-violations all,-nul-in-header-value
   expose-deprecated-directives
   force-cfg-parser-pause 1s
   warn-blocked-traffic-after 50ms
