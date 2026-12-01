@@ -37,8 +37,11 @@ func (rec TCPRequestRule) Equal(obj TCPRequestRule, opts ...eqdiff.GoMethodGenOp
 		EqualSliceString(rec.Loggers, obj.Loggers, opts...) &&
 		rec.LuaAction == obj.LuaAction &&
 		rec.LuaParams == obj.LuaParams &&
+		rec.MapFile == obj.MapFile &&
 		rec.MarkValue == obj.MarkValue &&
 		rec.NiceValue == obj.NiceValue &&
+		rec.OcspReasonVar == obj.OcspReasonVar &&
+		rec.OcspStatusVar == obj.OcspStatusVar &&
 		rec.ResolveProtocol == obj.ResolveProtocol &&
 		rec.ResolveResolvers == obj.ResolveResolvers &&
 		rec.ResolveVar == obj.ResolveVar &&
@@ -59,5 +62,6 @@ func (rec TCPRequestRule) Equal(obj TCPRequestRule, opts ...eqdiff.GoMethodGenOp
 		rec.Type == obj.Type &&
 		rec.VarFormat == obj.VarFormat &&
 		rec.VarName == obj.VarName &&
-		rec.VarScope == obj.VarScope
+		rec.VarScope == obj.VarScope &&
+		rec.VarType == obj.VarType
 }

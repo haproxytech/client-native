@@ -78,6 +78,8 @@ http_request_rule:
         - set-bandwidth-limit
         - set-retries
         - do-log
+        - set-vars-from-map
+        - do-ocsp-request
       x-nullable: false
     capture_sample:
       pattern: '^(?:[A-Za-z]+\("([A-Za-z\s]+)"\)|[A-Za-z]+)'
@@ -307,8 +309,33 @@ http_request_rule:
       pattern: '^[^\s]+$'
       x-dependency:
         type:
-          value: [set-var, set-var-fmt, unset-var]
+          value: [set-var, set-var-fmt, unset-var, set-vars-from-map]
           required: true
+    var_type:
+      type: string
+      enum: [str, int, bool]
+      x-display-name: Var Type
+      description: How set-vars-from-map parses the map values, str when not set
+      x-dependency:
+        type:
+          value: set-vars-from-map
+    ocsp_status_var:
+      type: string
+      pattern: '^[^\s]+$'
+      x-display-name: OCSP Status Variable
+      description: Variable, with its scope, that receives the OCSP status of the client certificate
+      x-dependency:
+        type:
+          value: do-ocsp-request
+          required: true
+    ocsp_reason_var:
+      type: string
+      pattern: '^[^\s]+$'
+      x-display-name: OCSP Reason Variable
+      description: Variable, with its scope, that receives the OCSP check error code
+      x-dependency:
+        type:
+          value: do-ocsp-request
     var_expr:
       type: string
       x-display-name: Var Expression
@@ -378,7 +405,7 @@ http_request_rule:
       pattern: '^[^\s]+$'
       x-dependency:
         type:
-          value: [set-map, del-map]
+          value: [set-map, del-map, set-vars-from-map]
           required: true
     map_keyfmt:
       type: string

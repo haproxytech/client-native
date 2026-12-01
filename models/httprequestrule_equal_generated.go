@@ -60,6 +60,8 @@ func (rec HTTPRequestRule) Equal(obj HTTPRequestRule, opts ...eqdiff.GoMethodGen
 		rec.Normalizer == obj.Normalizer &&
 		rec.NormalizerFull == obj.NormalizerFull &&
 		rec.NormalizerStrict == obj.NormalizerStrict &&
+		rec.OcspReasonVar == obj.OcspReasonVar &&
+		rec.OcspStatusVar == obj.OcspStatusVar &&
 		rec.PathFmt == obj.PathFmt &&
 		rec.PathMatch == obj.PathMatch &&
 		rec.Protocol == obj.Protocol &&
@@ -95,6 +97,7 @@ func (rec HTTPRequestRule) Equal(obj HTTPRequestRule, opts ...eqdiff.GoMethodGen
 		rec.VarFormat == obj.VarFormat &&
 		rec.VarName == obj.VarName &&
 		rec.VarScope == obj.VarScope &&
+		rec.VarType == obj.VarType &&
 		EqualPointerInt64(rec.WaitAtLeast, obj.WaitAtLeast, opts...) &&
 		EqualPointerInt64(rec.WaitTime, obj.WaitTime, opts...)
 }

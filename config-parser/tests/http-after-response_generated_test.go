@@ -81,6 +81,8 @@ func TestAfterResponseshttp(t *testing.T) {
 		"http-after-response do-log if FALSE":                                                true,
 		"http-after-response do-log to mylog":                                                true,
 		"http-after-response do-log profile myprofile to mylog,otherlog if FALSE":            true,
+		"http-after-response set-vars-from-map(res,/etc/haproxy/vars.map)":                   true,
+		"http-after-response set-vars-from-map(txn,/etc/haproxy/vars.map,str) if TRUE":       true,
 		"http-after-response":                                          false,
 		"http-after-response set-header":                               false,
 		"http-after-response set-header x-foo":                         false,
@@ -109,6 +111,7 @@ func TestAfterResponseshttp(t *testing.T) {
 		"http-after-response sc-set-gpt0(1)":                           false,
 		"http-after-response sc-set-gpt0":                              false,
 		"http-after-response sc-set-gpt0(1) if FALSE":                  false,
+		"http-after-response set-vars-from-map(res)":                   false,
 		"---":     false,
 		"--- ---": false,
 	}

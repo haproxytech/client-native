@@ -1929,6 +1929,22 @@ const frontend_httprequestdologprofilemyprofile = `
 frontend test
   http-request do-log profile myprofile to mylog,otherlog if FALSE
 `
+const frontend_httprequestsetvarsfrommaptxnetch = `
+frontend test
+  http-request set-vars-from-map(txn,/etc/haproxy/vars.map)
+`
+const frontend_httprequestsetvarsfrommapreqetch = `
+frontend test
+  http-request set-vars-from-map(req,/etc/haproxy/limits.map,int) if TRUE
+`
+const frontend_httprequestdoocsprequeststatusva = `
+frontend test
+  http-request do-ocsp-request status-var txn.ocsp_status
+`
+const frontend_httprequestdoocsprequeststatusva_ = `
+frontend test
+  http-request do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
+`
 const frontend_httprequestcapturereqcookcntFirs = `
 frontend test
   http-request capture req.cook_cnt(FirstVisit),bool len 10
@@ -2441,6 +2457,14 @@ const frontend_httpresponsedologprofilemyprofil = `
 frontend test
   http-response do-log profile myprofile to mylog,otherlog if FALSE
 `
+const frontend_httpresponsesetvarsfrommapresetc = `
+frontend test
+  http-response set-vars-from-map(res,/etc/haproxy/vars.map)
+`
+const frontend_httpresponsesetvarsfrommaptxnetc = `
+frontend test
+  http-response set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
+`
 const frontend_httpresponsecapturereshdrServeri = `
 frontend test
   http-response capture res.hdr(Server) id 0
@@ -2700,6 +2724,14 @@ frontend test
 const frontend_httpafterresponsedologprofilemyp = `
 frontend test
   http-after-response do-log profile myprofile to mylog,otherlog if FALSE
+`
+const frontend_httpafterresponsesetvarsfrommapr = `
+frontend test
+  http-after-response set-vars-from-map(res,/etc/haproxy/vars.map)
+`
+const frontend_httpafterresponsesetvarsfrommapt = `
+frontend test
+  http-after-response set-vars-from-map(txn,/etc/haproxy/vars.map,str) if TRUE
 `
 const frontend_httperrorstatus400 = `
 frontend test
@@ -3525,6 +3557,26 @@ const frontend_tcprequestsessiondologtomylogifT = `
 frontend test
   tcp-request session do-log to mylog if TRUE
 `
+const frontend_tcprequestconnectionsetvarsfromm = `
+frontend test
+  tcp-request connection set-vars-from-map(sess,/etc/haproxy/vars.map)
+`
+const frontend_tcprequestsessionsetvarsfrommaps = `
+frontend test
+  tcp-request session set-vars-from-map(sess,/etc/haproxy/limits.map,int) if TRUE
+`
+const frontend_tcprequestcontentsetvarsfrommapt = `
+frontend test
+  tcp-request content set-vars-from-map(txn,/etc/haproxy/vars.map)
+`
+const frontend_tcprequestcontentdoocsprequestst = `
+frontend test
+  tcp-request content do-ocsp-request status-var txn.ocsp_status
+`
+const frontend_tcprequestcontentdoocsprequestst_ = `
+frontend test
+  tcp-request content do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
+`
 const frontend_tcprequestcontentcapturestrDNSre = `
 frontend test
   tcp-request content capture str("DNS resolution failure") len 32 unless dns_successful
@@ -3652,6 +3704,14 @@ frontend test
 const frontend_tcpresponsecontentdologprofilemy = `
 frontend test
   tcp-response content do-log profile myprofile to mylog,otherlog if TRUE
+`
+const frontend_tcpresponsecontentsetvarsfrommap = `
+frontend test
+  tcp-response content set-vars-from-map(res,/etc/haproxy/vars.map)
+`
+const frontend_tcpresponsecontentsetvarsfrommap_ = `
+frontend test
+  tcp-response content set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
 `
 const frontend_redirectprefixhttpwwwbarcomcode3 = `
 frontend test

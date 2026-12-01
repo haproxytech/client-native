@@ -224,6 +224,9 @@ func (rec HTTPResponseRule) Diff(obj HTTPResponseRule, opts ...eqdiff.GoMethodGe
 	if rec.VarScope != obj.VarScope {
 		diff["VarScope"] = []interface{}{rec.VarScope, obj.VarScope}
 	}
+	if rec.VarType != obj.VarType {
+		diff["VarType"] = []interface{}{rec.VarType, obj.VarType}
+	}
 	for diffKey, diffValue := range DiffPointerInt64(rec.WaitAtLeast, obj.WaitAtLeast, opts...) {
 		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
 			diffKey = "." + diffKey

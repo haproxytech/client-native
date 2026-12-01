@@ -518,12 +518,23 @@ func ParseTCPResponseRule(t types.TCPType) (*models.TCPResponseRule, error) {
 				CondTest:   a.CondTest,
 				Metadata:   misc.ParseMetadata(v.Comment),
 			}, nil
+		case *actions.SetVarsFromMap:
+			return &models.TCPResponseRule{
+				Type:     models.TCPResponseRuleTypeContent,
+				Action:   models.TCPResponseRuleActionSetDashVarsDashFromDashMap,
+				VarScope: a.VarScope,
+				MapFile:  a.MapFile,
+				VarType:  a.VarType,
+				Cond:     a.Cond,
+				CondTest: a.CondTest,
+				Metadata: misc.ParseMetadata(v.Comment),
+			}, nil
 		}
 	}
 	return nil, NewConfError(ErrValidationError, "invalid action")
 }
 
-func SerializeTCPResponseRule(t models.TCPResponseRule, opt *options.ConfigurationOptions) (types.TCPType, error) { //nolint:maintidx
+func SerializeTCPResponseRule(t models.TCPResponseRule, opt *options.ConfigurationOptions) (types.TCPType, error) { //nolint:gocognit,maintidx
 	comment, err := misc.SerializeMetadata(t.Metadata)
 	if err != nil {
 		comment = ""
@@ -772,6 +783,12 @@ func SerializeTCPResponseRule(t models.TCPResponseRule, opt *options.Configurati
 				},
 				Comment: comment,
 			}, nil
+		case models.TCPResponseRuleActionSetDashVarsDashFromDashMap:
+			action, err := setVarsFromMapAction(t.VarScope, t.MapFile, t.VarType, t.Cond, t.CondTest, "")
+			if err != nil {
+				return nil, err
+			}
+			return &tcp_types.Content{Action: action, Comment: comment}, nil
 		}
 	case models.TCPResponseRuleTypeInspectDashDelay:
 		if t.Timeout != nil {

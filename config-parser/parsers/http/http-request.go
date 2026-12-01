@@ -157,6 +157,8 @@ func (h *Requests) Parse(line string, parts []string, comment string) (string, e
 			err = h.ParseHTTPRequest(&actions.SetRetries{}, parts, comment)
 		case "do-log":
 			err = h.ParseHTTPRequest(&actions.DoLog{}, parts, comment)
+		case "do-ocsp-request":
+			err = h.ParseHTTPRequest(&actions.DoOCSPRequest{}, parts, comment)
 		default:
 			switch {
 			case strings.HasPrefix(parts[1], "track-sc"):
@@ -189,6 +191,8 @@ func (h *Requests) Parse(line string, parts []string, comment string) (string, e
 				err = h.ParseHTTPRequest(&actions.SetVar{}, parts, comment)
 			case strings.HasPrefix(parts[1], "set-var-fmt("):
 				err = h.ParseHTTPRequest(&actions.SetVarFmt{}, parts, comment)
+			case strings.HasPrefix(parts[1], "set-vars-from-map("):
+				err = h.ParseHTTPRequest(&actions.SetVarsFromMap{}, parts, comment)
 			case strings.HasPrefix(parts[1], "unset-var("):
 				err = h.ParseHTTPRequest(&actions.UnsetVar{}, parts, comment)
 			default:

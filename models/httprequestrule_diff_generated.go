@@ -149,6 +149,12 @@ func (rec HTTPRequestRule) Diff(obj HTTPRequestRule, opts ...eqdiff.GoMethodGenO
 	if rec.NormalizerStrict != obj.NormalizerStrict {
 		diff["NormalizerStrict"] = []interface{}{rec.NormalizerStrict, obj.NormalizerStrict}
 	}
+	if rec.OcspReasonVar != obj.OcspReasonVar {
+		diff["OcspReasonVar"] = []interface{}{rec.OcspReasonVar, obj.OcspReasonVar}
+	}
+	if rec.OcspStatusVar != obj.OcspStatusVar {
+		diff["OcspStatusVar"] = []interface{}{rec.OcspStatusVar, obj.OcspStatusVar}
+	}
 	if rec.PathFmt != obj.PathFmt {
 		diff["PathFmt"] = []interface{}{rec.PathFmt, obj.PathFmt}
 	}
@@ -268,6 +274,9 @@ func (rec HTTPRequestRule) Diff(obj HTTPRequestRule, opts ...eqdiff.GoMethodGenO
 	}
 	if rec.VarScope != obj.VarScope {
 		diff["VarScope"] = []interface{}{rec.VarScope, obj.VarScope}
+	}
+	if rec.VarType != obj.VarType {
+		diff["VarType"] = []interface{}{rec.VarType, obj.VarType}
 	}
 	for diffKey, diffValue := range DiffPointerInt64(rec.WaitAtLeast, obj.WaitAtLeast, opts...) {
 		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {

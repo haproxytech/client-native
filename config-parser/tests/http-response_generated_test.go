@@ -141,6 +141,8 @@ func TestResponseshttp(t *testing.T) {
 		"http-response do-log if FALSE":                                                                                             true,
 		"http-response do-log to mylog":                                                                                             true,
 		"http-response do-log profile myprofile to mylog,otherlog if FALSE":                                                         true,
+		"http-response set-vars-from-map(res,/etc/haproxy/vars.map)":                                                                true,
+		"http-response set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE":                                                  true,
 		`http-response return status 200 content-type "text/plain" string "My content" if { var(txn.myip) -m found }`:               true,
 		`http-response return status 200 content-type "text/plain" string "My content" unless { var(txn.myip) -m found }`:           true,
 		`http-response return content-type "text/plain" string "My content" if { var(txn.myip) -m found }`:                          true,
@@ -214,8 +216,9 @@ func TestResponseshttp(t *testing.T) {
 		"http-response set-bandwidth-limit my-limit 10s":                           false,
 		"http-response set-bandwidth-limit my-limit period 10s limit":              false,
 		"http-response set-bandwidth-limit my-limit limit period 10s":              false,
-		"---":     false,
-		"--- ---": false,
+		"http-response set-vars-from-map(res)":                                     false,
+		"---":                                                                      false,
+		"--- ---":                                                                  false,
 	}
 	parser := &http.Responses{}
 	for command, shouldPass := range tests {

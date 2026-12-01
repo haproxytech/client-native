@@ -53,6 +53,7 @@ http_response_rule:
         - wait-for-body
         - set-bandwidth-limit
         - do-log
+        - set-vars-from-map
       x-nullable: false
     capture_sample:
       type: string
@@ -205,8 +206,16 @@ http_response_rule:
       pattern: '^[^\s]+$'
       x-dependency:
         type:
-          value: [set-var, set-var-fmt, unset-var]
+          value: [set-var, set-var-fmt, unset-var, set-vars-from-map]
           required: true
+    var_type:
+      type: string
+      enum: [str, int, bool]
+      x-display-name: Var Type
+      description: How set-vars-from-map parses the map values, str when not set
+      x-dependency:
+        type:
+          value: set-vars-from-map
     var_expr:
       type: string
       x-display-name: Var Expression
@@ -269,7 +278,7 @@ http_response_rule:
       pattern: '^[^\s]+$'
       x-dependency:
         type:
-          value: [set-map, del-map]
+          value: [set-map, del-map, set-vars-from-map]
           required: true
     map_keyfmt:
       type: string

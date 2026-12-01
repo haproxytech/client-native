@@ -2985,6 +2985,22 @@ const backend_httprequestdologprofilemyprofile = `
 backend test
   http-request do-log profile myprofile to mylog,otherlog if FALSE
 `
+const backend_httprequestsetvarsfrommaptxnetch = `
+backend test
+  http-request set-vars-from-map(txn,/etc/haproxy/vars.map)
+`
+const backend_httprequestsetvarsfrommapreqetch = `
+backend test
+  http-request set-vars-from-map(req,/etc/haproxy/limits.map,int) if TRUE
+`
+const backend_httprequestdoocsprequeststatusva = `
+backend test
+  http-request do-ocsp-request status-var txn.ocsp_status
+`
+const backend_httprequestdoocsprequeststatusva_ = `
+backend test
+  http-request do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
+`
 const backend_httprequestaddheaderAuthorizatio = `
 backend test
   http-request add-header Authorization Basic\ eC1oYXByb3h5LXJlY3J1aXRzOlBlb3BsZSB3aG8gZGVjb2RlIG1lc3NhZ2VzIG9mdGVuIGxvdmUgd29ya2luZyBhdCBIQVByb3h5LiBEbyBub3QgYmUgc2h5LCBjb250YWN0IHVz
@@ -3489,6 +3505,14 @@ const backend_httpresponsedologprofilemyprofil = `
 backend test
   http-response do-log profile myprofile to mylog,otherlog if FALSE
 `
+const backend_httpresponsesetvarsfrommapresetc = `
+backend test
+  http-response set-vars-from-map(res,/etc/haproxy/vars.map)
+`
+const backend_httpresponsesetvarsfrommaptxnetc = `
+backend test
+  http-response set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
+`
 const backend_httpresponsereturnstatus200conte = `
 backend test
   http-response return status 200 content-type "text/plain" string "My content" if { var(txn.myip) -m found }
@@ -3744,6 +3768,14 @@ backend test
 const backend_httpafterresponsedologprofilemyp = `
 backend test
   http-after-response do-log profile myprofile to mylog,otherlog if FALSE
+`
+const backend_httpafterresponsesetvarsfrommapr = `
+backend test
+  http-after-response set-vars-from-map(res,/etc/haproxy/vars.map)
+`
+const backend_httpafterresponsesetvarsfrommapt = `
+backend test
+  http-after-response set-vars-from-map(txn,/etc/haproxy/vars.map,str) if TRUE
 `
 const backend_httperrorstatus400 = `
 backend test
@@ -4817,6 +4849,26 @@ const backend_tcprequestsessiondologtomylogifT = `
 backend test
   tcp-request session do-log to mylog if TRUE
 `
+const backend_tcprequestconnectionsetvarsfromm = `
+backend test
+  tcp-request connection set-vars-from-map(sess,/etc/haproxy/vars.map)
+`
+const backend_tcprequestsessionsetvarsfrommaps = `
+backend test
+  tcp-request session set-vars-from-map(sess,/etc/haproxy/limits.map,int) if TRUE
+`
+const backend_tcprequestcontentsetvarsfrommapt = `
+backend test
+  tcp-request content set-vars-from-map(txn,/etc/haproxy/vars.map)
+`
+const backend_tcprequestcontentdoocsprequestst = `
+backend test
+  tcp-request content do-ocsp-request status-var txn.ocsp_status
+`
+const backend_tcprequestcontentdoocsprequestst_ = `
+backend test
+  tcp-request content do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
+`
 const backend_tcpresponsecontentluafoo = `
 backend test
   tcp-response content lua.foo
@@ -4940,6 +4992,14 @@ backend test
 const backend_tcpresponsecontentdologprofilemy = `
 backend test
   tcp-response content do-log profile myprofile to mylog,otherlog if TRUE
+`
+const backend_tcpresponsecontentsetvarsfrommap = `
+backend test
+  tcp-response content set-vars-from-map(res,/etc/haproxy/vars.map)
+`
+const backend_tcpresponsecontentsetvarsfrommap_ = `
+backend test
+  tcp-response content set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
 `
 const backend_redirectprefixhttpwwwbarcomcode3 = `
 backend test

@@ -2185,6 +2185,22 @@ const defaults_httprequestdologprofilemyprofile = `
 defaults test
   http-request do-log profile myprofile to mylog,otherlog if FALSE
 `
+const defaults_httprequestsetvarsfrommaptxnetch = `
+defaults test
+  http-request set-vars-from-map(txn,/etc/haproxy/vars.map)
+`
+const defaults_httprequestsetvarsfrommapreqetch = `
+defaults test
+  http-request set-vars-from-map(req,/etc/haproxy/limits.map,int) if TRUE
+`
+const defaults_httprequestdoocsprequeststatusva = `
+defaults test
+  http-request do-ocsp-request status-var txn.ocsp_status
+`
+const defaults_httprequestdoocsprequeststatusva_ = `
+defaults test
+  http-request do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
+`
 const defaults_httprequestaddheaderAuthorizatio = `
 defaults test
   http-request add-header Authorization Basic\ eC1oYXByb3h5LXJlY3J1aXRzOlBlb3BsZSB3aG8gZGVjb2RlIG1lc3NhZ2VzIG9mdGVuIGxvdmUgd29ya2luZyBhdCBIQVByb3h5LiBEbyBub3QgYmUgc2h5LCBjb250YWN0IHVz
@@ -2689,6 +2705,14 @@ const defaults_httpresponsedologprofilemyprofil = `
 defaults test
   http-response do-log profile myprofile to mylog,otherlog if FALSE
 `
+const defaults_httpresponsesetvarsfrommapresetc = `
+defaults test
+  http-response set-vars-from-map(res,/etc/haproxy/vars.map)
+`
+const defaults_httpresponsesetvarsfrommaptxnetc = `
+defaults test
+  http-response set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
+`
 const defaults_httpresponsereturnstatus200conte = `
 defaults test
   http-response return status 200 content-type "text/plain" string "My content" if { var(txn.myip) -m found }
@@ -2944,6 +2968,14 @@ defaults test
 const defaults_httpafterresponsedologprofilemyp = `
 defaults test
   http-after-response do-log profile myprofile to mylog,otherlog if FALSE
+`
+const defaults_httpafterresponsesetvarsfrommapr = `
+defaults test
+  http-after-response set-vars-from-map(res,/etc/haproxy/vars.map)
+`
+const defaults_httpafterresponsesetvarsfrommapt = `
+defaults test
+  http-after-response set-vars-from-map(txn,/etc/haproxy/vars.map,str) if TRUE
 `
 const defaults_httperrorstatus400 = `
 defaults test
@@ -4016,6 +4048,26 @@ defaults test
 const defaults_tcprequestsessiondologtomylogifT = `
 defaults test
   tcp-request session do-log to mylog if TRUE
+`
+const defaults_tcprequestconnectionsetvarsfromm = `
+defaults test
+  tcp-request connection set-vars-from-map(sess,/etc/haproxy/vars.map)
+`
+const defaults_tcprequestsessionsetvarsfrommaps = `
+defaults test
+  tcp-request session set-vars-from-map(sess,/etc/haproxy/limits.map,int) if TRUE
+`
+const defaults_tcprequestcontentsetvarsfrommapt = `
+defaults test
+  tcp-request content set-vars-from-map(txn,/etc/haproxy/vars.map)
+`
+const defaults_tcprequestcontentdoocsprequestst = `
+defaults test
+  tcp-request content do-ocsp-request status-var txn.ocsp_status
+`
+const defaults_tcprequestcontentdoocsprequestst_ = `
+defaults test
+  tcp-request content do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
 `
 const defaults_statsauthadmin1AdMiN123 = `
 defaults test

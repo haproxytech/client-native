@@ -34,6 +34,7 @@ func (rec TCPResponseRule) Equal(obj TCPResponseRule, opts ...eqdiff.GoMethodGen
 		EqualSliceString(rec.Loggers, obj.Loggers, opts...) &&
 		rec.LuaAction == obj.LuaAction &&
 		rec.LuaParams == obj.LuaParams &&
+		rec.MapFile == obj.MapFile &&
 		rec.MarkValue == obj.MarkValue &&
 		rec.NiceValue == obj.NiceValue &&
 		rec.RstTTL == obj.RstTTL &&
@@ -48,5 +49,6 @@ func (rec TCPResponseRule) Equal(obj TCPResponseRule, opts ...eqdiff.GoMethodGen
 		rec.Type == obj.Type &&
 		rec.VarFormat == obj.VarFormat &&
 		rec.VarName == obj.VarName &&
-		rec.VarScope == obj.VarScope
+		rec.VarScope == obj.VarScope &&
+		rec.VarType == obj.VarType
 }

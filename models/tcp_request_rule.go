@@ -39,8 +39,8 @@ import (
 // swagger:model tcp_request_rule
 type TCPRequestRule struct {
 	// action
-	// Enum: ["accept","attach-srv","capture","do-resolve","expect-netscaler-cip","expect-proxy","lua","reject","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-bandwidth-limit","set-bc-mark","set-bc-tos","set-dst-port","set-dst","set-fc-mark","set-fc-tos","set-log-level","set-mark","set-nice","set-priority-class","set-priority-offset","set-src","set-src-port","set-tos","set-var","set-var-fmt","silent-drop","switch-mode","track-sc","unset-var","use-service","set-retries","do-log"]
-	// +kubebuilder:validation:Enum="accept";"attach-srv";"capture";"do-resolve";"expect-netscaler-cip";"expect-proxy";"lua";"reject";"sc-add-gpc";"sc-inc-gpc";"sc-inc-gpc0";"sc-inc-gpc1";"sc-set-gpt";"sc-set-gpt0";"send-spoe-group";"set-bandwidth-limit";"set-bc-mark";"set-bc-tos";"set-dst-port";"set-dst";"set-fc-mark";"set-fc-tos";"set-log-level";"set-mark";"set-nice";"set-priority-class";"set-priority-offset";"set-src";"set-src-port";"set-tos";"set-var";"set-var-fmt";"silent-drop";"switch-mode";"track-sc";"unset-var";"use-service";"set-retries";"do-log";
+	// Enum: ["accept","attach-srv","capture","do-resolve","expect-netscaler-cip","expect-proxy","lua","reject","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-bandwidth-limit","set-bc-mark","set-bc-tos","set-dst-port","set-dst","set-fc-mark","set-fc-tos","set-log-level","set-mark","set-nice","set-priority-class","set-priority-offset","set-src","set-src-port","set-tos","set-var","set-var-fmt","silent-drop","switch-mode","track-sc","unset-var","use-service","set-retries","do-log","set-vars-from-map","do-ocsp-request"]
+	// +kubebuilder:validation:Enum="accept";"attach-srv";"capture";"do-resolve";"expect-netscaler-cip";"expect-proxy";"lua";"reject";"sc-add-gpc";"sc-inc-gpc";"sc-inc-gpc0";"sc-inc-gpc1";"sc-set-gpt";"sc-set-gpt0";"send-spoe-group";"set-bandwidth-limit";"set-bc-mark";"set-bc-tos";"set-dst-port";"set-dst";"set-fc-mark";"set-fc-tos";"set-log-level";"set-mark";"set-nice";"set-priority-class";"set-priority-offset";"set-src";"set-src-port";"set-tos";"set-var";"set-var-fmt";"silent-drop";"switch-mode";"track-sc";"unset-var";"use-service";"set-retries";"do-log";"set-vars-from-map";"do-ocsp-request";
 	Action string `json:"action,omitempty"`
 
 	// bandwidth limit limit
@@ -93,6 +93,11 @@ type TCPRequestRule struct {
 	// lua params
 	LuaParams string `json:"lua_params,omitempty"`
 
+	// map file
+	// Pattern: ^[^\s]+$
+	// +kubebuilder:validation:Pattern=`^[^\s]+$`
+	MapFile string `json:"map_file,omitempty"`
+
 	// mark value
 	// Pattern: ^(0x[0-9A-Fa-f]+|[0-9]+)$
 	// +kubebuilder:validation:Pattern=`^(0x[0-9A-Fa-f]+|[0-9]+)$`
@@ -108,6 +113,16 @@ type TCPRequestRule struct {
 	// +kubebuilder:validation:Maximum=1024
 	// +kubebuilder:validation:Minimum=-1024
 	NiceValue int64 `json:"nice_value,omitempty"`
+
+	// Variable, with its scope, that receives the OCSP check error code
+	// Pattern: ^[^\s]+$
+	// +kubebuilder:validation:Pattern=`^[^\s]+$`
+	OcspReasonVar string `json:"ocsp_reason_var,omitempty"`
+
+	// Variable, with its scope, that receives the OCSP status of the client certificate
+	// Pattern: ^[^\s]+$
+	// +kubebuilder:validation:Pattern=`^[^\s]+$`
+	OcspStatusVar string `json:"ocsp_status_var,omitempty"`
 
 	// resolve protocol
 	// Enum: ["ipv4","ipv6"]
@@ -182,6 +197,11 @@ type TCPRequestRule struct {
 	// Pattern: ^[^\s]+$
 	// +kubebuilder:validation:Pattern=`^[^\s]+$`
 	VarScope string `json:"var_scope,omitempty"`
+
+	// How set-vars-from-map parses the map values, str when not set
+	// Enum: ["str","int","bool"]
+	// +kubebuilder:validation:Enum="str";"int";"bool";
+	VarType string `json:"var_type,omitempty"`
 }
 
 // Validate validates this tcp request rule
@@ -212,11 +232,23 @@ func (m *TCPRequestRule) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := m.validateMapFile(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validateMarkValue(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if err := m.validateNiceValue(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateOcspReasonVar(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateOcspStatusVar(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -240,6 +272,10 @@ func (m *TCPRequestRule) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := m.validateVarType(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
@@ -250,7 +286,7 @@ var tcpRequestRuleTypeActionPropEnum []interface{}
 
 func init() {
 	var res []string
-	if err := json.Unmarshal([]byte(`["accept","attach-srv","capture","do-resolve","expect-netscaler-cip","expect-proxy","lua","reject","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-bandwidth-limit","set-bc-mark","set-bc-tos","set-dst-port","set-dst","set-fc-mark","set-fc-tos","set-log-level","set-mark","set-nice","set-priority-class","set-priority-offset","set-src","set-src-port","set-tos","set-var","set-var-fmt","silent-drop","switch-mode","track-sc","unset-var","use-service","set-retries","do-log"]`), &res); err != nil {
+	if err := json.Unmarshal([]byte(`["accept","attach-srv","capture","do-resolve","expect-netscaler-cip","expect-proxy","lua","reject","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-bandwidth-limit","set-bc-mark","set-bc-tos","set-dst-port","set-dst","set-fc-mark","set-fc-tos","set-log-level","set-mark","set-nice","set-priority-class","set-priority-offset","set-src","set-src-port","set-tos","set-var","set-var-fmt","silent-drop","switch-mode","track-sc","unset-var","use-service","set-retries","do-log","set-vars-from-map","do-ocsp-request"]`), &res); err != nil {
 		panic(err)
 	}
 	for _, v := range res {
@@ -376,6 +412,12 @@ const (
 
 	// TCPRequestRuleActionDoDashLog captures enum value "do-log"
 	TCPRequestRuleActionDoDashLog string = "do-log"
+
+	// TCPRequestRuleActionSetDashVarsDashFromDashMap captures enum value "set-vars-from-map"
+	TCPRequestRuleActionSetDashVarsDashFromDashMap string = "set-vars-from-map"
+
+	// TCPRequestRuleActionDoDashOcspDashRequest captures enum value "do-ocsp-request"
+	TCPRequestRuleActionDoDashOcspDashRequest string = "do-ocsp-request"
 )
 
 // prop value enum
@@ -544,6 +586,18 @@ func (m *TCPRequestRule) validateLuaAction(formats strfmt.Registry) error {
 	return nil
 }
 
+func (m *TCPRequestRule) validateMapFile(formats strfmt.Registry) error {
+	if swag.IsZero(m.MapFile) { // not required
+		return nil
+	}
+
+	if err := validate.Pattern("map_file", "body", m.MapFile, `^[^\s]+$`); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func (m *TCPRequestRule) validateMarkValue(formats strfmt.Registry) error {
 	if swag.IsZero(m.MarkValue) { // not required
 		return nil
@@ -566,6 +620,30 @@ func (m *TCPRequestRule) validateNiceValue(formats strfmt.Registry) error {
 	}
 
 	if err := validate.MaximumInt("nice_value", "body", m.NiceValue, 1024, false); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *TCPRequestRule) validateOcspReasonVar(formats strfmt.Registry) error {
+	if swag.IsZero(m.OcspReasonVar) { // not required
+		return nil
+	}
+
+	if err := validate.Pattern("ocsp_reason_var", "body", m.OcspReasonVar, `^[^\s]+$`); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *TCPRequestRule) validateOcspStatusVar(formats strfmt.Registry) error {
+	if swag.IsZero(m.OcspStatusVar) { // not required
+		return nil
+	}
+
+	if err := validate.Pattern("ocsp_status_var", "body", m.OcspStatusVar, `^[^\s]+$`); err != nil {
 		return err
 	}
 
@@ -693,6 +771,51 @@ func (m *TCPRequestRule) validateVarScope(formats strfmt.Registry) error {
 	}
 
 	if err := validate.Pattern("var_scope", "body", m.VarScope, `^[^\s]+$`); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var tcpRequestRuleTypeVarTypePropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["str","int","bool"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		tcpRequestRuleTypeVarTypePropEnum = append(tcpRequestRuleTypeVarTypePropEnum, v)
+	}
+}
+
+const (
+
+	// TCPRequestRuleVarTypeStr captures enum value "str"
+	TCPRequestRuleVarTypeStr string = "str"
+
+	// TCPRequestRuleVarTypeInt captures enum value "int"
+	TCPRequestRuleVarTypeInt string = "int"
+
+	// TCPRequestRuleVarTypeBool captures enum value "bool"
+	TCPRequestRuleVarTypeBool string = "bool"
+)
+
+// prop value enum
+func (m *TCPRequestRule) validateVarTypeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, tcpRequestRuleTypeVarTypePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *TCPRequestRule) validateVarType(formats strfmt.Registry) error {
+	if swag.IsZero(m.VarType) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateVarTypeEnum("var_type", "body", m.VarType); err != nil {
 		return err
 	}
 

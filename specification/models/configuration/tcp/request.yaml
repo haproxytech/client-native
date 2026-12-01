@@ -52,6 +52,8 @@ tcp_request_rule:
         - use-service
         - set-retries
         - do-log
+        - set-vars-from-map
+        - do-ocsp-request
       x-nullable: false
       x-dependency:
         type:
@@ -191,10 +193,51 @@ tcp_request_rule:
       x-display-name: Variable scope
       x-dependency:
         action:
-          value: [set-var, unset-var, set-var-fmt]
+          value: [set-var, unset-var, set-var-fmt, set-vars-from-map]
           required: true
         type:
           value: [session, connection, content]
+    var_type:
+      type: string
+      enum: [str, int, bool]
+      x-display-name: Variable type
+      description: How set-vars-from-map parses the map values, str when not set
+      x-dependency:
+        action:
+          value: set-vars-from-map
+        type:
+          value: [session, connection, content]
+    map_file:
+      type: string
+      pattern: '^[^\s]+$'
+      x-display-name: Map file
+      x-dependency:
+        action:
+          value: set-vars-from-map
+          required: true
+        type:
+          value: [session, connection, content]
+    ocsp_status_var:
+      type: string
+      pattern: '^[^\s]+$'
+      x-display-name: OCSP status variable
+      description: Variable, with its scope, that receives the OCSP status of the client certificate
+      x-dependency:
+        action:
+          value: do-ocsp-request
+          required: true
+        type:
+          value: content
+    ocsp_reason_var:
+      type: string
+      pattern: '^[^\s]+$'
+      x-display-name: OCSP reason variable
+      description: Variable, with its scope, that receives the OCSP check error code
+      x-dependency:
+        action:
+          value: do-ocsp-request
+        type:
+          value: content
     var_format:
       type: string
       x-display-name: Var Format

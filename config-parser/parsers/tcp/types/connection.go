@@ -102,6 +102,8 @@ func (f *Connection) Parse(parts []string, comment string) error {
 			err = f.ParseAction(&actions.SetVar{}, parts)
 		case strings.HasPrefix(parts[2], "set-var-fmt"):
 			err = f.ParseAction(&actions.SetVarFmt{}, parts)
+		case strings.HasPrefix(parts[2], "set-vars-from-map("):
+			err = f.ParseAction(&actions.SetVarsFromMap{}, parts)
 		case strings.HasPrefix(parts[2], "unset-var"):
 			err = f.ParseAction(&actions.UnsetVar{}, parts)
 		default:

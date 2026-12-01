@@ -62,6 +62,9 @@ func (rec TCPResponseRule) Diff(obj TCPResponseRule, opts ...eqdiff.GoMethodGenO
 	if rec.LuaParams != obj.LuaParams {
 		diff["LuaParams"] = []interface{}{rec.LuaParams, obj.LuaParams}
 	}
+	if rec.MapFile != obj.MapFile {
+		diff["MapFile"] = []interface{}{rec.MapFile, obj.MapFile}
+	}
 	if rec.MarkValue != obj.MarkValue {
 		diff["MarkValue"] = []interface{}{rec.MarkValue, obj.MarkValue}
 	}
@@ -112,6 +115,9 @@ func (rec TCPResponseRule) Diff(obj TCPResponseRule, opts ...eqdiff.GoMethodGenO
 	}
 	if rec.VarScope != obj.VarScope {
 		diff["VarScope"] = []interface{}{rec.VarScope, obj.VarScope}
+	}
+	if rec.VarType != obj.VarType {
+		diff["VarType"] = []interface{}{rec.VarType, obj.VarType}
 	}
 	return diff
 }

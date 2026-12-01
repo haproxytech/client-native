@@ -264,8 +264,8 @@ type HTTPResponseRule struct {
 
 	// type
 	// Required: true
-	// Enum: ["add-acl","add-header","add-headers-bin","allow","cache-store","capture","del-acl","del-header","del-headers-bin","del-map","deny","lua","pause","redirect","replace-header","replace-value","return","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-fc-mark","set-fc-tos","set-header","set-headers-bin","set-log-level","set-map","set-mark","set-nice","set-status","set-timeout","set-tos","set-var","set-var-fmt","silent-drop","strict-mode","track-sc","unset-var","wait-for-body","set-bandwidth-limit","do-log"]
-	// +kubebuilder:validation:Enum="add-acl";"add-header";"add-headers-bin";"allow";"cache-store";"capture";"del-acl";"del-header";"del-headers-bin";"del-map";"deny";"lua";"pause";"redirect";"replace-header";"replace-value";"return";"sc-add-gpc";"sc-inc-gpc";"sc-inc-gpc0";"sc-inc-gpc1";"sc-set-gpt";"sc-set-gpt0";"send-spoe-group";"set-fc-mark";"set-fc-tos";"set-header";"set-headers-bin";"set-log-level";"set-map";"set-mark";"set-nice";"set-status";"set-timeout";"set-tos";"set-var";"set-var-fmt";"silent-drop";"strict-mode";"track-sc";"unset-var";"wait-for-body";"set-bandwidth-limit";"do-log";
+	// Enum: ["add-acl","add-header","add-headers-bin","allow","cache-store","capture","del-acl","del-header","del-headers-bin","del-map","deny","lua","pause","redirect","replace-header","replace-value","return","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-fc-mark","set-fc-tos","set-header","set-headers-bin","set-log-level","set-map","set-mark","set-nice","set-status","set-timeout","set-tos","set-var","set-var-fmt","silent-drop","strict-mode","track-sc","unset-var","wait-for-body","set-bandwidth-limit","do-log","set-vars-from-map"]
+	// +kubebuilder:validation:Enum="add-acl";"add-header";"add-headers-bin";"allow";"cache-store";"capture";"del-acl";"del-header";"del-headers-bin";"del-map";"deny";"lua";"pause";"redirect";"replace-header";"replace-value";"return";"sc-add-gpc";"sc-inc-gpc";"sc-inc-gpc0";"sc-inc-gpc1";"sc-set-gpt";"sc-set-gpt0";"send-spoe-group";"set-fc-mark";"set-fc-tos";"set-header";"set-headers-bin";"set-log-level";"set-map";"set-mark";"set-nice";"set-status";"set-timeout";"set-tos";"set-var";"set-var-fmt";"silent-drop";"strict-mode";"track-sc";"unset-var";"wait-for-body";"set-bandwidth-limit";"do-log";"set-vars-from-map";
 	Type string `json:"type"`
 
 	// var expr
@@ -283,6 +283,11 @@ type HTTPResponseRule struct {
 	// Pattern: ^[^\s]+$
 	// +kubebuilder:validation:Pattern=`^[^\s]+$`
 	VarScope string `json:"var_scope,omitempty"`
+
+	// How set-vars-from-map parses the map values, str when not set
+	// Enum: ["str","int","bool"]
+	// +kubebuilder:validation:Enum="str";"int";"bool";
+	VarType string `json:"var_type,omitempty"`
 
 	// wait at least
 	WaitAtLeast *int64 `json:"wait_at_least,omitempty"`
@@ -418,6 +423,10 @@ func (m *HTTPResponseRule) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateVarScope(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateVarType(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -1057,7 +1066,7 @@ var httpResponseRuleTypeTypePropEnum []interface{}
 
 func init() {
 	var res []string
-	if err := json.Unmarshal([]byte(`["add-acl","add-header","add-headers-bin","allow","cache-store","capture","del-acl","del-header","del-headers-bin","del-map","deny","lua","pause","redirect","replace-header","replace-value","return","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-fc-mark","set-fc-tos","set-header","set-headers-bin","set-log-level","set-map","set-mark","set-nice","set-status","set-timeout","set-tos","set-var","set-var-fmt","silent-drop","strict-mode","track-sc","unset-var","wait-for-body","set-bandwidth-limit","do-log"]`), &res); err != nil {
+	if err := json.Unmarshal([]byte(`["add-acl","add-header","add-headers-bin","allow","cache-store","capture","del-acl","del-header","del-headers-bin","del-map","deny","lua","pause","redirect","replace-header","replace-value","return","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-fc-mark","set-fc-tos","set-header","set-headers-bin","set-log-level","set-map","set-mark","set-nice","set-status","set-timeout","set-tos","set-var","set-var-fmt","silent-drop","strict-mode","track-sc","unset-var","wait-for-body","set-bandwidth-limit","do-log","set-vars-from-map"]`), &res); err != nil {
 		panic(err)
 	}
 	for _, v := range res {
@@ -1198,6 +1207,9 @@ const (
 
 	// HTTPResponseRuleTypeDoDashLog captures enum value "do-log"
 	HTTPResponseRuleTypeDoDashLog string = "do-log"
+
+	// HTTPResponseRuleTypeSetDashVarsDashFromDashMap captures enum value "set-vars-from-map"
+	HTTPResponseRuleTypeSetDashVarsDashFromDashMap string = "set-vars-from-map"
 )
 
 // prop value enum
@@ -1240,6 +1252,51 @@ func (m *HTTPResponseRule) validateVarScope(formats strfmt.Registry) error {
 	}
 
 	if err := validate.Pattern("var_scope", "body", m.VarScope, `^[^\s]+$`); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var httpResponseRuleTypeVarTypePropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["str","int","bool"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		httpResponseRuleTypeVarTypePropEnum = append(httpResponseRuleTypeVarTypePropEnum, v)
+	}
+}
+
+const (
+
+	// HTTPResponseRuleVarTypeStr captures enum value "str"
+	HTTPResponseRuleVarTypeStr string = "str"
+
+	// HTTPResponseRuleVarTypeInt captures enum value "int"
+	HTTPResponseRuleVarTypeInt string = "int"
+
+	// HTTPResponseRuleVarTypeBool captures enum value "bool"
+	HTTPResponseRuleVarTypeBool string = "bool"
+)
+
+// prop value enum
+func (m *HTTPResponseRule) validateVarTypeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, httpResponseRuleTypeVarTypePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *HTTPResponseRule) validateVarType(formats strfmt.Registry) error {
+	if swag.IsZero(m.VarType) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateVarTypeEnum("var_type", "body", m.VarType); err != nil {
 		return err
 	}
 

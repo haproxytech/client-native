@@ -125,5 +125,8 @@ func (rec HTTPAfterResponseRule) Diff(obj HTTPAfterResponseRule, opts ...eqdiff.
 	if rec.VarScope != obj.VarScope {
 		diff["VarScope"] = []interface{}{rec.VarScope, obj.VarScope}
 	}
+	if rec.VarType != obj.VarType {
+		diff["VarType"] = []interface{}{rec.VarType, obj.VarType}
+	}
 	return diff
 }

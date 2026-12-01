@@ -39,8 +39,8 @@ import (
 // swagger:model tcp_response_rule
 type TCPResponseRule struct {
 	// action
-	// Enum: ["accept","close","lua","reject","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-bandwidth-limit","set-fc-mark","set-fc-tos","set-log-level","set-mark","set-nice","set-tos","set-var","set-var-fmt","silent-drop","unset-var","do-log"]
-	// +kubebuilder:validation:Enum="accept";"close";"lua";"reject";"sc-add-gpc";"sc-inc-gpc";"sc-inc-gpc0";"sc-inc-gpc1";"sc-set-gpt";"sc-set-gpt0";"send-spoe-group";"set-bandwidth-limit";"set-fc-mark";"set-fc-tos";"set-log-level";"set-mark";"set-nice";"set-tos";"set-var";"set-var-fmt";"silent-drop";"unset-var";"do-log";
+	// Enum: ["accept","close","lua","reject","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-bandwidth-limit","set-fc-mark","set-fc-tos","set-log-level","set-mark","set-nice","set-tos","set-var","set-var-fmt","silent-drop","unset-var","do-log","set-vars-from-map"]
+	// +kubebuilder:validation:Enum="accept";"close";"lua";"reject";"sc-add-gpc";"sc-inc-gpc";"sc-inc-gpc0";"sc-inc-gpc1";"sc-set-gpt";"sc-set-gpt0";"send-spoe-group";"set-bandwidth-limit";"set-fc-mark";"set-fc-tos";"set-log-level";"set-mark";"set-nice";"set-tos";"set-var";"set-var-fmt";"silent-drop";"unset-var";"do-log";"set-vars-from-map";
 	Action string `json:"action,omitempty"`
 
 	// bandwidth limit limit
@@ -81,6 +81,11 @@ type TCPResponseRule struct {
 
 	// lua params
 	LuaParams string `json:"lua_params,omitempty"`
+
+	// map file
+	// Pattern: ^[^\s]+$
+	// +kubebuilder:validation:Pattern=`^[^\s]+$`
+	MapFile string `json:"map_file,omitempty"`
 
 	// mark value
 	// Pattern: ^(0x[0-9A-Fa-f]+|[0-9]+)$
@@ -149,6 +154,11 @@ type TCPResponseRule struct {
 	// Pattern: ^[^\s]+$
 	// +kubebuilder:validation:Pattern=`^[^\s]+$`
 	VarScope string `json:"var_scope,omitempty"`
+
+	// How set-vars-from-map parses the map values, str when not set
+	// Enum: ["str","int","bool"]
+	// +kubebuilder:validation:Enum="str";"int";"bool";
+	VarType string `json:"var_type,omitempty"`
 }
 
 // Validate validates this tcp response rule
@@ -172,6 +182,10 @@ func (m *TCPResponseRule) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateLuaAction(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateMapFile(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -207,6 +221,10 @@ func (m *TCPResponseRule) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := m.validateVarType(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
@@ -217,7 +235,7 @@ var tcpResponseRuleTypeActionPropEnum []interface{}
 
 func init() {
 	var res []string
-	if err := json.Unmarshal([]byte(`["accept","close","lua","reject","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-bandwidth-limit","set-fc-mark","set-fc-tos","set-log-level","set-mark","set-nice","set-tos","set-var","set-var-fmt","silent-drop","unset-var","do-log"]`), &res); err != nil {
+	if err := json.Unmarshal([]byte(`["accept","close","lua","reject","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-bandwidth-limit","set-fc-mark","set-fc-tos","set-log-level","set-mark","set-nice","set-tos","set-var","set-var-fmt","silent-drop","unset-var","do-log","set-vars-from-map"]`), &res); err != nil {
 		panic(err)
 	}
 	for _, v := range res {
@@ -295,6 +313,9 @@ const (
 
 	// TCPResponseRuleActionDoDashLog captures enum value "do-log"
 	TCPResponseRuleActionDoDashLog string = "do-log"
+
+	// TCPResponseRuleActionSetDashVarsDashFromDashMap captures enum value "set-vars-from-map"
+	TCPResponseRuleActionSetDashVarsDashFromDashMap string = "set-vars-from-map"
 )
 
 // prop value enum
@@ -451,6 +472,18 @@ func (m *TCPResponseRule) validateLuaAction(formats strfmt.Registry) error {
 	return nil
 }
 
+func (m *TCPResponseRule) validateMapFile(formats strfmt.Registry) error {
+	if swag.IsZero(m.MapFile) { // not required
+		return nil
+	}
+
+	if err := validate.Pattern("map_file", "body", m.MapFile, `^[^\s]+$`); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func (m *TCPResponseRule) validateMarkValue(formats strfmt.Registry) error {
 	if swag.IsZero(m.MarkValue) { // not required
 		return nil
@@ -576,6 +609,51 @@ func (m *TCPResponseRule) validateVarScope(formats strfmt.Registry) error {
 	}
 
 	if err := validate.Pattern("var_scope", "body", m.VarScope, `^[^\s]+$`); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var tcpResponseRuleTypeVarTypePropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["str","int","bool"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		tcpResponseRuleTypeVarTypePropEnum = append(tcpResponseRuleTypeVarTypePropEnum, v)
+	}
+}
+
+const (
+
+	// TCPResponseRuleVarTypeStr captures enum value "str"
+	TCPResponseRuleVarTypeStr string = "str"
+
+	// TCPResponseRuleVarTypeInt captures enum value "int"
+	TCPResponseRuleVarTypeInt string = "int"
+
+	// TCPResponseRuleVarTypeBool captures enum value "bool"
+	TCPResponseRuleVarTypeBool string = "bool"
+)
+
+// prop value enum
+func (m *TCPResponseRule) validateVarTypeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, tcpResponseRuleTypeVarTypePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *TCPResponseRule) validateVarType(formats strfmt.Registry) error {
+	if swag.IsZero(m.VarType) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateVarTypeEnum("var_type", "body", m.VarType); err != nil {
 		return err
 	}
 

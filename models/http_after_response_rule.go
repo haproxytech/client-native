@@ -144,8 +144,8 @@ type HTTPAfterResponseRule struct {
 
 	// type
 	// Required: true
-	// Enum: ["add-header","add-headers-bin","allow","capture","del-acl","del-header","del-headers-bin","del-map","replace-header","replace-value","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","set-header","set-headers-bin","set-log-level","set-map","set-status","set-var","set-var-fmt","strict-mode","unset-var","do-log"]
-	// +kubebuilder:validation:Enum="add-header";"add-headers-bin";"allow";"capture";"del-acl";"del-header";"del-headers-bin";"del-map";"replace-header";"replace-value";"sc-add-gpc";"sc-inc-gpc";"sc-inc-gpc0";"sc-inc-gpc1";"sc-set-gpt";"sc-set-gpt0";"set-header";"set-headers-bin";"set-log-level";"set-map";"set-status";"set-var";"set-var-fmt";"strict-mode";"unset-var";"do-log";
+	// Enum: ["add-header","add-headers-bin","allow","capture","del-acl","del-header","del-headers-bin","del-map","replace-header","replace-value","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","set-header","set-headers-bin","set-log-level","set-map","set-status","set-var","set-var-fmt","strict-mode","unset-var","do-log","set-vars-from-map"]
+	// +kubebuilder:validation:Enum="add-header";"add-headers-bin";"allow";"capture";"del-acl";"del-header";"del-headers-bin";"del-map";"replace-header";"replace-value";"sc-add-gpc";"sc-inc-gpc";"sc-inc-gpc0";"sc-inc-gpc1";"sc-set-gpt";"sc-set-gpt0";"set-header";"set-headers-bin";"set-log-level";"set-map";"set-status";"set-var";"set-var-fmt";"strict-mode";"unset-var";"do-log";"set-vars-from-map";
 	Type string `json:"type"`
 
 	// var expr
@@ -163,6 +163,11 @@ type HTTPAfterResponseRule struct {
 	// Pattern: ^[^\s]+$
 	// +kubebuilder:validation:Pattern=`^[^\s]+$`
 	VarScope string `json:"var_scope,omitempty"`
+
+	// How set-vars-from-map parses the map values, str when not set
+	// Enum: ["str","int","bool"]
+	// +kubebuilder:validation:Enum="str";"int";"bool";
+	VarType string `json:"var_type,omitempty"`
 }
 
 // Validate validates this http after response rule
@@ -222,6 +227,10 @@ func (m *HTTPAfterResponseRule) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateVarScope(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateVarType(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -486,7 +495,7 @@ var httpAfterResponseRuleTypeTypePropEnum []interface{}
 
 func init() {
 	var res []string
-	if err := json.Unmarshal([]byte(`["add-header","add-headers-bin","allow","capture","del-acl","del-header","del-headers-bin","del-map","replace-header","replace-value","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","set-header","set-headers-bin","set-log-level","set-map","set-status","set-var","set-var-fmt","strict-mode","unset-var","do-log"]`), &res); err != nil {
+	if err := json.Unmarshal([]byte(`["add-header","add-headers-bin","allow","capture","del-acl","del-header","del-headers-bin","del-map","replace-header","replace-value","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","set-header","set-headers-bin","set-log-level","set-map","set-status","set-var","set-var-fmt","strict-mode","unset-var","do-log","set-vars-from-map"]`), &res); err != nil {
 		panic(err)
 	}
 	for _, v := range res {
@@ -573,6 +582,9 @@ const (
 
 	// HTTPAfterResponseRuleTypeDoDashLog captures enum value "do-log"
 	HTTPAfterResponseRuleTypeDoDashLog string = "do-log"
+
+	// HTTPAfterResponseRuleTypeSetDashVarsDashFromDashMap captures enum value "set-vars-from-map"
+	HTTPAfterResponseRuleTypeSetDashVarsDashFromDashMap string = "set-vars-from-map"
 )
 
 // prop value enum
@@ -615,6 +627,51 @@ func (m *HTTPAfterResponseRule) validateVarScope(formats strfmt.Registry) error 
 	}
 
 	if err := validate.Pattern("var_scope", "body", m.VarScope, `^[^\s]+$`); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var httpAfterResponseRuleTypeVarTypePropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["str","int","bool"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		httpAfterResponseRuleTypeVarTypePropEnum = append(httpAfterResponseRuleTypeVarTypePropEnum, v)
+	}
+}
+
+const (
+
+	// HTTPAfterResponseRuleVarTypeStr captures enum value "str"
+	HTTPAfterResponseRuleVarTypeStr string = "str"
+
+	// HTTPAfterResponseRuleVarTypeInt captures enum value "int"
+	HTTPAfterResponseRuleVarTypeInt string = "int"
+
+	// HTTPAfterResponseRuleVarTypeBool captures enum value "bool"
+	HTTPAfterResponseRuleVarTypeBool string = "bool"
+)
+
+// prop value enum
+func (m *HTTPAfterResponseRule) validateVarTypeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, httpAfterResponseRuleTypeVarTypePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *HTTPAfterResponseRule) validateVarType(formats strfmt.Registry) error {
+	if swag.IsZero(m.VarType) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateVarTypeEnum("var_type", "body", m.VarType); err != nil {
 		return err
 	}
 

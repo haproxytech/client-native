@@ -535,6 +535,16 @@ func ParseHTTPAfterRule(f types.Action) (*models.HTTPAfterResponseRule, error) {
 			CondTest:   v.CondTest,
 			Metadata:   misc.ParseMetadata(v.Comment),
 		}, nil
+	case *actions.SetVarsFromMap:
+		return &models.HTTPAfterResponseRule{
+			Type:     models.HTTPAfterResponseRuleTypeSetDashVarsDashFromDashMap,
+			VarScope: v.VarScope,
+			MapFile:  v.MapFile,
+			VarType:  v.VarType,
+			Cond:     v.Cond,
+			CondTest: v.CondTest,
+			Metadata: misc.ParseMetadata(v.Comment),
+		}, nil
 	}
 	return nil, nil //nolint:nilnil
 }
@@ -768,6 +778,8 @@ func SerializeHTTPAfterRule(f models.HTTPAfterResponseRule) (types.Action, error
 			CondTest: f.CondTest,
 			Comment:  comment,
 		}
+	case models.HTTPAfterResponseRuleTypeSetDashVarsDashFromDashMap:
+		return setVarsFromMapAction(f.VarScope, f.MapFile, f.VarType, f.Cond, f.CondTest, comment)
 	}
 	return rule, nil
 }

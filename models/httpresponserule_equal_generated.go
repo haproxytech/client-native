@@ -80,6 +80,7 @@ func (rec HTTPResponseRule) Equal(obj HTTPResponseRule, opts ...eqdiff.GoMethodG
 		rec.VarFormat == obj.VarFormat &&
 		rec.VarName == obj.VarName &&
 		rec.VarScope == obj.VarScope &&
+		rec.VarType == obj.VarType &&
 		EqualPointerInt64(rec.WaitAtLeast, obj.WaitAtLeast, opts...) &&
 		EqualPointerInt64(rec.WaitTime, obj.WaitTime, opts...)
 }

@@ -52,5 +52,6 @@ func (rec HTTPAfterResponseRule) Equal(obj HTTPAfterResponseRule, opts ...eqdiff
 		rec.VarExpr == obj.VarExpr &&
 		rec.VarFormat == obj.VarFormat &&
 		rec.VarName == obj.VarName &&
-		rec.VarScope == obj.VarScope
+		rec.VarScope == obj.VarScope &&
+		rec.VarType == obj.VarType
 }

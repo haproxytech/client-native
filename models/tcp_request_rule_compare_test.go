@@ -189,7 +189,7 @@ func TestTCPRequestRuleDiffFalse(t *testing.T) {
 	for _, sample := range samples {
 		result := sample.a.Diff(sample.b)
 		listDiffFields := GetListOfDiffFields(result)
-		if len(listDiffFields) != 38 {
+		if len(listDiffFields) != 42 {
 			json := jsoniter.ConfigCompatibleWithStandardLibrary
 			a, err := json.Marshal(&sample.a)
 			if err != nil {
@@ -199,7 +199,7 @@ func TestTCPRequestRuleDiffFalse(t *testing.T) {
 			if err != nil {
 				t.Error(err)
 			}
-			t.Errorf("Expected TCPRequestRule to be different in 38 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
+			t.Errorf("Expected TCPRequestRule to be different in 42 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
 		}
 	}
 }

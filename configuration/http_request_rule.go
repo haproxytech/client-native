@@ -921,6 +921,25 @@ func ParseHTTPRequestRule(f types.Action) (*models.HTTPRequestRule, error) { //n
 			CondTest:   v.CondTest,
 			Metadata:   misc.ParseMetadata(v.Comment),
 		}
+	case *actions.SetVarsFromMap:
+		rule = &models.HTTPRequestRule{
+			Type:     models.HTTPRequestRuleTypeSetDashVarsDashFromDashMap,
+			VarScope: v.VarScope,
+			MapFile:  v.MapFile,
+			VarType:  v.VarType,
+			Cond:     v.Cond,
+			CondTest: v.CondTest,
+			Metadata: misc.ParseMetadata(v.Comment),
+		}
+	case *actions.DoOCSPRequest:
+		rule = &models.HTTPRequestRule{
+			Type:          models.HTTPRequestRuleTypeDoDashOcspDashRequest,
+			OcspStatusVar: v.StatusVar,
+			OcspReasonVar: v.ReasonVar,
+			Cond:          v.Cond,
+			CondTest:      v.CondTest,
+			Metadata:      misc.ParseMetadata(v.Comment),
+		}
 	}
 
 	return rule, nil
@@ -1536,6 +1555,10 @@ func SerializeHTTPRequestRule(f models.HTTPRequestRule, opt *options.Configurati
 			CondTest: f.CondTest,
 			Comment:  comment,
 		}
+	case models.HTTPRequestRuleTypeSetDashVarsDashFromDashMap:
+		return setVarsFromMapAction(f.VarScope, f.MapFile, f.VarType, f.Cond, f.CondTest, comment)
+	case models.HTTPRequestRuleTypeDoDashOcspDashRequest:
+		return doOCSPRequestAction(f.OcspStatusVar, f.OcspReasonVar, f.Cond, f.CondTest, comment)
 	}
 	return rule, nil
 }

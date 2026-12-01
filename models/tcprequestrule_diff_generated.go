@@ -71,11 +71,20 @@ func (rec TCPRequestRule) Diff(obj TCPRequestRule, opts ...eqdiff.GoMethodGenOpt
 	if rec.LuaParams != obj.LuaParams {
 		diff["LuaParams"] = []interface{}{rec.LuaParams, obj.LuaParams}
 	}
+	if rec.MapFile != obj.MapFile {
+		diff["MapFile"] = []interface{}{rec.MapFile, obj.MapFile}
+	}
 	if rec.MarkValue != obj.MarkValue {
 		diff["MarkValue"] = []interface{}{rec.MarkValue, obj.MarkValue}
 	}
 	if rec.NiceValue != obj.NiceValue {
 		diff["NiceValue"] = []interface{}{rec.NiceValue, obj.NiceValue}
+	}
+	if rec.OcspReasonVar != obj.OcspReasonVar {
+		diff["OcspReasonVar"] = []interface{}{rec.OcspReasonVar, obj.OcspReasonVar}
+	}
+	if rec.OcspStatusVar != obj.OcspStatusVar {
+		diff["OcspStatusVar"] = []interface{}{rec.OcspStatusVar, obj.OcspStatusVar}
 	}
 	if rec.ResolveProtocol != obj.ResolveProtocol {
 		diff["ResolveProtocol"] = []interface{}{rec.ResolveProtocol, obj.ResolveProtocol}
@@ -148,6 +157,9 @@ func (rec TCPRequestRule) Diff(obj TCPRequestRule, opts ...eqdiff.GoMethodGenOpt
 	}
 	if rec.VarScope != obj.VarScope {
 		diff["VarScope"] = []interface{}{rec.VarScope, obj.VarScope}
+	}
+	if rec.VarType != obj.VarType {
+		diff["VarType"] = []interface{}{rec.VarType, obj.VarType}
 	}
 	return diff
 }

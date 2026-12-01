@@ -139,6 +139,8 @@ func (h *Responses) Parse(line string, parts []string, comment string) (string, 
 				err = h.ParseHTTPResponse(&actions.SetVar{}, parts, comment)
 			case strings.HasPrefix(parts[1], "set-var-fmt("):
 				err = h.ParseHTTPResponse(&actions.SetVarFmt{}, parts, comment)
+			case strings.HasPrefix(parts[1], "set-vars-from-map("):
+				err = h.ParseHTTPResponse(&actions.SetVarsFromMap{}, parts, comment)
 			case strings.HasPrefix(parts[1], "unset-var("):
 				err = h.ParseHTTPResponse(&actions.UnsetVar{}, parts, comment)
 			default:

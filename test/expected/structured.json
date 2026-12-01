@@ -1105,6 +1105,21 @@
                     "action": "do-log",
                     "cond": "if",
                     "cond_test": "FALSE"
+                },
+                {
+                    "type": "content",
+                    "action": "set-vars-from-map",
+                    "var_scope": "res",
+                    "map_file": "/etc/haproxy/vars.map"
+                },
+                {
+                    "type": "content",
+                    "action": "set-vars-from-map",
+                    "var_scope": "txn",
+                    "map_file": "/etc/haproxy/flags.map",
+                    "var_type": "bool",
+                    "cond": "if",
+                    "cond_test": "TRUE"
                 }
             ],
             "server_templates": {
@@ -1918,6 +1933,19 @@
                     "type": "do-log",
                     "cond": "if",
                     "cond_test": "FALSE"
+                },
+                {
+                    "type": "set-vars-from-map",
+                    "var_scope": "res",
+                    "map_file": "/etc/haproxy/vars.map"
+                },
+                {
+                    "type": "set-vars-from-map",
+                    "var_scope": "txn",
+                    "map_file": "/etc/haproxy/vars.map",
+                    "var_type": "str",
+                    "cond": "if",
+                    "cond_test": "TRUE"
                 }
             ],
             "http_error_rule_list": [
@@ -2305,6 +2333,30 @@
                     "cond_test": "TRUE"
                 },
                 {
+                    "type": "set-vars-from-map",
+                    "var_scope": "txn",
+                    "map_file": "/etc/haproxy/vars.map"
+                },
+                {
+                    "type": "set-vars-from-map",
+                    "var_scope": "req",
+                    "map_file": "/etc/haproxy/limits.map",
+                    "var_type": "int",
+                    "cond": "if",
+                    "cond_test": "TRUE"
+                },
+                {
+                    "type": "do-ocsp-request",
+                    "ocsp_status_var": "txn.ocsp_status"
+                },
+                {
+                    "type": "do-ocsp-request",
+                    "ocsp_status_var": "txn.ocsp_status",
+                    "ocsp_reason_var": "txn.ocsp_reason",
+                    "cond": "if",
+                    "cond_test": "TRUE"
+                },
+                {
                     "type": "pause",
                     "expr": "20s"
                 },
@@ -2558,6 +2610,19 @@
                     "type": "do-log",
                     "cond": "if",
                     "cond_test": "FALSE"
+                },
+                {
+                    "type": "set-vars-from-map",
+                    "var_scope": "res",
+                    "map_file": "/etc/haproxy/vars.map"
+                },
+                {
+                    "type": "set-vars-from-map",
+                    "var_scope": "txn",
+                    "map_file": "/etc/haproxy/flags.map",
+                    "var_type": "bool",
+                    "cond": "if",
+                    "cond_test": "TRUE"
                 },
                 {
                     "type": "pause",
@@ -2950,6 +3015,40 @@
                     "action": "do-log",
                     "cond": "if",
                     "cond_test": "FALSE"
+                },
+                {
+                    "type": "connection",
+                    "action": "set-vars-from-map",
+                    "var_scope": "sess",
+                    "map_file": "/etc/haproxy/vars.map"
+                },
+                {
+                    "type": "session",
+                    "action": "set-vars-from-map",
+                    "var_scope": "sess",
+                    "map_file": "/etc/haproxy/limits.map",
+                    "var_type": "int",
+                    "cond": "if",
+                    "cond_test": "TRUE"
+                },
+                {
+                    "type": "content",
+                    "action": "set-vars-from-map",
+                    "var_scope": "txn",
+                    "map_file": "/etc/haproxy/vars.map"
+                },
+                {
+                    "type": "content",
+                    "action": "do-ocsp-request",
+                    "ocsp_status_var": "txn.ocsp_status"
+                },
+                {
+                    "type": "content",
+                    "action": "do-ocsp-request",
+                    "ocsp_status_var": "txn.ocsp_status",
+                    "ocsp_reason_var": "txn.ocsp_reason",
+                    "cond": "if",
+                    "cond_test": "TRUE"
                 }
             ],
             "quic_initial_rule_list": [

@@ -90,6 +90,8 @@ func (h *AfterResponses) Parse(line string, parts []string, comment string) (str
 		err = h.ParseHTTPRequest(&parsersActions.SetVar{}, parts, comment)
 	case strings.HasPrefix(action, "set-var-fmt"):
 		err = h.ParseHTTPRequest(&parsersActions.SetVarFmt{}, parts, comment)
+	case strings.HasPrefix(action, "set-vars-from-map("):
+		err = h.ParseHTTPRequest(&parsersActions.SetVarsFromMap{}, parts, comment)
 	case action == "set-log-level":
 		err = h.ParseHTTPRequest(&parsersActions.SetLogLevel{}, parts, comment)
 	case strings.HasPrefix(action, "del-acl("):

@@ -41,7 +41,7 @@ func (f *Content) ParseAction(action types.Action, parts []string) error {
 	return nil
 }
 
-func (f *Content) Parse(parts []string, comment string) error {
+func (f *Content) Parse(parts []string, comment string) error { //nolint:cyclop
 	if comment != "" {
 		f.Comment = comment
 	}
@@ -100,6 +100,8 @@ func (f *Content) Parse(parts []string, comment string) error {
 		err = f.ParseAction(&actions.SetRetries{}, parts)
 	case "do-log":
 		err = f.ParseAction(&actions.DoLog{}, parts)
+	case "do-ocsp-request":
+		err = f.ParseAction(&actions.DoOCSPRequest{}, parts)
 	default:
 		switch {
 		case strings.HasPrefix(parts[2], "track-sc"):
@@ -122,6 +124,8 @@ func (f *Content) Parse(parts []string, comment string) error {
 			err = f.ParseAction(&actions.SetVar{}, parts)
 		case strings.HasPrefix(parts[2], "set-var-fmt"):
 			err = f.ParseAction(&actions.SetVarFmt{}, parts)
+		case strings.HasPrefix(parts[2], "set-vars-from-map("):
+			err = f.ParseAction(&actions.SetVarsFromMap{}, parts)
 		case strings.HasPrefix(parts[2], "unset-var"):
 			err = f.ParseAction(&actions.UnsetVar{}, parts)
 		case strings.HasPrefix(parts[2], "do-resolve"):

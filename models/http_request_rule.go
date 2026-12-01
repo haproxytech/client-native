@@ -197,6 +197,16 @@ type HTTPRequestRule struct {
 	// normalizer strict
 	NormalizerStrict bool `json:"normalizer_strict,omitempty"`
 
+	// Variable, with its scope, that receives the OCSP check error code
+	// Pattern: ^[^\s]+$
+	// +kubebuilder:validation:Pattern=`^[^\s]+$`
+	OcspReasonVar string `json:"ocsp_reason_var,omitempty"`
+
+	// Variable, with its scope, that receives the OCSP status of the client certificate
+	// Pattern: ^[^\s]+$
+	// +kubebuilder:validation:Pattern=`^[^\s]+$`
+	OcspStatusVar string `json:"ocsp_status_var,omitempty"`
+
 	// path fmt
 	// Pattern: ^[^\s]+$
 	// +kubebuilder:validation:Pattern=`^[^\s]+$`
@@ -315,8 +325,8 @@ type HTTPRequestRule struct {
 
 	// type
 	// Required: true
-	// Enum: ["add-acl","add-header","add-headers-bin","allow","auth","cache-use","capture","del-acl","del-header","del-headers-bin","del-map","deny","disable-l7-retry","do-resolve","early-hint","lua","normalize-uri","pause","redirect","reject","replace-header","replace-path","replace-pathq","replace-uri","replace-value","return","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-bc-mark","set-bc-tos","set-dst","set-dst-port","set-fc-mark","set-fc-tos","set-header","set-headers-bin","set-log-level","set-map","set-mark","set-method","set-nice","set-path","set-pathq","set-priority-class","set-priority-offset","set-query","set-src","set-src-port","set-timeout","set-tos","set-uri","set-var","set-var-fmt","silent-drop","strict-mode","tarpit","track-sc","unset-var","use-service","wait-for-body","wait-for-handshake","set-bandwidth-limit","set-retries","do-log"]
-	// +kubebuilder:validation:Enum="add-acl";"add-header";"add-headers-bin";"allow";"auth";"cache-use";"capture";"del-acl";"del-header";"del-headers-bin";"del-map";"deny";"disable-l7-retry";"do-resolve";"early-hint";"lua";"normalize-uri";"pause";"redirect";"reject";"replace-header";"replace-path";"replace-pathq";"replace-uri";"replace-value";"return";"sc-add-gpc";"sc-inc-gpc";"sc-inc-gpc0";"sc-inc-gpc1";"sc-set-gpt";"sc-set-gpt0";"send-spoe-group";"set-bc-mark";"set-bc-tos";"set-dst";"set-dst-port";"set-fc-mark";"set-fc-tos";"set-header";"set-headers-bin";"set-log-level";"set-map";"set-mark";"set-method";"set-nice";"set-path";"set-pathq";"set-priority-class";"set-priority-offset";"set-query";"set-src";"set-src-port";"set-timeout";"set-tos";"set-uri";"set-var";"set-var-fmt";"silent-drop";"strict-mode";"tarpit";"track-sc";"unset-var";"use-service";"wait-for-body";"wait-for-handshake";"set-bandwidth-limit";"set-retries";"do-log";
+	// Enum: ["add-acl","add-header","add-headers-bin","allow","auth","cache-use","capture","del-acl","del-header","del-headers-bin","del-map","deny","disable-l7-retry","do-resolve","early-hint","lua","normalize-uri","pause","redirect","reject","replace-header","replace-path","replace-pathq","replace-uri","replace-value","return","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-bc-mark","set-bc-tos","set-dst","set-dst-port","set-fc-mark","set-fc-tos","set-header","set-headers-bin","set-log-level","set-map","set-mark","set-method","set-nice","set-path","set-pathq","set-priority-class","set-priority-offset","set-query","set-src","set-src-port","set-timeout","set-tos","set-uri","set-var","set-var-fmt","silent-drop","strict-mode","tarpit","track-sc","unset-var","use-service","wait-for-body","wait-for-handshake","set-bandwidth-limit","set-retries","do-log","set-vars-from-map","do-ocsp-request"]
+	// +kubebuilder:validation:Enum="add-acl";"add-header";"add-headers-bin";"allow";"auth";"cache-use";"capture";"del-acl";"del-header";"del-headers-bin";"del-map";"deny";"disable-l7-retry";"do-resolve";"early-hint";"lua";"normalize-uri";"pause";"redirect";"reject";"replace-header";"replace-path";"replace-pathq";"replace-uri";"replace-value";"return";"sc-add-gpc";"sc-inc-gpc";"sc-inc-gpc0";"sc-inc-gpc1";"sc-set-gpt";"sc-set-gpt0";"send-spoe-group";"set-bc-mark";"set-bc-tos";"set-dst";"set-dst-port";"set-fc-mark";"set-fc-tos";"set-header";"set-headers-bin";"set-log-level";"set-map";"set-mark";"set-method";"set-nice";"set-path";"set-pathq";"set-priority-class";"set-priority-offset";"set-query";"set-src";"set-src-port";"set-timeout";"set-tos";"set-uri";"set-var";"set-var-fmt";"silent-drop";"strict-mode";"tarpit";"track-sc";"unset-var";"use-service";"wait-for-body";"wait-for-handshake";"set-bandwidth-limit";"set-retries";"do-log";"set-vars-from-map";"do-ocsp-request";
 	Type string `json:"type"`
 
 	// uri fmt
@@ -340,6 +350,11 @@ type HTTPRequestRule struct {
 	// Pattern: ^[^\s]+$
 	// +kubebuilder:validation:Pattern=`^[^\s]+$`
 	VarScope string `json:"var_scope,omitempty"`
+
+	// How set-vars-from-map parses the map values, str when not set
+	// Enum: ["str","int","bool"]
+	// +kubebuilder:validation:Enum="str";"int";"bool";
+	VarType string `json:"var_type,omitempty"`
 
 	// wait at least
 	WaitAtLeast *int64 `json:"wait_at_least,omitempty"`
@@ -434,6 +449,14 @@ func (m *HTTPRequestRule) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := m.validateOcspReasonVar(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateOcspStatusVar(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validatePathFmt(formats); err != nil {
 		res = append(res, err)
 	}
@@ -503,6 +526,10 @@ func (m *HTTPRequestRule) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateVarScope(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateVarType(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -911,6 +938,30 @@ func (m *HTTPRequestRule) validateNormalizer(formats strfmt.Registry) error {
 	return nil
 }
 
+func (m *HTTPRequestRule) validateOcspReasonVar(formats strfmt.Registry) error {
+	if swag.IsZero(m.OcspReasonVar) { // not required
+		return nil
+	}
+
+	if err := validate.Pattern("ocsp_reason_var", "body", m.OcspReasonVar, `^[^\s]+$`); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *HTTPRequestRule) validateOcspStatusVar(formats strfmt.Registry) error {
+	if swag.IsZero(m.OcspStatusVar) { // not required
+		return nil
+	}
+
+	if err := validate.Pattern("ocsp_status_var", "body", m.OcspStatusVar, `^[^\s]+$`); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func (m *HTTPRequestRule) validatePathFmt(formats strfmt.Registry) error {
 	if swag.IsZero(m.PathFmt) { // not required
 		return nil
@@ -1300,7 +1351,7 @@ var httpRequestRuleTypeTypePropEnum []interface{}
 
 func init() {
 	var res []string
-	if err := json.Unmarshal([]byte(`["add-acl","add-header","add-headers-bin","allow","auth","cache-use","capture","del-acl","del-header","del-headers-bin","del-map","deny","disable-l7-retry","do-resolve","early-hint","lua","normalize-uri","pause","redirect","reject","replace-header","replace-path","replace-pathq","replace-uri","replace-value","return","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-bc-mark","set-bc-tos","set-dst","set-dst-port","set-fc-mark","set-fc-tos","set-header","set-headers-bin","set-log-level","set-map","set-mark","set-method","set-nice","set-path","set-pathq","set-priority-class","set-priority-offset","set-query","set-src","set-src-port","set-timeout","set-tos","set-uri","set-var","set-var-fmt","silent-drop","strict-mode","tarpit","track-sc","unset-var","use-service","wait-for-body","wait-for-handshake","set-bandwidth-limit","set-retries","do-log"]`), &res); err != nil {
+	if err := json.Unmarshal([]byte(`["add-acl","add-header","add-headers-bin","allow","auth","cache-use","capture","del-acl","del-header","del-headers-bin","del-map","deny","disable-l7-retry","do-resolve","early-hint","lua","normalize-uri","pause","redirect","reject","replace-header","replace-path","replace-pathq","replace-uri","replace-value","return","sc-add-gpc","sc-inc-gpc","sc-inc-gpc0","sc-inc-gpc1","sc-set-gpt","sc-set-gpt0","send-spoe-group","set-bc-mark","set-bc-tos","set-dst","set-dst-port","set-fc-mark","set-fc-tos","set-header","set-headers-bin","set-log-level","set-map","set-mark","set-method","set-nice","set-path","set-pathq","set-priority-class","set-priority-offset","set-query","set-src","set-src-port","set-timeout","set-tos","set-uri","set-var","set-var-fmt","silent-drop","strict-mode","tarpit","track-sc","unset-var","use-service","wait-for-body","wait-for-handshake","set-bandwidth-limit","set-retries","do-log","set-vars-from-map","do-ocsp-request"]`), &res); err != nil {
 		panic(err)
 	}
 	for _, v := range res {
@@ -1516,6 +1567,12 @@ const (
 
 	// HTTPRequestRuleTypeDoDashLog captures enum value "do-log"
 	HTTPRequestRuleTypeDoDashLog string = "do-log"
+
+	// HTTPRequestRuleTypeSetDashVarsDashFromDashMap captures enum value "set-vars-from-map"
+	HTTPRequestRuleTypeSetDashVarsDashFromDashMap string = "set-vars-from-map"
+
+	// HTTPRequestRuleTypeDoDashOcspDashRequest captures enum value "do-ocsp-request"
+	HTTPRequestRuleTypeDoDashOcspDashRequest string = "do-ocsp-request"
 )
 
 // prop value enum
@@ -1558,6 +1615,51 @@ func (m *HTTPRequestRule) validateVarScope(formats strfmt.Registry) error {
 	}
 
 	if err := validate.Pattern("var_scope", "body", m.VarScope, `^[^\s]+$`); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var httpRequestRuleTypeVarTypePropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["str","int","bool"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		httpRequestRuleTypeVarTypePropEnum = append(httpRequestRuleTypeVarTypePropEnum, v)
+	}
+}
+
+const (
+
+	// HTTPRequestRuleVarTypeStr captures enum value "str"
+	HTTPRequestRuleVarTypeStr string = "str"
+
+	// HTTPRequestRuleVarTypeInt captures enum value "int"
+	HTTPRequestRuleVarTypeInt string = "int"
+
+	// HTTPRequestRuleVarTypeBool captures enum value "bool"
+	HTTPRequestRuleVarTypeBool string = "bool"
+)
+
+// prop value enum
+func (m *HTTPRequestRule) validateVarTypeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, httpRequestRuleTypeVarTypePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *HTTPRequestRule) validateVarType(formats strfmt.Registry) error {
+	if swag.IsZero(m.VarType) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateVarTypeEnum("var_type", "body", m.VarType); err != nil {
 		return err
 	}
 

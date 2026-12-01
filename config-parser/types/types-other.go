@@ -619,6 +619,16 @@ type Action interface {
 //test:ok:http-request do-log profile myprofile to mylog,otherlog if FALSE
 //test:fail:http-request do-log to
 //test:fail:http-request do-log to mylog,,otherlog
+//test:ok:http-request set-vars-from-map(txn,/etc/haproxy/vars.map)
+//test:ok:http-request set-vars-from-map(req,/etc/haproxy/limits.map,int) if TRUE
+//test:fail:http-request set-vars-from-map(txn)
+//test:fail:http-request set-vars-from-map(txn,/etc/haproxy/vars.map,float)
+//test:fail:http-request set-vars-from-map(txn,/etc/haproxy/vars.map) extra
+//test:ok:http-request do-ocsp-request status-var txn.ocsp_status
+//test:ok:http-request do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
+//test:fail:http-request do-ocsp-request
+//test:fail:http-request do-ocsp-request reason-var txn.ocsp_reason
+//test:fail:http-request do-ocsp-request status-var
 type HTTPRequests struct{}
 
 //name:http-response
@@ -818,6 +828,9 @@ type HTTPRequests struct{}
 //test:ok:http-response do-log if FALSE
 //test:ok:http-response do-log to mylog
 //test:ok:http-response do-log profile myprofile to mylog,otherlog if FALSE
+//test:ok:http-response set-vars-from-map(res,/etc/haproxy/vars.map)
+//test:ok:http-response set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
+//test:fail:http-response set-vars-from-map(res)
 type HTTPResponses struct{}
 
 //name:http-after-response
@@ -911,6 +924,9 @@ type HTTPResponses struct{}
 //test:ok:http-after-response do-log if FALSE
 //test:ok:http-after-response do-log to mylog
 //test:ok:http-after-response do-log profile myprofile to mylog,otherlog if FALSE
+//test:ok:http-after-response set-vars-from-map(res,/etc/haproxy/vars.map)
+//test:ok:http-after-response set-vars-from-map(txn,/etc/haproxy/vars.map,str) if TRUE
+//test:fail:http-after-response set-vars-from-map(res)
 type HTTPAfterResponse struct{}
 
 //name:http-error
@@ -1320,6 +1336,14 @@ type TCPType interface { //nolint:iface
 //test:ok:tcp-request content do-log to mylog
 //test:ok:tcp-request connection do-log profile myprofile to mylog,otherlog if TRUE
 //test:ok:tcp-request session do-log to mylog if TRUE
+//test:ok:tcp-request connection set-vars-from-map(sess,/etc/haproxy/vars.map)
+//test:ok:tcp-request session set-vars-from-map(sess,/etc/haproxy/limits.map,int) if TRUE
+//test:ok:tcp-request content set-vars-from-map(txn,/etc/haproxy/vars.map)
+//test:fail:tcp-request content set-vars-from-map(txn)
+//test:ok:tcp-request content do-ocsp-request status-var txn.ocsp_status
+//test:ok:tcp-request content do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
+//test:fail:tcp-request content do-ocsp-request
+//test:fail:tcp-request content do-ocsp-request reason-var txn.ocsp_reason
 type TCPRequests struct{}
 
 //name:tcp-response
@@ -1380,6 +1404,9 @@ type TCPRequests struct{}
 //test:ok:tcp-response content do-log if TRUE
 //test:ok:tcp-response content do-log to mylog
 //test:ok:tcp-response content do-log profile myprofile to mylog,otherlog if TRUE
+//test:ok:tcp-response content set-vars-from-map(res,/etc/haproxy/vars.map)
+//test:ok:tcp-response content set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
+//test:fail:tcp-response content set-vars-from-map(res)
 type TCPResponses struct{}
 
 //name:redirect

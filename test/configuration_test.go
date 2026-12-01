@@ -589,6 +589,10 @@ frontend test
   http-request do-log
   http-request do-log if FALSE
   http-request do-log profile my-prof if TRUE
+  http-request set-vars-from-map(txn,/etc/haproxy/vars.map)
+  http-request set-vars-from-map(req,/etc/haproxy/limits.map,int) if TRUE
+  http-request do-ocsp-request status-var txn.ocsp_status
+  http-request do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
   http-request pause 20s
   http-request pause %[calc((sc_conn_rate(0) - 30) * 10)] if { sc_conn_rate(0) gt 30 } # delay according to conn rate
   http-response allow if src 192.168.0.0/16
@@ -629,6 +633,8 @@ frontend test
   http-response sc-set-gpt(1,2) 1234 if FALSE
   http-response do-log
   http-response do-log if FALSE
+  http-response set-vars-from-map(res,/etc/haproxy/vars.map)
+  http-response set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
   http-response pause 20s
   http-response pause %[calc((sc_conn_rate(0) - 30) * 10)] if { sc_conn_rate(0) gt 30 } # delay according to conn rate
   http-after-response set-map(map.lst) %[src] %[res.hdr(X-Value)]
@@ -653,6 +659,8 @@ frontend test
   http-after-response sc-set-gpt(1,2) hdr(port) if FALSE
   http-after-response do-log
   http-after-response do-log if FALSE
+  http-after-response set-vars-from-map(res,/etc/haproxy/vars.map)
+  http-after-response set-vars-from-map(txn,/etc/haproxy/vars.map,str) if TRUE
   http-error status 400 content-type application/json lf-file /var/errors.file
   tcp-request connection accept if TRUE
   tcp-request connection reject if FALSE
@@ -707,6 +715,11 @@ frontend test
   tcp-request session do-log if FALSE
   tcp-request content do-log
   tcp-request content do-log if FALSE
+  tcp-request connection set-vars-from-map(sess,/etc/haproxy/vars.map)
+  tcp-request session set-vars-from-map(sess,/etc/haproxy/limits.map,int) if TRUE
+  tcp-request content set-vars-from-map(txn,/etc/haproxy/vars.map)
+  tcp-request content do-ocsp-request status-var txn.ocsp_status
+  tcp-request content do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
   quic-initial reject
   quic-initial reject if TRUE
   quic-initial accept
@@ -882,6 +895,8 @@ backend test # my comment
   tcp-response content sc-set-gpt(1,2) 1234
   tcp-response content do-log
   tcp-response content do-log if FALSE
+  tcp-response content set-vars-from-map(res,/etc/haproxy/vars.map)
+  tcp-response content set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
   option contstats
   timeout check 2s
   timeout tunnel 5s

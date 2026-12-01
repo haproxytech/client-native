@@ -710,6 +710,10 @@ backend test
   http-request do-log if FALSE
   http-request do-log to mylog
   http-request do-log profile myprofile to mylog,otherlog if FALSE
+  http-request set-vars-from-map(txn,/etc/haproxy/vars.map)
+  http-request set-vars-from-map(req,/etc/haproxy/limits.map,int) if TRUE
+  http-request do-ocsp-request status-var txn.ocsp_status
+  http-request do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
   http-request add-header Authorization Basic\ eC1oYXByb3h5LXJlY3J1aXRzOlBlb3BsZSB3aG8gZGVjb2RlIG1lc3NhZ2VzIG9mdGVuIGxvdmUgd29ya2luZyBhdCBIQVByb3h5LiBEbyBub3QgYmUgc2h5LCBjb250YWN0IHVz
   http-request add-header Authorisation "Basic eC1oYXByb3h5LXJlY3J1aXRzOlBlb3BsZSB3aG8gZGVjb2RlIG1lc3NhZ2VzIG9mdGVuIGxvdmUgd29ya2luZyBhdCBIQVByb3h5LiBEbyBub3QgYmUgc2h5LCBjb250YWN0IHVz"
   http-request return status 200 content-type "text/plain" string "My content" if { var(txn.myip) -m found }
@@ -836,6 +840,8 @@ backend test
   http-response do-log if FALSE
   http-response do-log to mylog
   http-response do-log profile myprofile to mylog,otherlog if FALSE
+  http-response set-vars-from-map(res,/etc/haproxy/vars.map)
+  http-response set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
   http-response return status 200 content-type "text/plain" string "My content" if { var(txn.myip) -m found }
   http-response return status 200 content-type "text/plain" string "My content" unless { var(txn.myip) -m found }
   http-response return content-type "text/plain" string "My content" if { var(txn.myip) -m found }
@@ -900,6 +906,8 @@ backend test
   http-after-response do-log if FALSE
   http-after-response do-log to mylog
   http-after-response do-log profile myprofile to mylog,otherlog if FALSE
+  http-after-response set-vars-from-map(res,/etc/haproxy/vars.map)
+  http-after-response set-vars-from-map(txn,/etc/haproxy/vars.map,str) if TRUE
   http-error status 400
   http-error status 400 default-errorfiles
   http-error status 400 errorfile /my/fancy/errorfile
@@ -1168,6 +1176,11 @@ backend test
   tcp-request content do-log to mylog
   tcp-request connection do-log profile myprofile to mylog,otherlog if TRUE
   tcp-request session do-log to mylog if TRUE
+  tcp-request connection set-vars-from-map(sess,/etc/haproxy/vars.map)
+  tcp-request session set-vars-from-map(sess,/etc/haproxy/limits.map,int) if TRUE
+  tcp-request content set-vars-from-map(txn,/etc/haproxy/vars.map)
+  tcp-request content do-ocsp-request status-var txn.ocsp_status
+  tcp-request content do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
   tcp-response content lua.foo
   tcp-response content lua.foo param if !HTTP
   tcp-response content lua.foo param param1
@@ -1199,6 +1212,8 @@ backend test
   tcp-response content do-log if TRUE
   tcp-response content do-log to mylog
   tcp-response content do-log profile myprofile to mylog,otherlog if TRUE
+  tcp-response content set-vars-from-map(res,/etc/haproxy/vars.map)
+  tcp-response content set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
   redirect prefix http://www.bar.com code 301 if { hdr(host) -i foo.com }
   stats auth admin1:AdMiN123
   stats enable
@@ -1685,6 +1700,10 @@ defaults test
   http-request do-log if FALSE
   http-request do-log to mylog
   http-request do-log profile myprofile to mylog,otherlog if FALSE
+  http-request set-vars-from-map(txn,/etc/haproxy/vars.map)
+  http-request set-vars-from-map(req,/etc/haproxy/limits.map,int) if TRUE
+  http-request do-ocsp-request status-var txn.ocsp_status
+  http-request do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
   http-request add-header Authorization Basic\ eC1oYXByb3h5LXJlY3J1aXRzOlBlb3BsZSB3aG8gZGVjb2RlIG1lc3NhZ2VzIG9mdGVuIGxvdmUgd29ya2luZyBhdCBIQVByb3h5LiBEbyBub3QgYmUgc2h5LCBjb250YWN0IHVz
   http-request add-header Authorisation "Basic eC1oYXByb3h5LXJlY3J1aXRzOlBlb3BsZSB3aG8gZGVjb2RlIG1lc3NhZ2VzIG9mdGVuIGxvdmUgd29ya2luZyBhdCBIQVByb3h5LiBEbyBub3QgYmUgc2h5LCBjb250YWN0IHVz"
   http-request return status 200 content-type "text/plain" string "My content" if { var(txn.myip) -m found }
@@ -1811,6 +1830,8 @@ defaults test
   http-response do-log if FALSE
   http-response do-log to mylog
   http-response do-log profile myprofile to mylog,otherlog if FALSE
+  http-response set-vars-from-map(res,/etc/haproxy/vars.map)
+  http-response set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
   http-response return status 200 content-type "text/plain" string "My content" if { var(txn.myip) -m found }
   http-response return status 200 content-type "text/plain" string "My content" unless { var(txn.myip) -m found }
   http-response return content-type "text/plain" string "My content" if { var(txn.myip) -m found }
@@ -1875,6 +1896,8 @@ defaults test
   http-after-response do-log if FALSE
   http-after-response do-log to mylog
   http-after-response do-log profile myprofile to mylog,otherlog if FALSE
+  http-after-response set-vars-from-map(res,/etc/haproxy/vars.map)
+  http-after-response set-vars-from-map(txn,/etc/haproxy/vars.map,str) if TRUE
   http-error status 400
   http-error status 400 default-errorfiles
   http-error status 400 errorfile /my/fancy/errorfile
@@ -2143,6 +2166,11 @@ defaults test
   tcp-request content do-log to mylog
   tcp-request connection do-log profile myprofile to mylog,otherlog if TRUE
   tcp-request session do-log to mylog if TRUE
+  tcp-request connection set-vars-from-map(sess,/etc/haproxy/vars.map)
+  tcp-request session set-vars-from-map(sess,/etc/haproxy/limits.map,int) if TRUE
+  tcp-request content set-vars-from-map(txn,/etc/haproxy/vars.map)
+  tcp-request content do-ocsp-request status-var txn.ocsp_status
+  tcp-request content do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
   stats auth admin1:AdMiN123
   stats enable
   stats hide-version
@@ -2617,6 +2645,10 @@ frontend test
   http-request do-log if FALSE
   http-request do-log to mylog
   http-request do-log profile myprofile to mylog,otherlog if FALSE
+  http-request set-vars-from-map(txn,/etc/haproxy/vars.map)
+  http-request set-vars-from-map(req,/etc/haproxy/limits.map,int) if TRUE
+  http-request do-ocsp-request status-var txn.ocsp_status
+  http-request do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
   http-request capture req.cook_cnt(FirstVisit),bool len 10
   http-request capture str("DNS resolution failure") len 32 unless dns_successful
   http-request add-header Authorization Basic\ eC1oYXByb3h5LXJlY3J1aXRzOlBlb3BsZSB3aG8gZGVjb2RlIG1lc3NhZ2VzIG9mdGVuIGxvdmUgd29ya2luZyBhdCBIQVByb3h5LiBEbyBub3QgYmUgc2h5LCBjb250YWN0IHVz
@@ -2745,6 +2777,8 @@ frontend test
   http-response do-log if FALSE
   http-response do-log to mylog
   http-response do-log profile myprofile to mylog,otherlog if FALSE
+  http-response set-vars-from-map(res,/etc/haproxy/vars.map)
+  http-response set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
   http-response capture res.hdr(Server) id 0
   http-response return status 200 content-type "text/plain" string "My content" if { var(txn.myip) -m found }
   http-response return status 200 content-type "text/plain" string "My content" unless { var(txn.myip) -m found }
@@ -2810,6 +2844,8 @@ frontend test
   http-after-response do-log if FALSE
   http-after-response do-log to mylog
   http-after-response do-log profile myprofile to mylog,otherlog if FALSE
+  http-after-response set-vars-from-map(res,/etc/haproxy/vars.map)
+  http-after-response set-vars-from-map(txn,/etc/haproxy/vars.map,str) if TRUE
   http-error status 400
   http-error status 400 default-errorfiles
   http-error status 400 errorfile /my/fancy/errorfile
@@ -3016,6 +3052,11 @@ frontend test
   tcp-request content do-log to mylog
   tcp-request connection do-log profile myprofile to mylog,otherlog if TRUE
   tcp-request session do-log to mylog if TRUE
+  tcp-request connection set-vars-from-map(sess,/etc/haproxy/vars.map)
+  tcp-request session set-vars-from-map(sess,/etc/haproxy/limits.map,int) if TRUE
+  tcp-request content set-vars-from-map(txn,/etc/haproxy/vars.map)
+  tcp-request content do-ocsp-request status-var txn.ocsp_status
+  tcp-request content do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
   tcp-request content capture str("DNS resolution failure") len 32 unless dns_successful
   tcp-response content lua.foo
   tcp-response content lua.foo param if !HTTP
@@ -3048,6 +3089,8 @@ frontend test
   tcp-response content do-log if TRUE
   tcp-response content do-log to mylog
   tcp-response content do-log profile myprofile to mylog,otherlog if TRUE
+  tcp-response content set-vars-from-map(res,/etc/haproxy/vars.map)
+  tcp-response content set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
   redirect prefix http://www.bar.com code 301 if { hdr(host) -i foo.com }
   stats auth admin1:AdMiN123
   stats enable
@@ -5185,6 +5228,14 @@ var configTests = []configTest{{`  set-param name fmt if acl
 `, 3},
 	{`  http-request do-log profile myprofile to mylog,otherlog if FALSE
 `, 3},
+	{`  http-request set-vars-from-map(txn,/etc/haproxy/vars.map)
+`, 3},
+	{`  http-request set-vars-from-map(req,/etc/haproxy/limits.map,int) if TRUE
+`, 3},
+	{`  http-request do-ocsp-request status-var txn.ocsp_status
+`, 3},
+	{`  http-request do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
+`, 3},
 	{`  http-request capture req.cook_cnt(FirstVisit),bool len 10
 `, 1},
 	{`  http-request capture str("DNS resolution failure") len 32 unless dns_successful
@@ -5415,6 +5466,10 @@ var configTests = []configTest{{`  set-param name fmt if acl
 `, 3},
 	{`  http-response do-log profile myprofile to mylog,otherlog if FALSE
 `, 3},
+	{`  http-response set-vars-from-map(res,/etc/haproxy/vars.map)
+`, 3},
+	{`  http-response set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
+`, 3},
 	{`  http-response capture res.hdr(Server) id 0
 `, 1},
 	{`  http-after-response allow
@@ -5524,6 +5579,10 @@ var configTests = []configTest{{`  set-param name fmt if acl
 	{`  http-after-response do-log to mylog
 `, 3},
 	{`  http-after-response do-log profile myprofile to mylog,otherlog if FALSE
+`, 3},
+	{`  http-after-response set-vars-from-map(res,/etc/haproxy/vars.map)
+`, 3},
+	{`  http-after-response set-vars-from-map(txn,/etc/haproxy/vars.map,str) if TRUE
 `, 3},
 	{`  http-error status 400
 `, 3},
@@ -6023,6 +6082,16 @@ var configTests = []configTest{{`  set-param name fmt if acl
 `, 3},
 	{`  tcp-request session do-log to mylog if TRUE
 `, 3},
+	{`  tcp-request connection set-vars-from-map(sess,/etc/haproxy/vars.map)
+`, 3},
+	{`  tcp-request session set-vars-from-map(sess,/etc/haproxy/limits.map,int) if TRUE
+`, 3},
+	{`  tcp-request content set-vars-from-map(txn,/etc/haproxy/vars.map)
+`, 3},
+	{`  tcp-request content do-ocsp-request status-var txn.ocsp_status
+`, 3},
+	{`  tcp-request content do-ocsp-request status-var txn.ocsp_status reason-var txn.ocsp_reason if TRUE
+`, 3},
 	{`  tcp-request content capture str("DNS resolution failure") len 32 unless dns_successful
 `, 1},
 	{`  tcp-response content lua.foo
@@ -6086,6 +6155,10 @@ var configTests = []configTest{{`  set-param name fmt if acl
 	{`  tcp-response content do-log to mylog
 `, 2},
 	{`  tcp-response content do-log profile myprofile to mylog,otherlog if TRUE
+`, 2},
+	{`  tcp-response content set-vars-from-map(res,/etc/haproxy/vars.map)
+`, 2},
+	{`  tcp-response content set-vars-from-map(txn,/etc/haproxy/flags.map,bool) if TRUE
 `, 2},
 	{`  redirect prefix http://www.bar.com code 301 if { hdr(host) -i foo.com }
 `, 2},

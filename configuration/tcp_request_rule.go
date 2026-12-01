@@ -400,6 +400,13 @@ func ParseTCPRequestRule(f types.TCPType) (*models.TCPRequestRule, error) { //no
 			rule.Expr = a.Expr.String()
 			rule.Cond = a.Cond
 			rule.CondTest = a.CondTest
+		case *actions.SetVarsFromMap:
+			rule.Action = models.TCPRequestRuleActionSetDashVarsDashFromDashMap
+			rule.VarScope = a.VarScope
+			rule.MapFile = a.MapFile
+			rule.VarType = a.VarType
+			rule.Cond = a.Cond
+			rule.CondTest = a.CondTest
 		case *actions.SetVarFmt:
 			rule.Action = models.TCPRequestRuleActionSetDashVarDashFmt
 			rule.VarName = a.VarName
@@ -603,6 +610,13 @@ func ParseTCPRequestRule(f types.TCPType) (*models.TCPRequestRule, error) { //no
 			rule.TosValue = a.Value
 			rule.Cond = a.Cond
 			rule.CondTest = a.CondTest
+		case *actions.SetVarsFromMap:
+			rule.Action = models.TCPRequestRuleActionSetDashVarsDashFromDashMap
+			rule.VarScope = a.VarScope
+			rule.MapFile = a.MapFile
+			rule.VarType = a.VarType
+			rule.Cond = a.Cond
+			rule.CondTest = a.CondTest
 		case *actions.SetVarFmt:
 			rule.Action = models.TCPRequestRuleActionSetDashVarDashFmt
 			rule.VarName = a.VarName
@@ -627,6 +641,12 @@ func ParseTCPRequestRule(f types.TCPType) (*models.TCPRequestRule, error) { //no
 		case *tcp_actions.SwitchMode:
 			rule.Action = models.TCPRequestRuleActionSwitchDashMode
 			rule.SwitchModeProto = a.Proto
+			rule.Cond = a.Cond
+			rule.CondTest = a.CondTest
+		case *actions.DoOCSPRequest:
+			rule.Action = models.TCPRequestRuleActionDoDashOcspDashRequest
+			rule.OcspStatusVar = a.StatusVar
+			rule.OcspReasonVar = a.ReasonVar
 			rule.Cond = a.Cond
 			rule.CondTest = a.CondTest
 		case *actions.SetRetries:
@@ -763,6 +783,13 @@ func ParseTCPRequestRule(f types.TCPType) (*models.TCPRequestRule, error) { //no
 			rule.VarName = a.Name
 			rule.Cond = a.Cond
 			rule.CondTest = a.CondTest
+		case *actions.SetVarsFromMap:
+			rule.Action = models.TCPRequestRuleActionSetDashVarsDashFromDashMap
+			rule.VarScope = a.VarScope
+			rule.MapFile = a.MapFile
+			rule.VarType = a.VarType
+			rule.Cond = a.Cond
+			rule.CondTest = a.CondTest
 		case *actions.SetVarFmt:
 			rule.Action = models.TCPRequestRuleActionSetDashVarDashFmt
 			rule.VarName = a.VarName
@@ -790,7 +817,7 @@ func ParseTCPRequestRule(f types.TCPType) (*models.TCPRequestRule, error) { //no
 	return rule, nil
 }
 
-func SerializeTCPRequestRule(f models.TCPRequestRule, opt *options.ConfigurationOptions) (types.TCPType, error) { //nolint:gocyclo,cyclop,maintidx
+func SerializeTCPRequestRule(f models.TCPRequestRule, opt *options.ConfigurationOptions) (types.TCPType, error) { //nolint:gocyclo,gocognit,cyclop,maintidx
 	comment, err := misc.SerializeMetadata(f.Metadata)
 	if err != nil {
 		comment = ""
@@ -984,6 +1011,12 @@ func SerializeTCPRequestRule(f models.TCPRequestRule, opt *options.Configuration
 				},
 				Comment: comment,
 			}, nil
+		case models.TCPRequestRuleActionSetDashVarsDashFromDashMap:
+			action, err := setVarsFromMapAction(f.VarScope, f.MapFile, f.VarType, f.Cond, f.CondTest, "")
+			if err != nil {
+				return nil, err
+			}
+			return &tcp_types.Connection{Action: action, Comment: comment}, nil
 		case models.TCPRequestRuleActionSetDashVarDashFmt:
 			return &tcp_types.Connection{
 				Action: &actions.SetVarFmt{
@@ -1312,6 +1345,12 @@ func SerializeTCPRequestRule(f models.TCPRequestRule, opt *options.Configuration
 				},
 				Comment: comment,
 			}, nil
+		case models.TCPRequestRuleActionSetDashVarsDashFromDashMap:
+			action, err := setVarsFromMapAction(f.VarScope, f.MapFile, f.VarType, f.Cond, f.CondTest, "")
+			if err != nil {
+				return nil, err
+			}
+			return &tcp_types.Content{Action: action, Comment: comment}, nil
 		case models.TCPRequestRuleActionSetDashVarDashFmt:
 			return &tcp_types.Content{
 				Action: &actions.SetVarFmt{
@@ -1386,6 +1425,12 @@ func SerializeTCPRequestRule(f models.TCPRequestRule, opt *options.Configuration
 				},
 				Comment: comment,
 			}, nil
+		case models.TCPRequestRuleActionDoDashOcspDashRequest:
+			action, err := doOCSPRequestAction(f.OcspStatusVar, f.OcspReasonVar, f.Cond, f.CondTest, "")
+			if err != nil {
+				return nil, err
+			}
+			return &tcp_types.Content{Action: action, Comment: comment}, nil
 		case models.TCPRequestRuleActionSetDashRetries:
 			return &tcp_types.Content{
 				Action: &actions.SetRetries{
@@ -1588,6 +1633,12 @@ func SerializeTCPRequestRule(f models.TCPRequestRule, opt *options.Configuration
 				},
 				Comment: comment,
 			}, nil
+		case models.TCPRequestRuleActionSetDashVarsDashFromDashMap:
+			action, err := setVarsFromMapAction(f.VarScope, f.MapFile, f.VarType, f.Cond, f.CondTest, "")
+			if err != nil {
+				return nil, err
+			}
+			return &tcp_types.Session{Action: action, Comment: comment}, nil
 		case models.TCPRequestRuleActionSetDashVarDashFmt:
 			return &tcp_types.Session{
 				Action: &actions.SetVarFmt{

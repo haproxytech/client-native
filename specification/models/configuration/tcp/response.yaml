@@ -36,6 +36,7 @@ tcp_response_rule:
         - silent-drop
         - unset-var
         - do-log
+        - set-vars-from-map
       x-nullable: false
       x-dependency:
         type:
@@ -243,7 +244,26 @@ tcp_response_rule:
       pattern: '^[^\s]+$'
       x-dependency:
         action:
-          value: unset-var
+          value: [unset-var, set-vars-from-map]
+        type:
+          value: content
+    var_type:
+      type: string
+      enum: [str, int, bool]
+      x-display-name: Var Type
+      description: How set-vars-from-map parses the map values, str when not set
+      x-dependency:
+        action:
+          value: set-vars-from-map
+        type:
+          value: content
+    map_file:
+      type: string
+      pattern: '^[^\s]+$'
+      x-dependency:
+        action:
+          value: set-vars-from-map
+          required: true
         type:
           value: content
     var_format:
