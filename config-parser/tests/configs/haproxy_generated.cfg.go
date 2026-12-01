@@ -170,6 +170,7 @@ backend test
   default-server init-addr last,libc,none,127.0.0.1
   default-server http-hardening auto
   default-server http-hardening hardening1
+  default-server healthcheck my-check
   default-server pha
   default-server no-pha
   default-server inter 1500ms
@@ -330,6 +331,7 @@ backend test
   external-check command /bin/true
   server name 127.0.0.1:8080
   server name 127.0.0.1 http-hardening auto
+  server name 127.0.0.1 check healthcheck my-check
   server name 127.0.0.1
   server name 127.0.0.1 pha
   server name 127.0.0.1 no-pha
@@ -1343,6 +1345,7 @@ defaults test
   default-server init-addr last,libc,none,127.0.0.1
   default-server http-hardening auto
   default-server http-hardening hardening1
+  default-server healthcheck my-check
   default-server pha
   default-server no-pha
   default-server inter 1500ms
@@ -3276,6 +3279,7 @@ peers test
   default-server init-addr last,libc,none,127.0.0.1
   default-server http-hardening auto
   default-server http-hardening hardening1
+  default-server healthcheck my-check
   default-server pha
   default-server no-pha
   default-server inter 1500ms
@@ -3968,6 +3972,8 @@ var configTests = []configTest{{`  set-param name fmt if acl
 `, 3},
 	{`  default-server http-hardening hardening1
 `, 3},
+	{`  default-server healthcheck my-check
+`, 3},
 	{`  default-server pha
 `, 3},
 	{`  default-server no-pha
@@ -4311,6 +4317,8 @@ var configTests = []configTest{{`  set-param name fmt if acl
 	{`  server name 127.0.0.1:8080
 `, 1},
 	{`  server name 127.0.0.1 http-hardening auto
+`, 1},
+	{`  server name 127.0.0.1 check healthcheck my-check
 `, 1},
 	{`  server name 127.0.0.1
 `, 1},

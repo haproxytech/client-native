@@ -436,6 +436,8 @@ func parseServerParams(serverOptions []params.ServerOption, serverParams *models
 				serverParams.GUID = v.Value
 			case "idle-ping":
 				serverParams.IdlePing = misc.ParseTimeout(v.Value)
+			case "healthcheck":
+				serverParams.Healthcheck = v.Value
 			case "http-hardening":
 				serverParams.HTTPHardening = v.Value
 			case "init-addr":
@@ -662,6 +664,9 @@ func SerializeServerParams(s models.ServerParams, opt *options.ConfigurationOpti
 	}
 	if s.Pha == "disabled" {
 		options = append(options, &params.ServerOptionWord{Name: "no-pha"})
+	}
+	if s.Healthcheck != "" {
+		options = append(options, &params.ServerOptionValue{Name: "healthcheck", Value: s.Healthcheck})
 	}
 	if s.CheckPoolConnName != "" {
 		options = append(options, &params.ServerOptionValue{Name: "check-pool-conn-name", Value: s.CheckPoolConnName})

@@ -441,6 +441,10 @@ const defaults_defaultserverhttphardeningharden = `
 defaults test
   default-server http-hardening hardening1
 `
+const defaults_defaultserverhealthcheckmycheck = `
+defaults test
+  default-server healthcheck my-check
+`
 const defaults_defaultserverpha = `
 defaults test
   default-server pha

@@ -155,6 +155,9 @@ func (rec ServerParams) Diff(obj ServerParams, opts ...eqdiff.GoMethodGenOptions
 		}
 		diff["HealthCheckPort"+diffKey] = diffValue
 	}
+	if rec.Healthcheck != obj.Healthcheck {
+		diff["Healthcheck"] = []interface{}{rec.Healthcheck, obj.Healthcheck}
+	}
 	if rec.HTTPHardening != obj.HTTPHardening {
 		diff["HTTPHardening"] = []interface{}{rec.HTTPHardening, obj.HTTPHardening}
 	}

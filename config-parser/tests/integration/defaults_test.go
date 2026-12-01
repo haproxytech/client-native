@@ -116,6 +116,7 @@ func TestWholeConfigsSectionsDefaults(t *testing.T) {
 		{"defaults_defaultserverforcetlsv11", defaults_defaultserverforcetlsv11},
 		{"defaults_defaultserverforcetlsv12", defaults_defaultserverforcetlsv12},
 		{"defaults_defaultserverforcetlsv13", defaults_defaultserverforcetlsv13},
+		{"defaults_defaultserverhealthcheckmycheck", defaults_defaultserverhealthcheckmycheck},
 		{"defaults_defaultserverhttphardeningauto", defaults_defaultserverhttphardeningauto},
 		{"defaults_defaultserverhttphardeningharden", defaults_defaultserverhttphardeningharden},
 		{"defaults_defaultserverinitaddrlastlibcnon", defaults_defaultserverinitaddrlastlibcnon},

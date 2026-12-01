@@ -1238,6 +1238,7 @@
                 },
                 "webserv_noport": {
                     "check": "enabled",
+                    "healthcheck": "test",
                     "address": "192.168.1.2",
                     "name": "webserv_noport"
                 }

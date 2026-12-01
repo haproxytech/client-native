@@ -292,6 +292,7 @@ var serverOptionFactoryMethods = map[string]func() ServerOption{ //nolint:gochec
 	"no-check-send-proxy":     func() ServerOption { return &ServerOptionWord{Name: "no-check-send-proxy"} },
 	"check-ssl":               func() ServerOption { return &ServerOptionWord{Name: "check-ssl"} },
 	"no-check-ssl":            func() ServerOption { return &ServerOptionWord{Name: "no-check-ssl"} },
+	"healthcheck":             func() ServerOption { return &ServerOptionValue{Name: "healthcheck"} },
 	"check-pool-conn-name":    func() ServerOption { return &ServerOptionValue{Name: "check-pool-conn-name"} },
 	"check-reuse-pool":        func() ServerOption { return &ServerOptionWord{Name: "check-reuse-pool"} },
 	"no-check-reuse-pool":     func() ServerOption { return &ServerOptionWord{Name: "no-check-reuse-pool"} },

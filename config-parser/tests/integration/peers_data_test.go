@@ -185,6 +185,10 @@ const peers_defaultserverhttphardeningharden = `
 peers test
   default-server http-hardening hardening1
 `
+const peers_defaultserverhealthcheckmycheck = `
+peers test
+  default-server healthcheck my-check
+`
 const peers_defaultserverpha = `
 peers test
   default-server pha

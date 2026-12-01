@@ -441,6 +441,10 @@ const backend_defaultserverhttphardeningharden = `
 backend test
   default-server http-hardening hardening1
 `
+const backend_defaultserverhealthcheckmycheck = `
+backend test
+  default-server healthcheck my-check
+`
 const backend_defaultserverpha = `
 backend test
   default-server pha
@@ -1364,6 +1368,10 @@ backend test
 const backend_servername127001httphardeningaut = `
 backend test
   server name 127.0.0.1 http-hardening auto
+`
+const backend_servername127001checkhealthcheck = `
+backend test
+  server name 127.0.0.1 check healthcheck my-check
 `
 const backend_servername127001 = `
 backend test
