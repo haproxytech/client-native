@@ -13404,6 +13404,12 @@ definitions:
         pattern: ^[A-Za-z0-9-_.:]+$
         type: string
         x-nullable: false
+      reject_advanced_methods:
+        description: Rejects requests whose method is not HEAD, GET, POST, PUT, DELETE, OPTIONS, PATCH, QUERY or extended CONNECT.
+        enum:
+          - "on"
+          - "off"
+        type: string
       reject_content_length_leading_zero:
         description: Rejects a Content-Length value with a leading zero.
         enum:
@@ -13422,8 +13428,20 @@ definitions:
           - "on"
           - "off"
         type: string
+      reject_duplicate_content_length:
+        description: Rejects a message with more than one Content-Length header, even when the values match.
+        enum:
+          - "on"
+          - "off"
+        type: string
       reject_duplicate_host_header:
         description: Rejects duplicate Host headers.
+        enum:
+          - "on"
+          - "off"
+        type: string
+      reject_forbidden_payload:
+        description: Rejects 1xx and 204 responses announcing a payload.
         enum:
           - "on"
           - "off"
@@ -13440,6 +13458,12 @@ definitions:
           - "on"
           - "off"
         type: string
+      reject_out_of_range_status:
+        description: Rejects responses with a status code below 100 or above 599.
+        enum:
+          - "on"
+          - "off"
+        type: string
       reject_underscore_in_header_name:
         description: Rejects header names containing an underscore.
         enum:
@@ -13448,6 +13472,18 @@ definitions:
         type: string
       reject_underscore_in_trailer_name:
         description: Rejects trailer names containing an underscore.
+        enum:
+          - "on"
+          - "off"
+        type: string
+      reject_unexpected_request_payload:
+        description: Rejects a payload on methods that define none for it, and chunked HTTP/1.1 requests.
+        enum:
+          - "on"
+          - "off"
+        type: string
+      reject_unexpected_request_upgrade:
+        description: Rejects Upgrade and extended CONNECT for protocols other than websocket and webtransport.
         enum:
           - "on"
           - "off"

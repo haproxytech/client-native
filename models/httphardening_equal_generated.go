@@ -32,12 +32,18 @@ func (rec HTTPHardening) Equal(obj HTTPHardening, opts ...eqdiff.GoMethodGenOpti
 		rec.DeleteUnregisteredTrailerFields == obj.DeleteUnregisteredTrailerFields &&
 		rec.From == obj.From &&
 		rec.Name == obj.Name &&
+		rec.RejectAdvancedMethods == obj.RejectAdvancedMethods &&
 		rec.RejectContentLengthLeadingZero == obj.RejectContentLengthLeadingZero &&
 		rec.RejectContentLengthWithTe == obj.RejectContentLengthWithTe &&
 		rec.RejectCtlInHeaderTrailer == obj.RejectCtlInHeaderTrailer &&
+		rec.RejectDuplicateContentLength == obj.RejectDuplicateContentLength &&
 		rec.RejectDuplicateHostHeader == obj.RejectDuplicateHostHeader &&
+		rec.RejectForbiddenPayload == obj.RejectForbiddenPayload &&
 		rec.RejectHeaderTrailerFolding == obj.RejectHeaderTrailerFolding &&
 		rec.RejectLowercaseMethod == obj.RejectLowercaseMethod &&
+		rec.RejectOutOfRangeStatus == obj.RejectOutOfRangeStatus &&
 		rec.RejectUnderscoreInHeaderName == obj.RejectUnderscoreInHeaderName &&
-		rec.RejectUnderscoreInTrailerName == obj.RejectUnderscoreInTrailerName
+		rec.RejectUnderscoreInTrailerName == obj.RejectUnderscoreInTrailerName &&
+		rec.RejectUnexpectedRequestPayload == obj.RejectUnexpectedRequestPayload &&
+		rec.RejectUnexpectedRequestUpgrade == obj.RejectUnexpectedRequestUpgrade
 }

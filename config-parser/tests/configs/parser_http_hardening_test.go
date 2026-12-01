@@ -69,6 +69,12 @@ func TestHTTPHardeningOptionsRoundTrip(t *testing.T) {
 		"reject-lowercase-method",
 		"reject-underscore-in-header-name",
 		"reject-underscore-in-trailer-name",
+		"reject-advanced-methods",
+		"reject-duplicate-content-length",
+		"reject-forbidden-payload",
+		"reject-out-of-range-status",
+		"reject-unexpected-request-payload",
+		"reject-unexpected-request-upgrade",
 	}
 	for _, keyword := range keywords {
 		for _, value := range []string{"on", "off"} {

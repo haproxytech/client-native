@@ -311,7 +311,7 @@ func (p *configParser) setHTTPHardeningFrom(sectionName, parent string) error {
 	if parent == sectionName {
 		return errors.ErrCircularDependency
 	}
-	if parent != "trusted" && parent != "untrusted" {
+	if !HTTPHardeningBuiltin(parent) {
 		if _, ok := p.Parsers[HTTPHardening][parent]; !ok {
 			return errors.ErrFromDefaultsSectionMissing
 		}

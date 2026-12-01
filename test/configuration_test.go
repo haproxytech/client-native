@@ -1120,6 +1120,14 @@ http-hardening hardening1
 http-hardening hardening2 from hardening1
   all-delete off
 
+http-hardening hardening-web from basic-web
+  reject-advanced-methods off
+  reject-duplicate-content-length on
+  reject-forbidden-payload on
+  reject-out-of-range-status on
+  reject-unexpected-request-payload off
+  reject-unexpected-request-upgrade on
+
 mailers localmailer1
   mailer smtp1 10.0.10.1:514
   mailer smtp2 10.0.10.2:514

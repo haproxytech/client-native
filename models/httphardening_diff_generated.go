@@ -53,6 +53,9 @@ func (rec HTTPHardening) Diff(obj HTTPHardening, opts ...eqdiff.GoMethodGenOptio
 	if rec.Name != obj.Name {
 		diff["Name"] = []interface{}{rec.Name, obj.Name}
 	}
+	if rec.RejectAdvancedMethods != obj.RejectAdvancedMethods {
+		diff["RejectAdvancedMethods"] = []interface{}{rec.RejectAdvancedMethods, obj.RejectAdvancedMethods}
+	}
 	if rec.RejectContentLengthLeadingZero != obj.RejectContentLengthLeadingZero {
 		diff["RejectContentLengthLeadingZero"] = []interface{}{rec.RejectContentLengthLeadingZero, obj.RejectContentLengthLeadingZero}
 	}
@@ -62,8 +65,14 @@ func (rec HTTPHardening) Diff(obj HTTPHardening, opts ...eqdiff.GoMethodGenOptio
 	if rec.RejectCtlInHeaderTrailer != obj.RejectCtlInHeaderTrailer {
 		diff["RejectCtlInHeaderTrailer"] = []interface{}{rec.RejectCtlInHeaderTrailer, obj.RejectCtlInHeaderTrailer}
 	}
+	if rec.RejectDuplicateContentLength != obj.RejectDuplicateContentLength {
+		diff["RejectDuplicateContentLength"] = []interface{}{rec.RejectDuplicateContentLength, obj.RejectDuplicateContentLength}
+	}
 	if rec.RejectDuplicateHostHeader != obj.RejectDuplicateHostHeader {
 		diff["RejectDuplicateHostHeader"] = []interface{}{rec.RejectDuplicateHostHeader, obj.RejectDuplicateHostHeader}
+	}
+	if rec.RejectForbiddenPayload != obj.RejectForbiddenPayload {
+		diff["RejectForbiddenPayload"] = []interface{}{rec.RejectForbiddenPayload, obj.RejectForbiddenPayload}
 	}
 	if rec.RejectHeaderTrailerFolding != obj.RejectHeaderTrailerFolding {
 		diff["RejectHeaderTrailerFolding"] = []interface{}{rec.RejectHeaderTrailerFolding, obj.RejectHeaderTrailerFolding}
@@ -71,11 +80,20 @@ func (rec HTTPHardening) Diff(obj HTTPHardening, opts ...eqdiff.GoMethodGenOptio
 	if rec.RejectLowercaseMethod != obj.RejectLowercaseMethod {
 		diff["RejectLowercaseMethod"] = []interface{}{rec.RejectLowercaseMethod, obj.RejectLowercaseMethod}
 	}
+	if rec.RejectOutOfRangeStatus != obj.RejectOutOfRangeStatus {
+		diff["RejectOutOfRangeStatus"] = []interface{}{rec.RejectOutOfRangeStatus, obj.RejectOutOfRangeStatus}
+	}
 	if rec.RejectUnderscoreInHeaderName != obj.RejectUnderscoreInHeaderName {
 		diff["RejectUnderscoreInHeaderName"] = []interface{}{rec.RejectUnderscoreInHeaderName, obj.RejectUnderscoreInHeaderName}
 	}
 	if rec.RejectUnderscoreInTrailerName != obj.RejectUnderscoreInTrailerName {
 		diff["RejectUnderscoreInTrailerName"] = []interface{}{rec.RejectUnderscoreInTrailerName, obj.RejectUnderscoreInTrailerName}
+	}
+	if rec.RejectUnexpectedRequestPayload != obj.RejectUnexpectedRequestPayload {
+		diff["RejectUnexpectedRequestPayload"] = []interface{}{rec.RejectUnexpectedRequestPayload, obj.RejectUnexpectedRequestPayload}
+	}
+	if rec.RejectUnexpectedRequestUpgrade != obj.RejectUnexpectedRequestUpgrade {
+		diff["RejectUnexpectedRequestUpgrade"] = []interface{}{rec.RejectUnexpectedRequestUpgrade, obj.RejectUnexpectedRequestUpgrade}
 	}
 	return diff
 }

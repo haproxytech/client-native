@@ -91,6 +91,11 @@ type HTTPHardening struct {
 	// +kubebuilder:validation:Pattern=`^[A-Za-z0-9-_.:]+$`
 	Name string `json:"name"`
 
+	// Rejects requests whose method is not HEAD, GET, POST, PUT, DELETE, OPTIONS, PATCH, QUERY or extended CONNECT.
+	// Enum: ["on","off"]
+	// +kubebuilder:validation:Enum="on";"off";
+	RejectAdvancedMethods string `json:"reject_advanced_methods,omitempty"`
+
 	// Rejects a Content-Length value with a leading zero.
 	// Enum: ["on","off"]
 	// +kubebuilder:validation:Enum="on";"off";
@@ -106,10 +111,20 @@ type HTTPHardening struct {
 	// +kubebuilder:validation:Enum="on";"off";
 	RejectCtlInHeaderTrailer string `json:"reject_ctl_in_header_trailer,omitempty"`
 
+	// Rejects a message with more than one Content-Length header, even when the values match.
+	// Enum: ["on","off"]
+	// +kubebuilder:validation:Enum="on";"off";
+	RejectDuplicateContentLength string `json:"reject_duplicate_content_length,omitempty"`
+
 	// Rejects duplicate Host headers.
 	// Enum: ["on","off"]
 	// +kubebuilder:validation:Enum="on";"off";
 	RejectDuplicateHostHeader string `json:"reject_duplicate_host_header,omitempty"`
+
+	// Rejects 1xx and 204 responses announcing a payload.
+	// Enum: ["on","off"]
+	// +kubebuilder:validation:Enum="on";"off";
+	RejectForbiddenPayload string `json:"reject_forbidden_payload,omitempty"`
 
 	// Rejects folded header or trailer lines.
 	// Enum: ["on","off"]
@@ -121,6 +136,11 @@ type HTTPHardening struct {
 	// +kubebuilder:validation:Enum="on";"off";
 	RejectLowercaseMethod string `json:"reject_lowercase_method,omitempty"`
 
+	// Rejects responses with a status code below 100 or above 599.
+	// Enum: ["on","off"]
+	// +kubebuilder:validation:Enum="on";"off";
+	RejectOutOfRangeStatus string `json:"reject_out_of_range_status,omitempty"`
+
 	// Rejects header names containing an underscore.
 	// Enum: ["on","off"]
 	// +kubebuilder:validation:Enum="on";"off";
@@ -130,6 +150,16 @@ type HTTPHardening struct {
 	// Enum: ["on","off"]
 	// +kubebuilder:validation:Enum="on";"off";
 	RejectUnderscoreInTrailerName string `json:"reject_underscore_in_trailer_name,omitempty"`
+
+	// Rejects a payload on methods that define none for it, and chunked HTTP/1.1 requests.
+	// Enum: ["on","off"]
+	// +kubebuilder:validation:Enum="on";"off";
+	RejectUnexpectedRequestPayload string `json:"reject_unexpected_request_payload,omitempty"`
+
+	// Rejects Upgrade and extended CONNECT for protocols other than websocket and webtransport.
+	// Enum: ["on","off"]
+	// +kubebuilder:validation:Enum="on";"off";
+	RejectUnexpectedRequestUpgrade string `json:"reject_unexpected_request_upgrade,omitempty"`
 }
 
 // Validate validates this http hardening
@@ -176,6 +206,10 @@ func (m *HTTPHardening) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := m.validateRejectAdvancedMethods(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validateRejectContentLengthLeadingZero(formats); err != nil {
 		res = append(res, err)
 	}
@@ -188,7 +222,15 @@ func (m *HTTPHardening) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := m.validateRejectDuplicateContentLength(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validateRejectDuplicateHostHeader(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateRejectForbiddenPayload(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -200,11 +242,23 @@ func (m *HTTPHardening) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := m.validateRejectOutOfRangeStatus(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validateRejectUnderscoreInHeaderName(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if err := m.validateRejectUnderscoreInTrailerName(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateRejectUnexpectedRequestPayload(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateRejectUnexpectedRequestUpgrade(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -575,6 +629,48 @@ func (m *HTTPHardening) validateName(formats strfmt.Registry) error {
 	return nil
 }
 
+var httpHardeningTypeRejectAdvancedMethodsPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["on","off"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		httpHardeningTypeRejectAdvancedMethodsPropEnum = append(httpHardeningTypeRejectAdvancedMethodsPropEnum, v)
+	}
+}
+
+const (
+
+	// HTTPHardeningRejectAdvancedMethodsOn captures enum value "on"
+	HTTPHardeningRejectAdvancedMethodsOn string = "on"
+
+	// HTTPHardeningRejectAdvancedMethodsOff captures enum value "off"
+	HTTPHardeningRejectAdvancedMethodsOff string = "off"
+)
+
+// prop value enum
+func (m *HTTPHardening) validateRejectAdvancedMethodsEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, httpHardeningTypeRejectAdvancedMethodsPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *HTTPHardening) validateRejectAdvancedMethods(formats strfmt.Registry) error {
+	if swag.IsZero(m.RejectAdvancedMethods) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateRejectAdvancedMethodsEnum("reject_advanced_methods", "body", m.RejectAdvancedMethods); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 var httpHardeningTypeRejectContentLengthLeadingZeroPropEnum []interface{}
 
 func init() {
@@ -701,6 +797,48 @@ func (m *HTTPHardening) validateRejectCtlInHeaderTrailer(formats strfmt.Registry
 	return nil
 }
 
+var httpHardeningTypeRejectDuplicateContentLengthPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["on","off"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		httpHardeningTypeRejectDuplicateContentLengthPropEnum = append(httpHardeningTypeRejectDuplicateContentLengthPropEnum, v)
+	}
+}
+
+const (
+
+	// HTTPHardeningRejectDuplicateContentLengthOn captures enum value "on"
+	HTTPHardeningRejectDuplicateContentLengthOn string = "on"
+
+	// HTTPHardeningRejectDuplicateContentLengthOff captures enum value "off"
+	HTTPHardeningRejectDuplicateContentLengthOff string = "off"
+)
+
+// prop value enum
+func (m *HTTPHardening) validateRejectDuplicateContentLengthEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, httpHardeningTypeRejectDuplicateContentLengthPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *HTTPHardening) validateRejectDuplicateContentLength(formats strfmt.Registry) error {
+	if swag.IsZero(m.RejectDuplicateContentLength) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateRejectDuplicateContentLengthEnum("reject_duplicate_content_length", "body", m.RejectDuplicateContentLength); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 var httpHardeningTypeRejectDuplicateHostHeaderPropEnum []interface{}
 
 func init() {
@@ -737,6 +875,48 @@ func (m *HTTPHardening) validateRejectDuplicateHostHeader(formats strfmt.Registr
 
 	// value enum
 	if err := m.validateRejectDuplicateHostHeaderEnum("reject_duplicate_host_header", "body", m.RejectDuplicateHostHeader); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var httpHardeningTypeRejectForbiddenPayloadPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["on","off"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		httpHardeningTypeRejectForbiddenPayloadPropEnum = append(httpHardeningTypeRejectForbiddenPayloadPropEnum, v)
+	}
+}
+
+const (
+
+	// HTTPHardeningRejectForbiddenPayloadOn captures enum value "on"
+	HTTPHardeningRejectForbiddenPayloadOn string = "on"
+
+	// HTTPHardeningRejectForbiddenPayloadOff captures enum value "off"
+	HTTPHardeningRejectForbiddenPayloadOff string = "off"
+)
+
+// prop value enum
+func (m *HTTPHardening) validateRejectForbiddenPayloadEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, httpHardeningTypeRejectForbiddenPayloadPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *HTTPHardening) validateRejectForbiddenPayload(formats strfmt.Registry) error {
+	if swag.IsZero(m.RejectForbiddenPayload) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateRejectForbiddenPayloadEnum("reject_forbidden_payload", "body", m.RejectForbiddenPayload); err != nil {
 		return err
 	}
 
@@ -827,6 +1007,48 @@ func (m *HTTPHardening) validateRejectLowercaseMethod(formats strfmt.Registry) e
 	return nil
 }
 
+var httpHardeningTypeRejectOutOfRangeStatusPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["on","off"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		httpHardeningTypeRejectOutOfRangeStatusPropEnum = append(httpHardeningTypeRejectOutOfRangeStatusPropEnum, v)
+	}
+}
+
+const (
+
+	// HTTPHardeningRejectOutOfRangeStatusOn captures enum value "on"
+	HTTPHardeningRejectOutOfRangeStatusOn string = "on"
+
+	// HTTPHardeningRejectOutOfRangeStatusOff captures enum value "off"
+	HTTPHardeningRejectOutOfRangeStatusOff string = "off"
+)
+
+// prop value enum
+func (m *HTTPHardening) validateRejectOutOfRangeStatusEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, httpHardeningTypeRejectOutOfRangeStatusPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *HTTPHardening) validateRejectOutOfRangeStatus(formats strfmt.Registry) error {
+	if swag.IsZero(m.RejectOutOfRangeStatus) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateRejectOutOfRangeStatusEnum("reject_out_of_range_status", "body", m.RejectOutOfRangeStatus); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 var httpHardeningTypeRejectUnderscoreInHeaderNamePropEnum []interface{}
 
 func init() {
@@ -905,6 +1127,90 @@ func (m *HTTPHardening) validateRejectUnderscoreInTrailerName(formats strfmt.Reg
 
 	// value enum
 	if err := m.validateRejectUnderscoreInTrailerNameEnum("reject_underscore_in_trailer_name", "body", m.RejectUnderscoreInTrailerName); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var httpHardeningTypeRejectUnexpectedRequestPayloadPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["on","off"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		httpHardeningTypeRejectUnexpectedRequestPayloadPropEnum = append(httpHardeningTypeRejectUnexpectedRequestPayloadPropEnum, v)
+	}
+}
+
+const (
+
+	// HTTPHardeningRejectUnexpectedRequestPayloadOn captures enum value "on"
+	HTTPHardeningRejectUnexpectedRequestPayloadOn string = "on"
+
+	// HTTPHardeningRejectUnexpectedRequestPayloadOff captures enum value "off"
+	HTTPHardeningRejectUnexpectedRequestPayloadOff string = "off"
+)
+
+// prop value enum
+func (m *HTTPHardening) validateRejectUnexpectedRequestPayloadEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, httpHardeningTypeRejectUnexpectedRequestPayloadPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *HTTPHardening) validateRejectUnexpectedRequestPayload(formats strfmt.Registry) error {
+	if swag.IsZero(m.RejectUnexpectedRequestPayload) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateRejectUnexpectedRequestPayloadEnum("reject_unexpected_request_payload", "body", m.RejectUnexpectedRequestPayload); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var httpHardeningTypeRejectUnexpectedRequestUpgradePropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["on","off"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		httpHardeningTypeRejectUnexpectedRequestUpgradePropEnum = append(httpHardeningTypeRejectUnexpectedRequestUpgradePropEnum, v)
+	}
+}
+
+const (
+
+	// HTTPHardeningRejectUnexpectedRequestUpgradeOn captures enum value "on"
+	HTTPHardeningRejectUnexpectedRequestUpgradeOn string = "on"
+
+	// HTTPHardeningRejectUnexpectedRequestUpgradeOff captures enum value "off"
+	HTTPHardeningRejectUnexpectedRequestUpgradeOff string = "off"
+)
+
+// prop value enum
+func (m *HTTPHardening) validateRejectUnexpectedRequestUpgradeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, httpHardeningTypeRejectUnexpectedRequestUpgradePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *HTTPHardening) validateRejectUnexpectedRequestUpgrade(formats strfmt.Registry) error {
+	if swag.IsZero(m.RejectUnexpectedRequestUpgrade) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateRejectUnexpectedRequestUpgradeEnum("reject_unexpected_request_upgrade", "body", m.RejectUnexpectedRequestUpgrade); err != nil {
 		return err
 	}
 

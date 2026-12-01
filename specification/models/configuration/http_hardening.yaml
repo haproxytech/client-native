@@ -79,6 +79,30 @@ http_hardening:
       type: string
       enum: ["on", "off"]
       description: Rejects trailer names containing an underscore.
+    reject_advanced_methods:
+      type: string
+      enum: ["on", "off"]
+      description: Rejects requests whose method is not HEAD, GET, POST, PUT, DELETE, OPTIONS, PATCH, QUERY or extended CONNECT.
+    reject_duplicate_content_length:
+      type: string
+      enum: ["on", "off"]
+      description: Rejects a message with more than one Content-Length header, even when the values match.
+    reject_forbidden_payload:
+      type: string
+      enum: ["on", "off"]
+      description: Rejects 1xx and 204 responses announcing a payload.
+    reject_out_of_range_status:
+      type: string
+      enum: ["on", "off"]
+      description: Rejects responses with a status code below 100 or above 599.
+    reject_unexpected_request_payload:
+      type: string
+      enum: ["on", "off"]
+      description: Rejects a payload on methods that define none for it, and chunked HTTP/1.1 requests.
+    reject_unexpected_request_upgrade:
+      type: string
+      enum: ["on", "off"]
+      description: Rejects Upgrade and extended CONNECT for protocols other than websocket and webtransport.
     metadata:
       additionalProperties:
         type: object

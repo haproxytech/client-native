@@ -108,9 +108,18 @@ func (p *configParser) String() string {
 	return result.String()
 }
 
+// httpHardeningRoots are the profiles HAProxy always provides.
 var httpHardeningRoots = map[string]struct{}{ //nolint:gochecknoglobals
 	"trusted":   {},
 	"untrusted": {},
+	"basic-web": {},
+}
+
+// HTTPHardeningBuiltin reports whether name is an http-hardening profile that
+// always exists, so that it can be inherited from without being declared.
+func HTTPHardeningBuiltin(name string) bool {
+	_, ok := httpHardeningRoots[name]
+	return ok
 }
 
 func (p *configParser) shouldSerialize(section Section, sectionName string) bool {

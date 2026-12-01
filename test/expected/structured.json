@@ -3520,6 +3520,16 @@
             "name": "hardening2",
             "from": "hardening1",
             "all_delete": "off"
+        },
+        "hardening-web": {
+            "name": "hardening-web",
+            "from": "basic-web",
+            "reject_advanced_methods": "off",
+            "reject_duplicate_content_length": "on",
+            "reject_forbidden_payload": "on",
+            "reject_out_of_range_status": "on",
+            "reject_unexpected_request_payload": "off",
+            "reject_unexpected_request_upgrade": "on"
         }
     },
     "mailers_sections": {

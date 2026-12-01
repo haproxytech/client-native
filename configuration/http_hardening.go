@@ -243,6 +243,12 @@ func httpHardeningOptionFields(profile *models.HTTPHardening) map[string]*string
 		"reject-lowercase-method":            &profile.RejectLowercaseMethod,
 		"reject-underscore-in-header-name":   &profile.RejectUnderscoreInHeaderName,
 		"reject-underscore-in-trailer-name":  &profile.RejectUnderscoreInTrailerName,
+		"reject-advanced-methods":            &profile.RejectAdvancedMethods,
+		"reject-duplicate-content-length":    &profile.RejectDuplicateContentLength,
+		"reject-forbidden-payload":           &profile.RejectForbiddenPayload,
+		"reject-out-of-range-status":         &profile.RejectOutOfRangeStatus,
+		"reject-unexpected-request-payload":  &profile.RejectUnexpectedRequestPayload,
+		"reject-unexpected-request-upgrade":  &profile.RejectUnexpectedRequestUpgrade,
 	}
 }
 
@@ -256,7 +262,7 @@ func validateHTTPHardeningParent(p parser.Parser, name, parent string) error {
 	if parent == name {
 		return NewConfError(ErrValidationError, fmt.Sprintf("profile %q cannot inherit from itself", name))
 	}
-	if parent != "trusted" && parent != "untrusted" && !p.SectionExists(parser.HTTPHardening, parent) {
+	if !parser.HTTPHardeningBuiltin(parent) && !p.SectionExists(parser.HTTPHardening, parent) {
 		return NewConfError(ErrValidationError, fmt.Sprintf("parent profile %q does not exist", parent))
 	}
 	return nil
