@@ -1253,6 +1253,7 @@
             "balance": {
                 "algorithm": "roundrobin"
             },
+            "be_unpublished": true,
             "check_timeout": 2000,
             "checkcache": "disabled",
             "cookie": {

@@ -32,6 +32,7 @@ func (rec BackendBase) Equal(obj BackendBase, opts ...eqdiff.GoMethodGenOptions)
 		rec.AdvCheck == obj.AdvCheck &&
 		rec.Allbackups == obj.Allbackups &&
 		EqualPointerBalance(rec.Balance, obj.Balance, opts...) &&
+		rec.BeUnpublished == obj.BeUnpublished &&
 		EqualPointerInt64(rec.CheckTimeout, obj.CheckTimeout, opts...) &&
 		rec.Checkcache == obj.Checkcache &&
 		EqualPointerCompression(rec.Compression, obj.Compression, opts...) &&

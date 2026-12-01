@@ -79,6 +79,9 @@ type BackendBase struct {
 	// balance
 	Balance *Balance `json:"balance,omitempty"`
 
+	// Starts the backend unpublished: the use_backend and default_backend rules of the other proxies skip it until it is published on the CLI. Unlike a disabled backend it is fully initialized and its health checks run
+	BeUnpublished bool `json:"be_unpublished,omitempty"`
+
 	// check timeout
 	CheckTimeout *int64 `json:"check_timeout,omitempty"`
 

@@ -1176,6 +1176,7 @@ http-errors website-2
 
 backend test_2 from test_defaults_2 # {"comment": "my comment"}
   mode http
+  be-unpublished
   balance roundrobin
   hash-type consistent sdbm avalanche
   log-tag bla

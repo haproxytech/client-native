@@ -397,6 +397,13 @@ backend_base:
       type: boolean
     disabled:
       type: boolean
+    be_unpublished:
+      type: boolean
+      x-display-name: Unpublished
+      description: >-
+        Starts the backend unpublished: the use_backend and default_backend rules of the other proxies
+        skip it until it is published on the CLI. Unlike a disabled backend it is fully initialized
+        and its health checks run
     use_fcgi_app:
       type: string
       x-display-name: FastCGI application

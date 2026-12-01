@@ -70,6 +70,9 @@ func (rec BackendBase) Diff(obj BackendBase, opts ...eqdiff.GoMethodGenOptions) 
 		}
 		diff["Balance"+diffKey] = diffValue
 	}
+	if rec.BeUnpublished != obj.BeUnpublished {
+		diff["BeUnpublished"] = []interface{}{rec.BeUnpublished, obj.BeUnpublished}
+	}
 	for diffKey, diffValue := range DiffPointerInt64(rec.CheckTimeout, obj.CheckTimeout, opts...) {
 		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
 			diffKey = "." + diffKey

@@ -88,6 +88,7 @@ func TestBackendBaseEqualFalse(t *testing.T) {
 		if err != nil {
 			t.Error(err)
 		}
+		result.BeUnpublished = !sample.BeUnpublished
 		result.CheckTimeout = Ptr(*sample.CheckTimeout + 1)
 		result.ConnectTimeout = Ptr(*sample.ConnectTimeout + 1)
 		result.Disabled = !sample.Disabled
@@ -188,6 +189,7 @@ func TestBackendBaseDiffFalse(t *testing.T) {
 		if err != nil {
 			t.Error(err)
 		}
+		result.BeUnpublished = !sample.BeUnpublished
 		result.CheckTimeout = Ptr(*sample.CheckTimeout + 1)
 		result.ConnectTimeout = Ptr(*sample.ConnectTimeout + 1)
 		result.Disabled = !sample.Disabled
@@ -215,7 +217,7 @@ func TestBackendBaseDiffFalse(t *testing.T) {
 	for _, sample := range samples {
 		result := sample.a.Diff(sample.b)
 		listDiffFields := GetListOfDiffFields(result)
-		if len(listDiffFields) != 90 {
+		if len(listDiffFields) != 91 {
 			json := jsoniter.ConfigCompatibleWithStandardLibrary
 			a, err := json.Marshal(&sample.a)
 			if err != nil {
@@ -225,7 +227,7 @@ func TestBackendBaseDiffFalse(t *testing.T) {
 			if err != nil {
 				t.Error(err)
 			}
-			t.Errorf("Expected BackendBase to be different in 90 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
+			t.Errorf("Expected BackendBase to be different in 91 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
 		}
 	}
 }
