@@ -37,6 +37,7 @@ func (rec BackendBase) Equal(obj BackendBase, opts ...eqdiff.GoMethodGenOptions)
 		EqualPointerCompression(rec.Compression, obj.Compression, opts...) &&
 		EqualPointerInt64(rec.ConnectTimeout, obj.ConnectTimeout, opts...) &&
 		EqualPointerCookie(rec.Cookie, obj.Cookie, opts...) &&
+		EqualPointerDecompression(rec.Decompression, obj.Decompression, opts...) &&
 		EqualPointerDefaultServer(rec.DefaultServer, obj.DefaultServer, opts...) &&
 		rec.Description == obj.Description &&
 		rec.Disabled == obj.Disabled &&
@@ -149,6 +150,13 @@ func EqualPointerConfigStickTable(x, y *ConfigStickTable, opts ...eqdiff.GoMetho
 }
 
 func EqualPointerCookie(x, y *Cookie, opts ...eqdiff.GoMethodGenOptions) bool {
+	if x == nil || y == nil {
+		return x == y
+	}
+	return (*x).Equal(*y, opts...)
+}
+
+func EqualPointerDecompression(x, y *Decompression, opts ...eqdiff.GoMethodGenOptions) bool {
 	if x == nil || y == nil {
 		return x == y
 	}

@@ -106,6 +106,9 @@ type FrontendBase struct {
 	// +kubebuilder:validation:Enum="enabled";
 	Contstats string `json:"contstats,omitempty"`
 
+	// decompression
+	Decompression *Decompression `json:"decompression,omitempty"`
+
 	// default backend
 	// Pattern: ^[A-Za-z0-9-_.:]+$
 	// +kubebuilder:validation:Pattern=`^[A-Za-z0-9-_.:]+$`
@@ -402,6 +405,10 @@ func (m *FrontendBase) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateContstats(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateDecompression(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -932,6 +939,25 @@ func (m *FrontendBase) validateContstats(formats strfmt.Registry) error {
 	// value enum
 	if err := m.validateContstatsEnum("contstats", "body", m.Contstats); err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func (m *FrontendBase) validateDecompression(formats strfmt.Registry) error {
+	if swag.IsZero(m.Decompression) { // not required
+		return nil
+	}
+
+	if m.Decompression != nil {
+		if err := m.Decompression.Validate(formats); err != nil {
+			if ve, ok := err.(*errors.Validation); ok {
+				return ve.ValidateName("decompression")
+			} else if ce, ok := err.(*errors.CompositeError); ok {
+				return ce.ValidateName("decompression")
+			}
+			return err
+		}
 	}
 
 	return nil
@@ -2280,6 +2306,10 @@ func (m *FrontendBase) ContextValidate(ctx context.Context, formats strfmt.Regis
 		res = append(res, err)
 	}
 
+	if err := m.contextValidateDecompression(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.contextValidateEmailAlert(ctx, formats); err != nil {
 		res = append(res, err)
 	}
@@ -2389,6 +2419,27 @@ func (m *FrontendBase) contextValidateCompression(ctx context.Context, formats s
 				return ve.ValidateName("compression")
 			} else if ce, ok := err.(*errors.CompositeError); ok {
 				return ce.ValidateName("compression")
+			}
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *FrontendBase) contextValidateDecompression(ctx context.Context, formats strfmt.Registry) error {
+
+	if m.Decompression != nil {
+
+		if swag.IsZero(m.Decompression) { // not required
+			return nil
+		}
+
+		if err := m.Decompression.ContextValidate(ctx, formats); err != nil {
+			if ve, ok := err.(*errors.Validation); ok {
+				return ve.ValidateName("decompression")
+			} else if ce, ok := err.(*errors.CompositeError); ok {
+				return ce.ValidateName("decompression")
 			}
 			return err
 		}

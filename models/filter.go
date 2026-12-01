@@ -125,8 +125,8 @@ type Filter struct {
 
 	// type
 	// Required: true
-	// Enum: ["bwlim-in","bwlim-out","cache","compression","comp-req","comp-res","fcgi-app","spoe","trace","lua"]
-	// +kubebuilder:validation:Enum="bwlim-in";"bwlim-out";"cache";"compression";"comp-req";"comp-res";"fcgi-app";"spoe";"trace";"lua";
+	// Enum: ["bwlim-in","bwlim-out","cache","compression","comp-req","comp-res","decomp-req","decomp-res","fcgi-app","spoe","trace","lua"]
+	// +kubebuilder:validation:Enum="bwlim-in";"bwlim-out";"cache";"compression";"comp-req";"comp-res";"decomp-req";"decomp-res";"fcgi-app";"spoe";"trace";"lua";
 	Type string `json:"type"`
 }
 
@@ -260,7 +260,7 @@ var filterTypeTypePropEnum []interface{}
 
 func init() {
 	var res []string
-	if err := json.Unmarshal([]byte(`["bwlim-in","bwlim-out","cache","compression","comp-req","comp-res","fcgi-app","spoe","trace","lua"]`), &res); err != nil {
+	if err := json.Unmarshal([]byte(`["bwlim-in","bwlim-out","cache","compression","comp-req","comp-res","decomp-req","decomp-res","fcgi-app","spoe","trace","lua"]`), &res); err != nil {
 		panic(err)
 	}
 	for _, v := range res {
@@ -287,6 +287,12 @@ const (
 
 	// FilterTypeCompDashRes captures enum value "comp-res"
 	FilterTypeCompDashRes string = "comp-res"
+
+	// FilterTypeDecompDashReq captures enum value "decomp-req"
+	FilterTypeDecompDashReq string = "decomp-req"
+
+	// FilterTypeDecompDashRes captures enum value "decomp-res"
+	FilterTypeDecompDashRes string = "decomp-res"
 
 	// FilterTypeFCGIDashApp captures enum value "fcgi-app"
 	FilterTypeFCGIDashApp string = "fcgi-app"

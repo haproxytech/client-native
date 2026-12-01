@@ -322,6 +322,16 @@ func ParseFilter(f types.Filter) *models.Filter {
 			Type:     "comp-res",
 			Metadata: misc.ParseMetadata(v.Comment),
 		}
+	case *filters.DecompReq:
+		return &models.Filter{
+			Type:     models.FilterTypeDecompDashReq,
+			Metadata: misc.ParseMetadata(v.Comment),
+		}
+	case *filters.DecompRes:
+		return &models.Filter{
+			Type:     models.FilterTypeDecompDashRes,
+			Metadata: misc.ParseMetadata(v.Comment),
+		}
 	case *filters.Spoe:
 		return &models.Filter{
 			Type:       "spoe",
@@ -375,6 +385,16 @@ func SerializeFilter(f models.Filter, opt *options.ConfigurationOptions) types.F
 		}
 	case "comp-res":
 		return &filters.CompRes{
+			Enabled: true,
+			Comment: comment,
+		}
+	case models.FilterTypeDecompDashReq:
+		return &filters.DecompReq{
+			Enabled: true,
+			Comment: comment,
+		}
+	case models.FilterTypeDecompDashRes:
+		return &filters.DecompRes{
 			Enabled: true,
 			Comment: comment,
 		}

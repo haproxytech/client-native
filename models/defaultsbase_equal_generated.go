@@ -48,6 +48,7 @@ func (rec DefaultsBase) Equal(obj DefaultsBase, opts ...eqdiff.GoMethodGenOption
 		EqualPointerInt64(rec.ConnectTimeout, obj.ConnectTimeout, opts...) &&
 		rec.Contstats == obj.Contstats &&
 		EqualPointerCookie(rec.Cookie, obj.Cookie, opts...) &&
+		EqualPointerDecompression(rec.Decompression, obj.Decompression, opts...) &&
 		rec.DefaultBackend == obj.DefaultBackend &&
 		EqualPointerDefaultServer(rec.DefaultServer, obj.DefaultServer, opts...) &&
 		rec.DisableH2Upgrade == obj.DisableH2Upgrade &&

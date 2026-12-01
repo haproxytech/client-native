@@ -146,6 +146,12 @@ func (rec DefaultsBase) Diff(obj DefaultsBase, opts ...eqdiff.GoMethodGenOptions
 		}
 		diff["Cookie"+diffKey] = diffValue
 	}
+	for diffKey, diffValue := range DiffPointerDecompression(rec.Decompression, obj.Decompression, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["Decompression"+diffKey] = diffValue
+	}
 	if rec.DefaultBackend != obj.DefaultBackend {
 		diff["DefaultBackend"] = []interface{}{rec.DefaultBackend, obj.DefaultBackend}
 	}

@@ -601,6 +601,13 @@
                 "nocache": true,
                 "type": "rewrite"
             },
+            "decompression": {
+                "algos_res": [
+                    "deflate",
+                    "gzip"
+                ],
+                "mode_res": "auto"
+            },
             "default_server": {
                 "fall": 2,
                 "health_check_port": 8888,
@@ -1641,6 +1648,12 @@
                 ]
             },
             "contstats": "enabled",
+            "decompression": {
+                "algos_req": [
+                    "gzip"
+                ],
+                "mode_req": "always"
+            },
             "default_backend": "test",
             "description": "this is a frontend description",
             "disabled": true,
@@ -3329,6 +3342,10 @@
                 {
                     "rule-files": null,
                     "type": "comp-res"
+                },
+                {
+                    "rule-files": null,
+                    "type": "decomp-req"
                 }
             ],
             "waf_body_rule_list": [
@@ -3785,6 +3802,17 @@
                 "offload": true
             },
             "connect_timeout": 5000,
+            "decompression": {
+                "algos_req": [
+                    "gzip",
+                    "deflate"
+                ],
+                "algos_res": [
+                    "gzip"
+                ],
+                "mode_req": "auto",
+                "mode_res": "always"
+            },
             "default_backend": "test",
             "default_server": {
                 "fall": 2,

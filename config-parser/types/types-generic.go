@@ -81,7 +81,7 @@ type Int64C struct {
 	Comment string
 }
 
-// String is used by parsers Mode, DefaultBackend, SimpleTimeTwoWords, StatsTimeout, CompressionDirection, CompressionAlgoReq, CPUPolicy, HashPreserveAffinity
+// String is used by parsers Mode, DefaultBackend, SimpleTimeTwoWords, StatsTimeout, CompressionDirection, CompressionAlgoReq, DecompressionModeReq, DecompressionModeRes, CPUPolicy, HashPreserveAffinity
 //
 //generate:type:Mode
 //name:mode
@@ -124,6 +124,17 @@ type Int64C struct {
 //name:compression algo-req
 //test:ok:compression algo-req gzip
 //test:fail:compression algo-req
+//generate:type:DecompressionModeReq
+//name:decompression mode-req
+//test:ok:decompression mode-req auto
+//test:ok:decompression mode-req none # comment
+//test:fail:decompression mode-req
+//test:fail:decompression mode-req auto always
+//generate:type:DecompressionModeRes
+//name:decompression mode-res
+//test:ok:decompression mode-res always
+//test:fail:decompression mode-res
+//test:fail:decompression mode-res auto always
 //generate:type:CPUPolicy
 //name:cpu-policy
 //test:ok:cpu-policy none
@@ -171,7 +182,7 @@ type StringC struct {
 	Comment string
 }
 
-// StringSliceC is used by ConfigSnippet, CompressionAlgo, CompressionType, CompressionTypeReq, CompressionTypeRes, CompressionAlgoRes
+// StringSliceC is used by ConfigSnippet, CompressionAlgo, CompressionType, CompressionTypeReq, CompressionTypeRes, CompressionAlgoRes, DecompressionAlgoReq, DecompressionAlgoRes
 //
 //generate:type:ConfigSnippet
 //name:config-snippet
@@ -201,6 +212,16 @@ type StringC struct {
 //name:compression algo-res
 //test:ok:compression algo-res gzip raw-deflate
 //test:fail:compression algo-res
+//generate:type:DecompressionAlgoReq
+//name:decompression algo-req
+//test:ok:decompression algo-req gzip
+//test:ok:decompression algo-req gzip deflate raw-deflate
+//test:fail:decompression algo-req
+//generate:type:DecompressionAlgoRes
+//name:decompression algo-res
+//test:ok:decompression algo-res uslz-auto
+//test:ok:decompression algo-res deflate gzip # comment
+//test:fail:decompression algo-res
 type StringSliceC struct {
 	Value   []string
 	Comment string

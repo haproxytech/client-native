@@ -241,7 +241,7 @@ func TestDefaultsBaseDiffFalse(t *testing.T) {
 	for _, sample := range samples {
 		result := sample.a.Diff(sample.b)
 		listDiffFields := GetListOfDiffFields(result)
-		if len(listDiffFields) != 118 {
+		if len(listDiffFields) != 119 {
 			json := jsoniter.ConfigCompatibleWithStandardLibrary
 			a, err := json.Marshal(&sample.a)
 			if err != nil {
@@ -251,7 +251,7 @@ func TestDefaultsBaseDiffFalse(t *testing.T) {
 			if err != nil {
 				t.Error(err)
 			}
-			t.Errorf("Expected DefaultsBase to be different in 118 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
+			t.Errorf("Expected DefaultsBase to be different in 119 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
 		}
 	}
 }

@@ -406,6 +406,43 @@ compression:
       type: integer
       x-size: true
       x-display-name: Minimum Size for Responses
+decompression:
+  type: object
+  description: >-
+    Decompression of requests and responses. The request settings need the frontend capability
+    and the response settings the backend capability, so a frontend only takes algos_req and
+    mode_req, and a backend only algos_res and mode_res.
+  properties:
+    algos_req:
+      type: array
+      x-omitempty: true
+      x-display-name: Request Algorithms
+      description: Decompression algorithms for requests. Only the first one is used in TCP mode
+      items:
+        type: string
+        enum: [uslz-auto, gzip, deflate, raw-deflate]
+    algos_res:
+      type: array
+      x-omitempty: true
+      x-display-name: Response Algorithms
+      description: Decompression algorithms for responses. Only the first one is used in TCP mode
+      items:
+        type: string
+        enum: [uslz-auto, gzip, deflate, raw-deflate]
+    mode_req:
+      type: string
+      enum: [none, auto, always]
+      x-display-name: Request Mode
+      description: >-
+        How requests are decompressed: never, only when the stream uses a supported algorithm,
+        or always, rejecting what cannot be decompressed
+    mode_res:
+      type: string
+      enum: [none, auto, always]
+      x-display-name: Response Mode
+      description: >-
+        How responses are decompressed: never, only when the stream uses a supported algorithm,
+        or always, rejecting what cannot be decompressed
 stats_http_request:
   type: object
   required:

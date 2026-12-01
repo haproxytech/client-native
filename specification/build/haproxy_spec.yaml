@@ -3218,6 +3218,8 @@ definitions:
         x-display-name: Continuous Statistics
       cookie:
         $ref: '#/definitions/cookie'
+      decompression:
+        $ref: '#/definitions/decompression'
       default_backend:
         pattern: ^[A-Za-z0-9-_.:]+$
         type: string
@@ -3826,6 +3828,8 @@ definitions:
           - enabled
         type: string
         x-display-name: Continuous Statistics
+      decompression:
+        $ref: '#/definitions/decompression'
       default_backend:
         pattern: ^[A-Za-z0-9-_.:]+$
         type: string
@@ -4278,6 +4282,8 @@ definitions:
         x-dependency:
           mode:
             value: http
+      decompression:
+        $ref: '#/definitions/decompression'
       default_server:
         $ref: '#/definitions/default_server'
       description:
@@ -9040,6 +9046,8 @@ definitions:
           - compression
           - comp-req
           - comp-res
+          - decomp-req
+          - decomp-res
           - fcgi-app
           - spoe
           - trace
@@ -12848,6 +12856,50 @@ definitions:
           type: string
         type: array
         x-omitempty: true
+    type: object
+  decompression:
+    description: Decompression of requests and responses. The request settings need the frontend capability and the response settings the backend capability, so a frontend only takes algos_req and mode_req, and a backend only algos_res and mode_res.
+    properties:
+      algos_req:
+        description: Decompression algorithms for requests. Only the first one is used in TCP mode
+        items:
+          enum:
+            - uslz-auto
+            - gzip
+            - deflate
+            - raw-deflate
+          type: string
+        type: array
+        x-display-name: Request Algorithms
+        x-omitempty: true
+      algos_res:
+        description: Decompression algorithms for responses. Only the first one is used in TCP mode
+        items:
+          enum:
+            - uslz-auto
+            - gzip
+            - deflate
+            - raw-deflate
+          type: string
+        type: array
+        x-display-name: Response Algorithms
+        x-omitempty: true
+      mode_req:
+        description: 'How requests are decompressed: never, only when the stream uses a supported algorithm, or always, rejecting what cannot be decompressed'
+        enum:
+          - none
+          - auto
+          - always
+        type: string
+        x-display-name: Request Mode
+      mode_res:
+        description: 'How responses are decompressed: never, only when the stream uses a supported algorithm, or always, rejecting what cannot be decompressed'
+        enum:
+          - none
+          - auto
+          - always
+        type: string
+        x-display-name: Response Mode
     type: object
   source:
     properties:

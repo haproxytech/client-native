@@ -55,6 +55,10 @@ func (h *Filters) Parse(line string, parts []string, comment string) (string, er
 			err = h.ParseFilter(&CompReq{}, parts, comment)
 		case "comp-res":
 			err = h.ParseFilter(&CompRes{}, parts, comment)
+		case "decomp-req":
+			err = h.ParseFilter(&DecompReq{}, parts, comment)
+		case "decomp-res":
+			err = h.ParseFilter(&DecompRes{}, parts, comment)
 		case "cache":
 			err = h.ParseFilter(&Cache{}, parts, comment)
 		case "spoe":

@@ -39,6 +39,7 @@ func (rec FrontendBase) Equal(obj FrontendBase, opts ...eqdiff.GoMethodGenOption
 		EqualPointerInt64(rec.ClitcpkaIntvl, obj.ClitcpkaIntvl, opts...) &&
 		EqualPointerCompression(rec.Compression, obj.Compression, opts...) &&
 		rec.Contstats == obj.Contstats &&
+		EqualPointerDecompression(rec.Decompression, obj.Decompression, opts...) &&
 		rec.DefaultBackend == obj.DefaultBackend &&
 		rec.Description == obj.Description &&
 		rec.DisableH2Upgrade == obj.DisableH2Upgrade &&

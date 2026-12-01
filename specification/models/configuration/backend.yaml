@@ -307,6 +307,8 @@ backend_base:
           value: http
     compression:
       $ref: "#/definitions/compression"
+    decompression:
+      $ref: "#/definitions/decompression"
     stats_options:
       $ref: "#/definitions/stats_options"
     checkcache:

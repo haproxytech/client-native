@@ -382,6 +382,8 @@ func (s *SectionParser) checkSpecialFields(fieldName string) (bool, any) { //nol
 		return true, s.httpConnectionMode()
 	case "Compression":
 		return true, s.compression()
+	case "Decompression":
+		return true, s.decompression()
 	case "ClitcpkaIdle":
 		return true, s.clitcpkaIdle()
 	case "ClitcpkaIntvl":
@@ -1222,6 +1224,43 @@ func (s *SectionParser) monitorFail() any {
 	return nil
 }
 
+func (s *SectionParser) decompression() any {
+	found := false
+	decompression := &models.Decompression{}
+	algos := func(keyword string) []string {
+		data, err := s.get(keyword, false)
+		if err != nil {
+			return nil
+		}
+		d, ok := data.(*types.StringSliceC)
+		if !ok || d == nil || len(d.Value) == 0 {
+			return nil
+		}
+		found = true
+		return d.Value
+	}
+	mode := func(keyword string) string {
+		data, err := s.get(keyword, false)
+		if err != nil {
+			return ""
+		}
+		d, ok := data.(*types.StringC)
+		if !ok || d == nil || d.Value == "" {
+			return ""
+		}
+		found = true
+		return d.Value
+	}
+	decompression.AlgosReq = algos("decompression algo-req")
+	decompression.AlgosRes = algos("decompression algo-res")
+	decompression.ModeReq = mode("decompression mode-req")
+	decompression.ModeRes = mode("decompression mode-res")
+	if found {
+		return decompression
+	}
+	return nil
+}
+
 func (s *SectionParser) compression() any { //nolint:gocognit
 	compressionFound := false
 	compression := &models.Compression{}
@@ -1756,6 +1795,8 @@ func (s *SectionObject) checkSpecialFields(fieldName string, field reflect.Value
 		return true, s.tcpClflog(field)
 	case "Compression":
 		return true, s.compression(field)
+	case "Decompression":
+		return true, s.decompression(field)
 	case "ClitcpkaIdle":
 		return true, s.clitcpkaIdle(field)
 	case "ClitcpkaIntvl":
@@ -2998,6 +3039,52 @@ func (s *SectionObject) compression(field reflect.Value) error { //nolint:gocogn
 		}
 	}
 
+	return nil
+}
+
+// decompression writes the four decompression keywords. A frontend has no
+// parser for the response ones and a backend none for the request ones, as
+// HAProxy refuses them there.
+func (s *SectionObject) decompression(field reflect.Value) error {
+	decompression := models.Decompression{}
+	if !valueIsNil(field) {
+		d, ok := reflect.TypeAssert[models.Decompression](field.Elem())
+		if !ok {
+			return errors.New("error casting decompression model")
+		}
+		decompression = d
+	}
+	algos := func(v []string) common.ParserData {
+		if len(v) == 0 {
+			return nil
+		}
+		return &types.StringSliceC{Value: v}
+	}
+	mode := func(v string) common.ParserData {
+		if v == "" {
+			return nil
+		}
+		return &types.StringC{Value: v}
+	}
+	for _, keyword := range []struct {
+		name string
+		data common.ParserData
+	}{
+		{"decompression algo-req", algos(decompression.AlgosReq)},
+		{"decompression algo-res", algos(decompression.AlgosRes)},
+		{"decompression mode-req", mode(decompression.ModeReq)},
+		{"decompression mode-res", mode(decompression.ModeRes)},
+	} {
+		if !s.Parser.HasParser(s.Section, keyword.name) {
+			if keyword.data != nil {
+				return NewConfError(ErrValidationError, fmt.Sprintf("%s is not allowed in a %s section", keyword.name, s.Section))
+			}
+			continue
+		}
+		if err := s.set(keyword.name, keyword.data); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 

@@ -230,6 +230,8 @@ type Filter interface {
 //test:ok:filter compression
 //test:ok:filter comp-req
 //test:ok:filter comp-res
+//test:ok:filter decomp-req
+//test:ok:filter decomp-res
 //test:ok:filter spoe config file
 //test:ok:filter spoe engine name config file
 //test:ok:filter trace name name random-parsing random-forwarding hexdump
@@ -272,6 +274,7 @@ type Filter interface {
 //test:fail:filter fcgi-app
 //test:fail:filter fcgi-app first second
 //test:fail:filter compression false
+//test:fail:filter decomp-req extra
 //test:fail:filter spoe
 //test:fail:filter spoe config
 //test:fail:filter spoe engine

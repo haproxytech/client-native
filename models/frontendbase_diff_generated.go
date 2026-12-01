@@ -107,6 +107,12 @@ func (rec FrontendBase) Diff(obj FrontendBase, opts ...eqdiff.GoMethodGenOptions
 	if rec.Contstats != obj.Contstats {
 		diff["Contstats"] = []interface{}{rec.Contstats, obj.Contstats}
 	}
+	for diffKey, diffValue := range DiffPointerDecompression(rec.Decompression, obj.Decompression, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["Decompression"+diffKey] = diffValue
+	}
 	if rec.DefaultBackend != obj.DefaultBackend {
 		diff["DefaultBackend"] = []interface{}{rec.DefaultBackend, obj.DefaultBackend}
 	}

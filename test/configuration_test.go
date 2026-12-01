@@ -458,6 +458,10 @@ defaults unnamed_defaults_1
   option h1-case-adjust-bogus-client
   option h1-case-adjust-bogus-server
   compression offload
+  decompression algo-req gzip deflate
+  decompression algo-res gzip
+  decompression mode-req auto
+  decompression mode-res always
   clitcpka-cnt 10
   clitcpka-idle 10s
   clitcpka-intvl 10
@@ -757,6 +761,8 @@ frontend test
   compression algo-res raw-deflate identity
   compression type-req text/plain application/json
   compression type-res text/plain
+  decompression algo-req gzip
+  decompression mode-req always
   clitcpka-cnt 10
   clitcpka-idle 10s
   clitcpka-intvl 10
@@ -838,6 +844,7 @@ frontend test_2 from test_defaults
   stats realm HAProxy\\ Statistics
   filter comp-req
   filter comp-res
+  filter decomp-req
 
 backend test # my comment
   mode http
@@ -945,6 +952,8 @@ backend test # my comment
   compression type-res text/plain
   compression minsize-req 1k
   compression minsize-res 2048
+  decompression algo-res deflate gzip
+  decompression mode-res auto
   srvtcpka-cnt 10
   srvtcpka-idle 10s
   srvtcpka-intvl 10

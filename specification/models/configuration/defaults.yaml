@@ -372,6 +372,8 @@ defaults_base:
       x-display-name: H1 Adjust Bogus Server
     compression:
       $ref: "#/definitions/compression"
+    decompression:
+      $ref: "#/definitions/decompression"
     stats_options:
       $ref: "#/definitions/stats_options"
     clitcpka_cnt:

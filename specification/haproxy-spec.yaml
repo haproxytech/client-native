@@ -711,6 +711,8 @@ definitions:
     $ref: "models/configuration/http/misc.yaml#/return_header"
   compression:
     $ref: "models/configuration/misc.yaml#/compression"
+  decompression:
+    $ref: "models/configuration/misc.yaml#/decompression"
   source:
     $ref: "models/configuration/source.yaml#/source"
   email_alert:
