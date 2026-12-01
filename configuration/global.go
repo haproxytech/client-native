@@ -2965,6 +2965,16 @@ func ParseGlobalSection(p parser.Parser) (*models.Global, error) { //nolint:goco
 	}
 	global.WorkerID = workerID
 
+	global.OnUnreliableRules, err = parseStringOption(p, "on-unreliable-rules")
+	if err != nil {
+		return nil, err
+	}
+
+	global.UnresolvableServerFqdn, err = parseStringOption(p, "unresolvable-server-fqdn")
+	if err != nil {
+		return nil, err
+	}
+
 	var numaCPUMapping string
 	data, err = p.Get(parser.Global, parser.GlobalSectionName, "numa-cpu-mapping")
 	if err == nil {
@@ -3914,6 +3924,14 @@ func SerializeGlobalSection(p parser.Parser, data *models.Global, opt *options.C
 	}
 
 	if err := serializeStringOption(p, "worker-id", data.WorkerID); err != nil {
+		return err
+	}
+
+	if err := serializeStringOption(p, "on-unreliable-rules", data.OnUnreliableRules); err != nil {
+		return err
+	}
+
+	if err := serializeStringOption(p, "unresolvable-server-fqdn", data.UnresolvableServerFqdn); err != nil {
 		return err
 	}
 

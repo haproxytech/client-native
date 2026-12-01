@@ -2875,6 +2875,14 @@ definitions:
         type: string
       ocsp_update_options:
         $ref: '#/definitions/ocsp_update_options'
+      on_unreliable_rules:
+        description: How the http-request access control rules that are easy to bypass, because their condition matches on the path, the URL or the query string, are reported. HAProxy emits a notice when not set
+        enum:
+          - notice
+          - warn
+          - ignore
+        type: string
+        x-display-name: On Unreliable Rules
       performance_options:
         $ref: '#/definitions/performance_options'
       pidfile:
@@ -3022,6 +3030,13 @@ definitions:
         x-display-name: UID
       ulimit_n:
         type: integer
+      unresolvable_server_fqdn:
+        description: What to do with a server whose name has a component longer than 63 characters, which DNS cannot resolve. With warn the server is put in maintenance, otherwise HAProxy refuses to start
+        enum:
+          - fail
+          - warn
+        type: string
+        x-display-name: Unresolvable Server FQDN
       user:
         pattern: ^[^\s]+$
         type: string

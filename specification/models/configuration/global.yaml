@@ -54,6 +54,20 @@ global_base:
       pattern: '^[^\s]+$'
       x-display-name: Worker ID
       description: Replaces the worker process identifier generated at boot and exported as HAPROXY_WORKER_ID
+    on_unreliable_rules:
+      type: string
+      enum: [notice, warn, ignore]
+      x-display-name: On Unreliable Rules
+      description: >-
+        How the http-request access control rules that are easy to bypass, because their condition
+        matches on the path, the URL or the query string, are reported. HAProxy emits a notice when not set
+    unresolvable_server_fqdn:
+      type: string
+      enum: [fail, warn]
+      x-display-name: Unresolvable Server FQDN
+      description: >-
+        What to do with a server whose name has a component longer than 63 characters, which DNS cannot resolve.
+        With warn the server is put in maintenance, otherwise HAProxy refuses to start
     description:
       type: string
       description: Text that describes the instance

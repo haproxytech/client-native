@@ -292,6 +292,8 @@
         "strict_limits": true,
         "thread_groups": 1,
         "worker_id": "\"node1-${HAPROXY_WORKER_ID}\"",
+        "on_unreliable_rules": "ignore",
+        "unresolvable_server_fqdn": "warn",
         "tune_options": {
             "applet_zero_copy_forwarding": "disabled",
             "cli_max_payload_size": 262144,

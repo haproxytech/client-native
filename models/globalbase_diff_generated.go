@@ -277,6 +277,9 @@ func (rec GlobalBase) Diff(obj GlobalBase, opts ...eqdiff.GoMethodGenOptions) ma
 		}
 		diff["OcspUpdateOptions"+diffKey] = diffValue
 	}
+	if rec.OnUnreliableRules != obj.OnUnreliableRules {
+		diff["OnUnreliableRules"] = []interface{}{rec.OnUnreliableRules, obj.OnUnreliableRules}
+	}
 	for diffKey, diffValue := range DiffPointerPerformanceOptions(rec.PerformanceOptions, obj.PerformanceOptions, opts...) {
 		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
 			diffKey = "." + diffKey
@@ -384,6 +387,9 @@ func (rec GlobalBase) Diff(obj GlobalBase, opts ...eqdiff.GoMethodGenOptions) ma
 	}
 	if rec.Ulimitn != obj.Ulimitn {
 		diff["Ulimitn"] = []interface{}{rec.Ulimitn, obj.Ulimitn}
+	}
+	if rec.UnresolvableServerFqdn != obj.UnresolvableServerFqdn {
+		diff["UnresolvableServerFqdn"] = []interface{}{rec.UnresolvableServerFqdn, obj.UnresolvableServerFqdn}
 	}
 	if rec.User != obj.User {
 		diff["User"] = []interface{}{rec.User, obj.User}

@@ -239,7 +239,7 @@ func TestGlobalBaseDiffFalse(t *testing.T) {
 	for _, sample := range samples {
 		result := sample.a.Diff(sample.b)
 		listDiffFields := GetListOfDiffFields(result)
-		if len(listDiffFields) != 83 {
+		if len(listDiffFields) != 85 {
 			json := jsoniter.ConfigCompatibleWithStandardLibrary
 			a, err := json.Marshal(&sample.a)
 			if err != nil {
@@ -249,7 +249,7 @@ func TestGlobalBaseDiffFalse(t *testing.T) {
 			if err != nil {
 				t.Error(err)
 			}
-			t.Errorf("Expected GlobalBase to be different in 83 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
+			t.Errorf("Expected GlobalBase to be different in 85 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
 		}
 	}
 }

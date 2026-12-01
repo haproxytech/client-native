@@ -83,6 +83,8 @@ global
   acceptable-http-request-violations none
   acceptable-http-request-violations +non-ascii-in-url
   acceptable-http-response-violations all,-nul-in-header-value
+  on-unreliable-rules warn
+  unresolvable-server-fqdn warn
   expose-deprecated-directives
   force-cfg-parser-pause 1s
   warn-blocked-traffic-after 50ms

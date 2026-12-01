@@ -558,6 +558,8 @@ func (p *configParser) getGlobalParser() *Parsers { //nolint: maintidx
 	addParser(parser, &sequence, &parsers.HTTPFailCodes{})
 	addParser(parser, &sequence, &simple.ArrayString{Name: "acceptable-http-request-violations"})
 	addParser(parser, &sequence, &simple.ArrayString{Name: "acceptable-http-response-violations"})
+	addParser(parser, &sequence, &simple.Word{Name: "on-unreliable-rules"})
+	addParser(parser, &sequence, &simple.Word{Name: "unresolvable-server-fqdn"})
 	addParser(parser, &sequence, &simple.OnOff{Name: "ocsp-update.disable"})
 	addParser(parser, &sequence, &simple.Word{Name: "ocsp-update.httpproxy"})
 	addParser(parser, &sequence, &simple.Number{Name: "ocsp-update.mindelay"})

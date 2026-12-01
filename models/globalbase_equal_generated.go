@@ -77,6 +77,7 @@ func (rec GlobalBase) Equal(obj GlobalBase, opts ...eqdiff.GoMethodGenOptions) b
 		rec.Node == obj.Node &&
 		rec.NumaCPUMapping == obj.NumaCPUMapping &&
 		EqualPointerOcspUpdateOptions(rec.OcspUpdateOptions, obj.OcspUpdateOptions, opts...) &&
+		rec.OnUnreliableRules == obj.OnUnreliableRules &&
 		EqualPointerPerformanceOptions(rec.PerformanceOptions, obj.PerformanceOptions, opts...) &&
 		rec.Pidfile == obj.Pidfile &&
 		rec.Pp2NeverSendLocal == obj.Pp2NeverSendLocal &&
@@ -101,6 +102,7 @@ func (rec GlobalBase) Equal(obj GlobalBase, opts ...eqdiff.GoMethodGenOptions) b
 		EqualPointerTuneZlibOptions(rec.TuneZlibOptions, obj.TuneZlibOptions, opts...) &&
 		rec.UID == obj.UID &&
 		rec.Ulimitn == obj.Ulimitn &&
+		rec.UnresolvableServerFqdn == obj.UnresolvableServerFqdn &&
 		rec.User == obj.User &&
 		EqualPointerInt64(rec.WarnBlockedTrafficAfter, obj.WarnBlockedTrafficAfter, opts...) &&
 		rec.WorkerID == obj.WorkerID &&

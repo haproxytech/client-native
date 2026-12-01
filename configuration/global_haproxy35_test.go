@@ -73,6 +73,8 @@ func TestGlobalHAProxy35Keywords(t *testing.T) {
 		{"ktls unsafe", []string{"tune.ssl.ktls-unsafe"}, `{"tune_ssl_options":{"ktls_unsafe":true}}`},
 		{"vars from map max", []string{"tune.vars.from-map.max 0"}, `{"tune_vars_options":{"from_map_max":0}}`},
 		{"worker id", []string{`worker-id "node1-${HAPROXY_WORKER_ID}"`}, `{"worker_id":"\"node1-${HAPROXY_WORKER_ID}\""}`},
+		{"on unreliable rules", []string{"on-unreliable-rules warn"}, `{"on_unreliable_rules":"warn"}`},
+		{"unresolvable server fqdn", []string{"unresolvable-server-fqdn warn"}, `{"unresolvable_server_fqdn":"warn"}`},
 		{
 			"request violations",
 			[]string{"acceptable-http-request-violations none", "acceptable-http-request-violations +non-ascii-in-url,fragment-in-url"},
@@ -141,6 +143,8 @@ func TestGlobalHAProxy35KeywordsRejectInvalid(t *testing.T) {
 		`{"tune_options":{"sched_remote_work_budget":-1}}`,
 		`{"tune_ssl_options":{"keyupdate_rate_limit":-1}}`,
 		`{"worker_id":"node 1"}`,
+		`{"on_unreliable_rules":"alert"}`,
+		`{"unresolvable_server_fqdn":"ignore"}`,
 		`{"acceptable_http_request_violations":["none\n  maxconn 1"]}`,
 		`{"acceptable_http_response_violations":["all, -http-1.0-status-1xx"]}`,
 	} {

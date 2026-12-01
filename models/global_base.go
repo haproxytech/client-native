@@ -237,6 +237,11 @@ type GlobalBase struct {
 	// ocsp update options
 	OcspUpdateOptions *OcspUpdateOptions `json:"ocsp_update_options,omitempty"`
 
+	// How the http-request access control rules that are easy to bypass, because their condition matches on the path, the URL or the query string, are reported. HAProxy emits a notice when not set
+	// Enum: ["notice","warn","ignore"]
+	// +kubebuilder:validation:Enum="notice";"warn";"ignore";
+	OnUnreliableRules string `json:"on_unreliable_rules,omitempty"`
+
 	// performance options
 	PerformanceOptions *PerformanceOptions `json:"performance_options,omitempty"`
 
@@ -320,6 +325,11 @@ type GlobalBase struct {
 
 	// ulimit n
 	Ulimitn int64 `json:"ulimit_n,omitempty"`
+
+	// What to do with a server whose name has a component longer than 63 characters, which DNS cannot resolve. With warn the server is put in maintenance, otherwise HAProxy refuses to start
+	// Enum: ["fail","warn"]
+	// +kubebuilder:validation:Enum="fail";"warn";
+	UnresolvableServerFqdn string `json:"unresolvable_server_fqdn,omitempty"`
 
 	// user
 	// Pattern: ^[^\s]+$
@@ -492,6 +502,10 @@ func (m *GlobalBase) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := m.validateOnUnreliableRules(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validatePerformanceOptions(formats); err != nil {
 		res = append(res, err)
 	}
@@ -545,6 +559,10 @@ func (m *GlobalBase) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateTuneZlibOptions(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateUnresolvableServerFqdn(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -1355,6 +1373,51 @@ func (m *GlobalBase) validateOcspUpdateOptions(formats strfmt.Registry) error {
 	return nil
 }
 
+var globalBaseTypeOnUnreliableRulesPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["notice","warn","ignore"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		globalBaseTypeOnUnreliableRulesPropEnum = append(globalBaseTypeOnUnreliableRulesPropEnum, v)
+	}
+}
+
+const (
+
+	// GlobalBaseOnUnreliableRulesNotice captures enum value "notice"
+	GlobalBaseOnUnreliableRulesNotice string = "notice"
+
+	// GlobalBaseOnUnreliableRulesWarn captures enum value "warn"
+	GlobalBaseOnUnreliableRulesWarn string = "warn"
+
+	// GlobalBaseOnUnreliableRulesIgnore captures enum value "ignore"
+	GlobalBaseOnUnreliableRulesIgnore string = "ignore"
+)
+
+// prop value enum
+func (m *GlobalBase) validateOnUnreliableRulesEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, globalBaseTypeOnUnreliableRulesPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *GlobalBase) validateOnUnreliableRules(formats strfmt.Registry) error {
+	if swag.IsZero(m.OnUnreliableRules) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateOnUnreliableRulesEnum("on_unreliable_rules", "body", m.OnUnreliableRules); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func (m *GlobalBase) validatePerformanceOptions(formats strfmt.Registry) error {
 	if swag.IsZero(m.PerformanceOptions) { // not required
 		return nil
@@ -1611,6 +1674,48 @@ func (m *GlobalBase) validateTuneZlibOptions(formats strfmt.Registry) error {
 			}
 			return err
 		}
+	}
+
+	return nil
+}
+
+var globalBaseTypeUnresolvableServerFqdnPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["fail","warn"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		globalBaseTypeUnresolvableServerFqdnPropEnum = append(globalBaseTypeUnresolvableServerFqdnPropEnum, v)
+	}
+}
+
+const (
+
+	// GlobalBaseUnresolvableServerFqdnFail captures enum value "fail"
+	GlobalBaseUnresolvableServerFqdnFail string = "fail"
+
+	// GlobalBaseUnresolvableServerFqdnWarn captures enum value "warn"
+	GlobalBaseUnresolvableServerFqdnWarn string = "warn"
+)
+
+// prop value enum
+func (m *GlobalBase) validateUnresolvableServerFqdnEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, globalBaseTypeUnresolvableServerFqdnPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *GlobalBase) validateUnresolvableServerFqdn(formats strfmt.Registry) error {
+	if swag.IsZero(m.UnresolvableServerFqdn) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateUnresolvableServerFqdnEnum("unresolvable_server_fqdn", "body", m.UnresolvableServerFqdn); err != nil {
+		return err
 	}
 
 	return nil

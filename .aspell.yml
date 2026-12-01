@@ -217,6 +217,7 @@ allowed:
   - uniq
   - unix
   - unmarshalling
+  - unresolvable
   - unsub
   - uri
   - url

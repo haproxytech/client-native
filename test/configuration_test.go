@@ -212,6 +212,8 @@ global
   ssl-skip-self-issued-ca
   node node
   worker-id "node1-${HAPROXY_WORKER_ID}"
+  on-unreliable-rules ignore
+  unresolvable-server-fqdn warn
   description description
   expose-deprecated-directives
   expose-experimental-directives
