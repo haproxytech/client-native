@@ -30,6 +30,8 @@ func (rec TuneSslOptions) Equal(obj TuneSslOptions, opts ...eqdiff.GoMethodGenOp
 		rec.ForcePrivateCache == obj.ForcePrivateCache &&
 		EqualPointerInt64(rec.HardMaxrecord, obj.HardMaxrecord, opts...) &&
 		rec.Keylog == obj.Keylog &&
+		EqualPointerInt64(rec.KeyupdateRateLimit, obj.KeyupdateRateLimit, opts...) &&
+		rec.KtlsUnsafe == obj.KtlsUnsafe &&
 		EqualPointerInt64(rec.Lifetime, obj.Lifetime, opts...) &&
 		EqualPointerInt64(rec.Maxrecord, obj.Maxrecord, opts...) &&
 		EqualPointerInt64(rec.OcspUpdateMaxDelay, obj.OcspUpdateMaxDelay, opts...) &&

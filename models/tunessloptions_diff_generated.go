@@ -56,6 +56,15 @@ func (rec TuneSslOptions) Diff(obj TuneSslOptions, opts ...eqdiff.GoMethodGenOpt
 	if rec.Keylog != obj.Keylog {
 		diff["Keylog"] = []interface{}{rec.Keylog, obj.Keylog}
 	}
+	for diffKey, diffValue := range DiffPointerInt64(rec.KeyupdateRateLimit, obj.KeyupdateRateLimit, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["KeyupdateRateLimit"+diffKey] = diffValue
+	}
+	if rec.KtlsUnsafe != obj.KtlsUnsafe {
+		diff["KtlsUnsafe"] = []interface{}{rec.KtlsUnsafe, obj.KtlsUnsafe}
+	}
 	for diffKey, diffValue := range DiffPointerInt64(rec.Lifetime, obj.Lifetime, opts...) {
 		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
 			diffKey = "." + diffKey

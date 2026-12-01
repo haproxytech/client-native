@@ -25,13 +25,18 @@ func (rec TuneOptions) Equal(obj TuneOptions, opts ...eqdiff.GoMethodGenOptions)
 	return rec.AppletZeroCopyForwarding == obj.AppletZeroCopyForwarding &&
 		EqualPointerInt64(rec.CliMaxPayloadSize, obj.CliMaxPayloadSize, opts...) &&
 		rec.CompMaxlevel == obj.CompMaxlevel &&
+		rec.CompResRing == obj.CompResRing &&
+		EqualSliceString(rec.DebugFileDirectories, obj.DebugFileDirectories, opts...) &&
 		rec.DefaultsPurge == obj.DefaultsPurge &&
+		rec.DefaultsPurgeServers == obj.DefaultsPurgeServers &&
+		rec.DisableElfSymbols == obj.DisableElfSymbols &&
 		rec.DisableFastForward == obj.DisableFastForward &&
 		rec.DisableZeroCopyForwarding == obj.DisableZeroCopyForwarding &&
 		EqualSliceString(rec.EpollMaskEvents, obj.EpollMaskEvents, opts...) &&
 		rec.EventsMaxEventsAtOnce == obj.EventsMaxEventsAtOnce &&
 		rec.FailAlloc == obj.FailAlloc &&
 		rec.FdEdgeTriggered == obj.FdEdgeTriggered &&
+		rec.FdTables == obj.FdTables &&
 		EqualPointerInt64(rec.GlitchesKillCPUUsage, obj.GlitchesKillCPUUsage, opts...) &&
 		EqualPointerInt64(rec.H1BeGlitchesThreshold, obj.H1BeGlitchesThreshold, opts...) &&
 		EqualPointerInt64(rec.H1FeGlitchesThreshold, obj.H1FeGlitchesThreshold, opts...) &&
@@ -42,6 +47,7 @@ func (rec TuneOptions) Equal(obj TuneOptions, opts ...eqdiff.GoMethodGenOptions)
 		rec.H2BeMaxConcurrentStreams == obj.H2BeMaxConcurrentStreams &&
 		rec.H2BeMaxFramesAtOnce == obj.H2BeMaxFramesAtOnce &&
 		EqualPointerInt64(rec.H2BeRxbuf, obj.H2BeRxbuf, opts...) &&
+		rec.H2FeEnabled == obj.H2FeEnabled &&
 		EqualPointerInt64(rec.H2FeGlitchesThreshold, obj.H2FeGlitchesThreshold, opts...) &&
 		rec.H2FeInitialWindowSize == obj.H2FeInitialWindowSize &&
 		rec.H2FeMaxConcurrentStreams == obj.H2FeMaxConcurrentStreams &&
@@ -80,6 +86,7 @@ func (rec TuneOptions) Equal(obj TuneOptions, opts ...eqdiff.GoMethodGenOptions)
 		EqualPointerInt64(rec.RingQueues, obj.RingQueues, opts...) &&
 		rec.RunqueueDepth == obj.RunqueueDepth &&
 		rec.SchedLowLatency == obj.SchedLowLatency &&
+		rec.SchedRemoteWorkBudget == obj.SchedRemoteWorkBudget &&
 		EqualPointerInt64(rec.StickCounters, obj.StickCounters, opts...) &&
 		EqualPointerInt64(rec.StreamsElasticity, obj.StreamsElasticity, opts...) &&
 		rec.TakeoverOtherTgConnections == obj.TakeoverOtherTgConnections

@@ -94,6 +94,8 @@ func TestTuneSslOptionsEqualFalse(t *testing.T) {
 		result.DefaultDhParam = sample.DefaultDhParam + 1
 		result.ForcePrivateCache = !sample.ForcePrivateCache
 		result.HardMaxrecord = Ptr(*sample.HardMaxrecord + 1)
+		result.KeyupdateRateLimit = Ptr(*sample.KeyupdateRateLimit + 1)
+		result.KtlsUnsafe = !sample.KtlsUnsafe
 		result.Lifetime = Ptr(*sample.Lifetime + 1)
 		result.Maxrecord = Ptr(*sample.Maxrecord + 1)
 		result.OcspUpdateMaxDelay = Ptr(*sample.OcspUpdateMaxDelay + 1)
@@ -185,6 +187,8 @@ func TestTuneSslOptionsDiffFalse(t *testing.T) {
 		result.DefaultDhParam = sample.DefaultDhParam + 1
 		result.ForcePrivateCache = !sample.ForcePrivateCache
 		result.HardMaxrecord = Ptr(*sample.HardMaxrecord + 1)
+		result.KeyupdateRateLimit = Ptr(*sample.KeyupdateRateLimit + 1)
+		result.KtlsUnsafe = !sample.KtlsUnsafe
 		result.Lifetime = Ptr(*sample.Lifetime + 1)
 		result.Maxrecord = Ptr(*sample.Maxrecord + 1)
 		result.OcspUpdateMaxDelay = Ptr(*sample.OcspUpdateMaxDelay + 1)
@@ -197,7 +201,7 @@ func TestTuneSslOptionsDiffFalse(t *testing.T) {
 	for _, sample := range samples {
 		result := sample.a.Diff(sample.b)
 		listDiffFields := GetListOfDiffFields(result)
-		if len(listDiffFields) != 12 {
+		if len(listDiffFields) != 14 {
 			json := jsoniter.ConfigCompatibleWithStandardLibrary
 			a, err := json.Marshal(&sample.a)
 			if err != nil {
@@ -207,7 +211,7 @@ func TestTuneSslOptionsDiffFalse(t *testing.T) {
 			if err != nil {
 				t.Error(err)
 			}
-			t.Errorf("Expected TuneSslOptions to be different in 12 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
+			t.Errorf("Expected TuneSslOptions to be different in 14 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
 		}
 	}
 }

@@ -32,6 +32,9 @@ import (
 // swagger:model tune_vars_options
 type TuneVarsOptions struct {
 
+	// Maximum number of map entries processed by the set-vars-from-map action in a single rule evaluation
+	FromMapMax *int64 `json:"from_map_max,omitempty"`
+
 	// global max size
 	GlobalMaxSize *int64 `json:"global_max_size,omitempty"`
 

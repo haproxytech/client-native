@@ -568,9 +568,26 @@ tune_options:
     comp_maxlevel:
       type: integer
       x-display-name: Maximum Compression Level
+    comp_res_ring:
+      type: string
+      enum: [enabled, disabled]
+      description: Enables or disables the allocation of a ring keeping the history between flushes of compressed responses
+    debug_file_directories:
+      type: array
+      description: Directories searched for the separate debug files of stripped executables and libraries
+      x-omitempty: true
+      items:
+        type: string
+        pattern: '^[^\s]+$'
     defaults_purge:
       type: boolean
       x-display-name: Force deletion of defaults section after parsing to save memory
+    defaults_purge_servers:
+      type: boolean
+      description: Force deletion of default-server instances after parsing to save memory
+    disable_elf_symbols:
+      type: boolean
+      description: Disables the in-process symbol table used to name functions in backtraces
     disable_fast_forward:
       type: boolean
       x-display-name: Disable fast-forwarding
@@ -644,6 +661,10 @@ tune_options:
       description: HTTP/2 receive buffer size for outgoing connections
       x-nullable: true
       x-size: true
+    h2_fe_enabled:
+      type: string
+      enum: [enabled, disabled]
+      description: Enables or disables HTTP/2 on all frontends
     h2_fe_initial_window_size:
       type: integer
       description: Initial window size for incoming connections
@@ -780,6 +801,10 @@ tune_options:
       type: string
       enum: [enabled, disabled]
       x-display-name: Low Latency Task Scheduler
+    sched_remote_work_budget:
+      type: integer
+      minimum: 1
+      description: Maximum number of deferred work items a thread processes in a row on behalf of other threads or thread groups
     stick_counters:
       type: integer
       x-display-name: Number of stick-counters
@@ -798,6 +823,12 @@ tune_options:
       type: string
       enum: [enabled, disabled]
       x-display-name: Edge-triggered polling mode
+    fd_tables:
+      type: string
+      enum: [shared, per-thread-group]
+      description: >-
+        Shares the file descriptor tables between all threads or keeps one per thread group.
+        The keyword is experimental and needs expose_experimental_directives
 tune_quic_options:
   type: object
   properties:
@@ -997,6 +1028,10 @@ tune_quic_options:
 tune_vars_options:
   type: object
   properties:
+    from_map_max:
+      type: integer
+      description: Maximum number of map entries processed by the set-vars-from-map action in a single rule evaluation
+      x-nullable: true
     global_max_size:
       type: integer
       x-display-name: Variables Global Max Size
@@ -1053,6 +1088,14 @@ tune_ssl_options:
       type: string
       enum: [enabled, disabled]
       x-display-name: SSL Log TLS Keys
+    keyupdate_rate_limit:
+      type: integer
+      minimum: 0
+      description: Number of TLS KeyUpdate messages accepted per second before the connection is killed, 0 disables the limit
+      x-nullable: true
+    ktls_unsafe:
+      type: boolean
+      description: Use kTLS even on OpenSSL versions affected by the stream corruption bug
     lifetime:
       type: integer
       minimum: 0

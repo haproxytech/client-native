@@ -58,7 +58,11 @@ global
   tune.bufsize.small 8k
   tune.cli.max-payload-size 256k
   tune.comp.maxlevel 14
-  tune.defaults.purge
+  tune.comp.res.ring off
+  tune.debug-file-directory /opt/debug
+  tune.debug-file-directory /srv/debug
+  tune.defaults.purge all
+  tune.disable-elf-symbols
   tune.disable-fast-forward
   tune.disable-zero-copy-forwarding
   tune.events.max-events-at-once 10
@@ -111,6 +115,7 @@ global
   tune.ring.queues 8
   tune.runqueue-depth 38
   tune.sched.low-latency on
+  tune.sched.remote-work-budget 32
   tune.sndbuf.backend 1024
   tune.sndbuf.client 39
   tune.sndbuf.frontend 2048
@@ -119,6 +124,8 @@ global
   tune.ssl.certificate-compression off
   tune.ssl.force-private-cache
   tune.ssl.keylog on
+  tune.ssl.keyupdate-rate-limit 50
+  tune.ssl.ktls-unsafe
   tune.ssl.lifetime 43
   tune.ssl.maxrecord 44
   tune.ssl.default-dh-param 45
@@ -129,6 +136,7 @@ global
   tune.stick-counters 50
   tune.streams-elasticity 120
   tune.takeover-other-tg-connections none
+  tune.vars.from-map.max 200
   tune.vars.global-max-size 51
   tune.vars.proc-max-size 52
   tune.vars.reqres-max-size 53
@@ -206,6 +214,7 @@ global
   description description
   expose-deprecated-directives
   expose-experimental-directives
+  tune.fd.tables per-thread-group
   force-cfg-parser-pause 1s
   insecure-fork-wanted
   insecure-setuid-wanted
@@ -285,6 +294,7 @@ global
   tune.h2.be.initial-window-size 201
   tune.h2.be.max-concurrent-streams 202
   tune.h2.be.rxbuf 16k
+  tune.h2.fe.enabled off
   tune.h2.fe.glitches-threshold 8
   tune.h2.fe.initial-window-size 203
   tune.h2.fe.max-concurrent-streams 204

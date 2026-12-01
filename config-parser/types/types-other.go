@@ -162,6 +162,15 @@ type SimpleStringKeyValue struct{}
 //parser:type:StringKeyValueC
 type ArrayStringKeyValue struct{}
 
+//name:array-string
+//is:multiple
+//no:sections
+//no:parse
+//struct:name:ArrayString
+//dir:simple
+//parser:type:StringC
+type ArrayString struct{}
+
 //name:simple-time
 //no:sections
 //struct:name:Time

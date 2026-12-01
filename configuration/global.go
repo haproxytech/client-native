@@ -1415,13 +1415,38 @@ func parseTuneOptions(p parser.Parser) (*models.TuneOptions, error) { //nolint:g
 		options.CompMaxlevel = intOption
 	}
 
-	boolOption, err = parseBoolOption(p, "tune.defaults.purge")
+	strOption, err = parseOnOffOption(p, "tune.comp.res.ring")
+	if err != nil {
+		return nil, err
+	}
+	if strOption != "" {
+		isEmpty = false
+		options.CompResRing = strOption
+	}
+
+	options.DebugFileDirectories, err = parseStringArrayOption(p, "tune.debug-file-directory")
+	if err != nil {
+		return nil, err
+	}
+	if len(options.DebugFileDirectories) > 0 {
+		isEmpty = false
+	}
+
+	options.DefaultsPurge, options.DefaultsPurgeServers, err = parseDefaultsPurge(p)
+	if err != nil {
+		return nil, err
+	}
+	if options.DefaultsPurge || options.DefaultsPurgeServers {
+		isEmpty = false
+	}
+
+	boolOption, err = parseBoolOption(p, "tune.disable-elf-symbols")
 	if err != nil {
 		return nil, err
 	}
 	if boolOption {
 		isEmpty = false
-		options.DefaultsPurge = boolOption
+		options.DisableElfSymbols = boolOption
 	}
 
 	boolOption, err = parseBoolOption(p, "tune.disable-fast-forward")
@@ -1714,6 +1739,15 @@ func parseTuneOptions(p parser.Parser) (*models.TuneOptions, error) { //nolint:g
 		options.SchedLowLatency = strOption
 	}
 
+	intOption, err = parseInt64Option(p, "tune.sched.remote-work-budget")
+	if err != nil {
+		return nil, err
+	}
+	if intOption != 0 {
+		isEmpty = false
+		options.SchedRemoteWorkBudget = intOption
+	}
+
 	intPOption, err = parseInt64POption(p, "tune.stick-counters")
 	if err != nil {
 		return nil, err
@@ -1748,6 +1782,15 @@ func parseTuneOptions(p parser.Parser) (*models.TuneOptions, error) { //nolint:g
 	if strOption != "" {
 		isEmpty = false
 		options.FdEdgeTriggered = strOption
+	}
+
+	strOption, err = parseStringOption(p, "tune.fd.tables")
+	if err != nil {
+		return nil, err
+	}
+	if strOption != "" {
+		isEmpty = false
+		options.FdTables = strOption
 	}
 
 	strOption, err = parseOnOffOption(p, "tune.h1.zero-copy-fwd-recv")
@@ -1811,6 +1854,15 @@ func parseTuneOptions(p parser.Parser) (*models.TuneOptions, error) { //nolint:g
 	if intPOption != nil {
 		isEmpty = false
 		options.H2BeRxbuf = intPOption
+	}
+
+	strOption, err = parseOnOffOption(p, "tune.h2.fe.enabled")
+	if err != nil {
+		return nil, err
+	}
+	if strOption != "" {
+		isEmpty = false
+		options.H2FeEnabled = strOption
 	}
 
 	intPOption, err = parseInt64POption(p, "tune.h2.fe.glitches-threshold")
@@ -2363,6 +2415,24 @@ func parseTuneSSLOptions(p parser.Parser) (*models.TuneSslOptions, error) {
 		options.Keylog = strOption
 	}
 
+	intPOption, err = parseInt64POption(p, "tune.ssl.keyupdate-rate-limit")
+	if err != nil {
+		return nil, err
+	}
+	if intPOption != nil {
+		isEmpty = false
+		options.KeyupdateRateLimit = intPOption
+	}
+
+	boolOption, err = parseBoolOption(p, "tune.ssl.ktls-unsafe")
+	if err != nil {
+		return nil, err
+	}
+	if boolOption {
+		isEmpty = false
+		options.KtlsUnsafe = boolOption
+	}
+
 	intPOption, err = parseTimeoutOption(p, "tune.ssl.lifetime")
 	if err != nil {
 		return nil, err
@@ -2444,7 +2514,16 @@ func parseTuneSSLOptions(p parser.Parser) (*models.TuneSslOptions, error) {
 func parseTuneVarsOptions(p parser.Parser) (*models.TuneVarsOptions, error) {
 	options := &models.TuneVarsOptions{}
 	isEmpty := true
-	intPOption, err := parseSizeOption(p, "tune.vars.global-max-size")
+	intPOption, err := parseInt64POption(p, "tune.vars.from-map.max")
+	if err != nil {
+		return nil, err
+	}
+	if intPOption != nil {
+		isEmpty = false
+		options.FromMapMax = intPOption
+	}
+
+	intPOption, err = parseSizeOption(p, "tune.vars.global-max-size")
 	if err != nil {
 		return nil, err
 	}
@@ -4162,6 +4241,12 @@ func serializeTuneSSLOptions(p parser.Parser, options *models.TuneSslOptions, co
 	if err := serializeOnOffOption(p, "tune.ssl.keylog", options.Keylog); err != nil {
 		return err
 	}
+	if err := serializeInt64POption(p, "tune.ssl.keyupdate-rate-limit", options.KeyupdateRateLimit); err != nil {
+		return err
+	}
+	if err := serializeBoolOption(p, "tune.ssl.ktls-unsafe", options.KtlsUnsafe); err != nil {
+		return err
+	}
 	if err := serializeTimeoutOption(p, "tune.ssl.lifetime", options.Lifetime, configOptions); err != nil {
 		return err
 	}
@@ -4180,6 +4265,9 @@ func serializeTuneSSLOptions(p parser.Parser, options *models.TuneSslOptions, co
 func serializeTuneVarsOptions(p parser.Parser, options *models.TuneVarsOptions) error {
 	if options == nil {
 		options = &models.TuneVarsOptions{}
+	}
+	if err := serializeInt64POption(p, "tune.vars.from-map.max", options.FromMapMax); err != nil {
+		return err
 	}
 	if err := serializeSizeOption(p, "tune.vars.global-max-size", options.GlobalMaxSize); err != nil {
 		return err
@@ -4219,7 +4307,16 @@ func serializeTuneOptions(p parser.Parser, options *models.TuneOptions, configOp
 	if err := serializeInt64Option(p, "tune.comp.maxlevel", options.CompMaxlevel); err != nil {
 		return err
 	}
-	if err := serializeBoolOption(p, "tune.defaults.purge", options.DefaultsPurge); err != nil {
+	if err := serializeOnOffOption(p, "tune.comp.res.ring", options.CompResRing); err != nil {
+		return err
+	}
+	if err := serializeStringArrayOption(p, "tune.debug-file-directory", options.DebugFileDirectories); err != nil {
+		return err
+	}
+	if err := serializeDefaultsPurge(p, options.DefaultsPurge, options.DefaultsPurgeServers); err != nil {
+		return err
+	}
+	if err := serializeBoolOption(p, "tune.disable-elf-symbols", options.DisableElfSymbols); err != nil {
 		return err
 	}
 	if err := serializeBoolOption(p, "tune.disable-fast-forward", options.DisableFastForward); err != nil {
@@ -4318,6 +4415,9 @@ func serializeTuneOptions(p parser.Parser, options *models.TuneOptions, configOp
 	if err := serializeOnOffOption(p, "tune.sched.low-latency", options.SchedLowLatency); err != nil {
 		return err
 	}
+	if err := serializeInt64Option(p, "tune.sched.remote-work-budget", options.SchedRemoteWorkBudget); err != nil {
+		return err
+	}
 	if err := serializeInt64POption(p, "tune.stick-counters", options.StickCounters); err != nil {
 		return err
 	}
@@ -4328,6 +4428,9 @@ func serializeTuneOptions(p parser.Parser, options *models.TuneOptions, configOp
 		return err
 	}
 	if err := serializeOnOffOption(p, "tune.fd.edge-triggered", options.FdEdgeTriggered); err != nil {
+		return err
+	}
+	if err := serializeStringOption(p, "tune.fd.tables", options.FdTables); err != nil {
 		return err
 	}
 	if err := serializeOnOffOption(p, "tune.h1.zero-copy-fwd-recv", options.H1ZeroCopyFwdRecv); err != nil {
@@ -4349,6 +4452,9 @@ func serializeTuneOptions(p parser.Parser, options *models.TuneOptions, configOp
 		return err
 	}
 	if err := serializeSizeOption(p, "tune.h2.be.rxbuf", options.H2BeRxbuf); err != nil {
+		return err
+	}
+	if err := serializeOnOffOption(p, "tune.h2.fe.enabled", options.H2FeEnabled); err != nil {
 		return err
 	}
 	if err := serializeInt64POption(p, "tune.h2.fe.glitches-threshold", options.H2FeGlitchesThreshold); err != nil {
@@ -4499,6 +4605,76 @@ func serializeInt64POption(p parser.Parser, option string, data *int64) error {
 		}
 	}
 	return p.Set(parser.Global, parser.GlobalSectionName, option, value)
+}
+
+func serializeStringArrayOption(p parser.Parser, option string, data []string) error {
+	values := make([]types.StringC, len(data))
+	for i, value := range data {
+		values[i] = types.StringC{Value: value}
+	}
+	return p.Set(parser.Global, parser.GlobalSectionName, option, values)
+}
+
+// serializeDefaultsPurge always writes the selector: HAProxy 3.5 rejects the
+// bare keyword, and 3.4 ignores the argument.
+func serializeDefaultsPurge(p parser.Parser, proxies, servers bool) error {
+	value := ""
+	switch {
+	case proxies && servers:
+		value = "all"
+	case proxies:
+		value = "proxies"
+	case servers:
+		value = "servers"
+	}
+	return serializeStringOption(p, "tune.defaults.purge", value)
+}
+
+func parseStringArrayOption(p parser.Parser, option string) ([]string, error) {
+	data, err := p.Get(parser.Global, parser.GlobalSectionName, option)
+	if errors.Is(err, parser_errors.ErrFetch) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	lines, ok := data.([]types.StringC)
+	if !ok {
+		return nil, misc.CreateTypeAssertError(option)
+	}
+	values := make([]string, len(lines))
+	for i, line := range lines {
+		values[i] = line.Value
+	}
+	return values, nil
+}
+
+// parseDefaultsPurge reports whether the defaults sections and the
+// default-server instances are purged.
+func parseDefaultsPurge(p parser.Parser) (bool, bool, error) {
+	data, err := p.Get(parser.Global, parser.GlobalSectionName, "tune.defaults.purge")
+	if errors.Is(err, parser_errors.ErrFetch) {
+		return false, false, nil
+	}
+	if err != nil {
+		return false, false, err
+	}
+	purge, ok := data.(*types.StringC)
+	if !ok {
+		return false, false, misc.CreateTypeAssertError("tune.defaults.purge")
+	}
+	var proxies, servers bool
+	for token := range strings.SplitSeq(purge.Value, ",") {
+		switch token {
+		case "", "proxies": // the bare keyword purges the defaults sections only
+			proxies = true
+		case "servers":
+			servers = true
+		case "all":
+			proxies, servers = true, true
+		}
+	}
+	return proxies, servers, nil
 }
 
 func parseStringOption(p parser.Parser, option string) (string, error) {

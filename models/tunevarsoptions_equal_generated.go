@@ -22,7 +22,8 @@ import (
 )
 
 func (rec TuneVarsOptions) Equal(obj TuneVarsOptions, opts ...eqdiff.GoMethodGenOptions) bool {
-	return EqualPointerInt64(rec.GlobalMaxSize, obj.GlobalMaxSize, opts...) &&
+	return EqualPointerInt64(rec.FromMapMax, obj.FromMapMax, opts...) &&
+		EqualPointerInt64(rec.GlobalMaxSize, obj.GlobalMaxSize, opts...) &&
 		EqualPointerInt64(rec.ProcMaxSize, obj.ProcMaxSize, opts...) &&
 		EqualPointerInt64(rec.ReqresMaxSize, obj.ReqresMaxSize, opts...) &&
 		EqualPointerInt64(rec.SessMaxSize, obj.SessMaxSize, opts...) &&

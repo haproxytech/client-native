@@ -88,6 +88,7 @@ func TestTuneVarsOptionsEqualFalse(t *testing.T) {
 		if err != nil {
 			t.Error(err)
 		}
+		result.FromMapMax = Ptr(*sample.FromMapMax + 1)
 		result.GlobalMaxSize = Ptr(*sample.GlobalMaxSize + 1)
 		result.ProcMaxSize = Ptr(*sample.ProcMaxSize + 1)
 		result.ReqresMaxSize = Ptr(*sample.ReqresMaxSize + 1)
@@ -174,6 +175,7 @@ func TestTuneVarsOptionsDiffFalse(t *testing.T) {
 		if err != nil {
 			t.Error(err)
 		}
+		result.FromMapMax = Ptr(*sample.FromMapMax + 1)
 		result.GlobalMaxSize = Ptr(*sample.GlobalMaxSize + 1)
 		result.ProcMaxSize = Ptr(*sample.ProcMaxSize + 1)
 		result.ReqresMaxSize = Ptr(*sample.ReqresMaxSize + 1)
@@ -187,7 +189,7 @@ func TestTuneVarsOptionsDiffFalse(t *testing.T) {
 	for _, sample := range samples {
 		result := sample.a.Diff(sample.b)
 		listDiffFields := GetListOfDiffFields(result)
-		if len(listDiffFields) != 5 {
+		if len(listDiffFields) != 6 {
 			json := jsoniter.ConfigCompatibleWithStandardLibrary
 			a, err := json.Marshal(&sample.a)
 			if err != nil {
@@ -197,7 +199,7 @@ func TestTuneVarsOptionsDiffFalse(t *testing.T) {
 			if err != nil {
 				t.Error(err)
 			}
-			t.Errorf("Expected TuneVarsOptions to be different in 5 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
+			t.Errorf("Expected TuneVarsOptions to be different in 6 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
 		}
 	}
 }

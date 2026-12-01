@@ -110,6 +110,12 @@ type Int64C struct {
 //name:log-send-hostname
 //test:ok:log-send-hostname
 //test:ok:log-send-hostname something
+//generate:type:TuneDefaultsPurge
+//name:tune.defaults.purge
+//test:ok:tune.defaults.purge
+//test:ok:tune.defaults.purge all
+//test:ok:tune.defaults.purge proxies,servers # comment
+//test:fail:tune.defaults.purge proxies servers
 //generate:type:CompressionDirection
 //name:compression direction
 //test:ok:compression direction both

@@ -91,6 +91,8 @@ func TestTuneOptionsEqualFalse(t *testing.T) {
 		result.CliMaxPayloadSize = Ptr(*sample.CliMaxPayloadSize + 1)
 		result.CompMaxlevel = sample.CompMaxlevel + 1
 		result.DefaultsPurge = !sample.DefaultsPurge
+		result.DefaultsPurgeServers = !sample.DefaultsPurgeServers
+		result.DisableElfSymbols = !sample.DisableElfSymbols
 		result.DisableFastForward = !sample.DisableFastForward
 		result.DisableZeroCopyForwarding = !sample.DisableZeroCopyForwarding
 		result.EventsMaxEventsAtOnce = sample.EventsMaxEventsAtOnce + 1
@@ -134,6 +136,7 @@ func TestTuneOptionsEqualFalse(t *testing.T) {
 		result.ReniceStartup = Ptr(*sample.ReniceStartup + 1)
 		result.RingQueues = Ptr(*sample.RingQueues + 1)
 		result.RunqueueDepth = sample.RunqueueDepth + 1
+		result.SchedRemoteWorkBudget = sample.SchedRemoteWorkBudget + 1
 		result.StickCounters = Ptr(*sample.StickCounters + 1)
 		result.StreamsElasticity = Ptr(*sample.StreamsElasticity + 1)
 		samples = append(samples, struct {
@@ -220,6 +223,8 @@ func TestTuneOptionsDiffFalse(t *testing.T) {
 		result.CliMaxPayloadSize = Ptr(*sample.CliMaxPayloadSize + 1)
 		result.CompMaxlevel = sample.CompMaxlevel + 1
 		result.DefaultsPurge = !sample.DefaultsPurge
+		result.DefaultsPurgeServers = !sample.DefaultsPurgeServers
+		result.DisableElfSymbols = !sample.DisableElfSymbols
 		result.DisableFastForward = !sample.DisableFastForward
 		result.DisableZeroCopyForwarding = !sample.DisableZeroCopyForwarding
 		result.EventsMaxEventsAtOnce = sample.EventsMaxEventsAtOnce + 1
@@ -263,6 +268,7 @@ func TestTuneOptionsDiffFalse(t *testing.T) {
 		result.ReniceStartup = Ptr(*sample.ReniceStartup + 1)
 		result.RingQueues = Ptr(*sample.RingQueues + 1)
 		result.RunqueueDepth = sample.RunqueueDepth + 1
+		result.SchedRemoteWorkBudget = sample.SchedRemoteWorkBudget + 1
 		result.StickCounters = Ptr(*sample.StickCounters + 1)
 		result.StreamsElasticity = Ptr(*sample.StreamsElasticity + 1)
 		samples = append(samples, struct {
@@ -273,7 +279,7 @@ func TestTuneOptionsDiffFalse(t *testing.T) {
 	for _, sample := range samples {
 		result := sample.a.Diff(sample.b)
 		listDiffFields := GetListOfDiffFields(result)
-		if len(listDiffFields) != 61 {
+		if len(listDiffFields) != 68 {
 			json := jsoniter.ConfigCompatibleWithStandardLibrary
 			a, err := json.Marshal(&sample.a)
 			if err != nil {
@@ -283,7 +289,7 @@ func TestTuneOptionsDiffFalse(t *testing.T) {
 			if err != nil {
 				t.Error(err)
 			}
-			t.Errorf("Expected TuneOptions to be different in 61 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
+			t.Errorf("Expected TuneOptions to be different in 68 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
 		}
 	}
 }

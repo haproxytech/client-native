@@ -46,8 +46,22 @@ type TuneOptions struct {
 	// comp maxlevel
 	CompMaxlevel int64 `json:"comp_maxlevel,omitempty"`
 
+	// Enables or disables the allocation of a ring keeping the history between flushes of compressed responses
+	// Enum: ["enabled","disabled"]
+	// +kubebuilder:validation:Enum="enabled";"disabled";
+	CompResRing string `json:"comp_res_ring,omitempty"`
+
+	// Directories searched for the separate debug files of stripped executables and libraries
+	DebugFileDirectories []string `json:"debug_file_directories,omitempty"`
+
 	// defaults purge
 	DefaultsPurge bool `json:"defaults_purge,omitempty"`
+
+	// Force deletion of default-server instances after parsing to save memory
+	DefaultsPurgeServers bool `json:"defaults_purge_servers,omitempty"`
+
+	// Disables the in-process symbol table used to name functions in backtraces
+	DisableElfSymbols bool `json:"disable_elf_symbols,omitempty"`
 
 	// disable fast forward
 	DisableFastForward bool `json:"disable_fast_forward,omitempty"`
@@ -72,6 +86,11 @@ type TuneOptions struct {
 	// Enum: ["enabled","disabled"]
 	// +kubebuilder:validation:Enum="enabled";"disabled";
 	FdEdgeTriggered string `json:"fd_edge_triggered,omitempty"`
+
+	// Shares the file descriptor tables between all threads or keeps one per thread group. The keyword is experimental and needs expose_experimental_directives
+	// Enum: ["shared","per-thread-group"]
+	// +kubebuilder:validation:Enum="shared";"per-thread-group";
+	FdTables string `json:"fd_tables,omitempty"`
 
 	// glitches kill cpu usage
 	// Maximum: 100
@@ -114,6 +133,11 @@ type TuneOptions struct {
 
 	// HTTP/2 receive buffer size for outgoing connections
 	H2BeRxbuf *int64 `json:"h2_be_rxbuf,omitempty"`
+
+	// Enables or disables HTTP/2 on all frontends
+	// Enum: ["enabled","disabled"]
+	// +kubebuilder:validation:Enum="enabled";"disabled";
+	H2FeEnabled string `json:"h2_fe_enabled,omitempty"`
 
 	// Automatically kill a frontend connection past a number of glitches
 	H2FeGlitchesThreshold *int64 `json:"h2_fe_glitches_threshold,omitempty"`
@@ -263,6 +287,11 @@ type TuneOptions struct {
 	// +kubebuilder:validation:Enum="enabled";"disabled";
 	SchedLowLatency string `json:"sched_low_latency,omitempty"`
 
+	// Maximum number of deferred work items a thread processes in a row on behalf of other threads or thread groups
+	// Minimum: 1
+	// +kubebuilder:validation:Minimum=1
+	SchedRemoteWorkBudget int64 `json:"sched_remote_work_budget,omitempty"`
+
 	// stick counters
 	StickCounters *int64 `json:"stick_counters,omitempty"`
 
@@ -285,6 +314,14 @@ func (m *TuneOptions) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := m.validateCompResRing(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateDebugFileDirectories(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validateEpollMaskEvents(formats); err != nil {
 		res = append(res, err)
 	}
@@ -294,6 +331,10 @@ func (m *TuneOptions) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateFdEdgeTriggered(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateFdTables(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -314,6 +355,10 @@ func (m *TuneOptions) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateH1ZeroCopyFwdSend(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateH2FeEnabled(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -369,6 +414,10 @@ func (m *TuneOptions) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := m.validateSchedRemoteWorkBudget(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validateStreamsElasticity(formats); err != nil {
 		res = append(res, err)
 	}
@@ -420,6 +469,64 @@ func (m *TuneOptions) validateAppletZeroCopyForwarding(formats strfmt.Registry) 
 	// value enum
 	if err := m.validateAppletZeroCopyForwardingEnum("applet_zero_copy_forwarding", "body", m.AppletZeroCopyForwarding); err != nil {
 		return err
+	}
+
+	return nil
+}
+
+var tuneOptionsTypeCompResRingPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["enabled","disabled"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		tuneOptionsTypeCompResRingPropEnum = append(tuneOptionsTypeCompResRingPropEnum, v)
+	}
+}
+
+const (
+
+	// TuneOptionsCompResRingEnabled captures enum value "enabled"
+	TuneOptionsCompResRingEnabled string = "enabled"
+
+	// TuneOptionsCompResRingDisabled captures enum value "disabled"
+	TuneOptionsCompResRingDisabled string = "disabled"
+)
+
+// prop value enum
+func (m *TuneOptions) validateCompResRingEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, tuneOptionsTypeCompResRingPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *TuneOptions) validateCompResRing(formats strfmt.Registry) error {
+	if swag.IsZero(m.CompResRing) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateCompResRingEnum("comp_res_ring", "body", m.CompResRing); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *TuneOptions) validateDebugFileDirectories(formats strfmt.Registry) error {
+	if swag.IsZero(m.DebugFileDirectories) { // not required
+		return nil
+	}
+
+	for i := 0; i < len(m.DebugFileDirectories); i++ {
+
+		if err := validate.Pattern("debug_file_directories"+"."+strconv.Itoa(i), "body", m.DebugFileDirectories[i], `^[^\s]+$`); err != nil {
+			return err
+		}
+
 	}
 
 	return nil
@@ -513,6 +620,48 @@ func (m *TuneOptions) validateFdEdgeTriggered(formats strfmt.Registry) error {
 
 	// value enum
 	if err := m.validateFdEdgeTriggeredEnum("fd_edge_triggered", "body", m.FdEdgeTriggered); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var tuneOptionsTypeFdTablesPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["shared","per-thread-group"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		tuneOptionsTypeFdTablesPropEnum = append(tuneOptionsTypeFdTablesPropEnum, v)
+	}
+}
+
+const (
+
+	// TuneOptionsFdTablesShared captures enum value "shared"
+	TuneOptionsFdTablesShared string = "shared"
+
+	// TuneOptionsFdTablesPerDashThreadDashGroup captures enum value "per-thread-group"
+	TuneOptionsFdTablesPerDashThreadDashGroup string = "per-thread-group"
+)
+
+// prop value enum
+func (m *TuneOptions) validateFdTablesEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, tuneOptionsTypeFdTablesPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *TuneOptions) validateFdTables(formats strfmt.Registry) error {
+	if swag.IsZero(m.FdTables) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateFdTablesEnum("fd_tables", "body", m.FdTables); err != nil {
 		return err
 	}
 
@@ -637,6 +786,48 @@ func (m *TuneOptions) validateH1ZeroCopyFwdSend(formats strfmt.Registry) error {
 
 	// value enum
 	if err := m.validateH1ZeroCopyFwdSendEnum("h1_zero_copy_fwd_send", "body", m.H1ZeroCopyFwdSend); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var tuneOptionsTypeH2FeEnabledPropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["enabled","disabled"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		tuneOptionsTypeH2FeEnabledPropEnum = append(tuneOptionsTypeH2FeEnabledPropEnum, v)
+	}
+}
+
+const (
+
+	// TuneOptionsH2FeEnabledEnabled captures enum value "enabled"
+	TuneOptionsH2FeEnabledEnabled string = "enabled"
+
+	// TuneOptionsH2FeEnabledDisabled captures enum value "disabled"
+	TuneOptionsH2FeEnabledDisabled string = "disabled"
+)
+
+// prop value enum
+func (m *TuneOptions) validateH2FeEnabledEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, tuneOptionsTypeH2FeEnabledPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *TuneOptions) validateH2FeEnabled(formats strfmt.Registry) error {
+	if swag.IsZero(m.H2FeEnabled) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateH2FeEnabledEnum("h2_fe_enabled", "body", m.H2FeEnabled); err != nil {
 		return err
 	}
 
@@ -1028,6 +1219,18 @@ func (m *TuneOptions) validateSchedLowLatency(formats strfmt.Registry) error {
 
 	// value enum
 	if err := m.validateSchedLowLatencyEnum("sched_low_latency", "body", m.SchedLowLatency); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *TuneOptions) validateSchedRemoteWorkBudget(formats strfmt.Registry) error {
+	if swag.IsZero(m.SchedRemoteWorkBudget) { // not required
+		return nil
+	}
+
+	if err := validate.MinimumInt("sched_remote_work_budget", "body", m.SchedRemoteWorkBudget, 1, false); err != nil {
 		return err
 	}
 

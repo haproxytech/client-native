@@ -67,6 +67,14 @@ type TuneSslOptions struct {
 	// +kubebuilder:validation:Enum="enabled";"disabled";
 	Keylog string `json:"keylog,omitempty"`
 
+	// Number of TLS KeyUpdate messages accepted per second before the connection is killed, 0 disables the limit
+	// Minimum: 0
+	// +kubebuilder:validation:Minimum=0
+	KeyupdateRateLimit *int64 `json:"keyupdate_rate_limit,omitempty"`
+
+	// Use kTLS even on OpenSSL versions affected by the stream corruption bug
+	KtlsUnsafe bool `json:"ktls_unsafe,omitempty"`
+
 	// lifetime
 	// Minimum: 0
 	// +kubebuilder:validation:Minimum=0
@@ -95,6 +103,10 @@ func (m *TuneSslOptions) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateKeylog(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateKeyupdateRateLimit(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -202,6 +214,18 @@ func (m *TuneSslOptions) validateKeylog(formats strfmt.Registry) error {
 
 	// value enum
 	if err := m.validateKeylogEnum("keylog", "body", m.Keylog); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *TuneSslOptions) validateKeyupdateRateLimit(formats strfmt.Registry) error {
+	if swag.IsZero(m.KeyupdateRateLimit) { // not required
+		return nil
+	}
+
+	if err := validate.MinimumInt("keyupdate_rate_limit", "body", *m.KeyupdateRateLimit, 0, false); err != nil {
 		return err
 	}
 

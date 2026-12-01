@@ -47,6 +47,8 @@ global
   tune.buffers.reserve 3
   tune.bufsize 32768
   tune.bufsize.small 16k
+  tune.debug-file-directory /opt/debug
+  tune.debug-file-directory /srv/debug
   tune.defaults.purge
   tune.disable-zero-copy-forwarding
   tune.disable-fast-forward

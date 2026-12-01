@@ -35,8 +35,23 @@ func (rec TuneOptions) Diff(obj TuneOptions, opts ...eqdiff.GoMethodGenOptions) 
 	if rec.CompMaxlevel != obj.CompMaxlevel {
 		diff["CompMaxlevel"] = []interface{}{rec.CompMaxlevel, obj.CompMaxlevel}
 	}
+	if rec.CompResRing != obj.CompResRing {
+		diff["CompResRing"] = []interface{}{rec.CompResRing, obj.CompResRing}
+	}
+	for diffKey, diffValue := range DiffSliceString(rec.DebugFileDirectories, obj.DebugFileDirectories, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["DebugFileDirectories"+diffKey] = diffValue
+	}
 	if rec.DefaultsPurge != obj.DefaultsPurge {
 		diff["DefaultsPurge"] = []interface{}{rec.DefaultsPurge, obj.DefaultsPurge}
+	}
+	if rec.DefaultsPurgeServers != obj.DefaultsPurgeServers {
+		diff["DefaultsPurgeServers"] = []interface{}{rec.DefaultsPurgeServers, obj.DefaultsPurgeServers}
+	}
+	if rec.DisableElfSymbols != obj.DisableElfSymbols {
+		diff["DisableElfSymbols"] = []interface{}{rec.DisableElfSymbols, obj.DisableElfSymbols}
 	}
 	if rec.DisableFastForward != obj.DisableFastForward {
 		diff["DisableFastForward"] = []interface{}{rec.DisableFastForward, obj.DisableFastForward}
@@ -58,6 +73,9 @@ func (rec TuneOptions) Diff(obj TuneOptions, opts ...eqdiff.GoMethodGenOptions) 
 	}
 	if rec.FdEdgeTriggered != obj.FdEdgeTriggered {
 		diff["FdEdgeTriggered"] = []interface{}{rec.FdEdgeTriggered, obj.FdEdgeTriggered}
+	}
+	if rec.FdTables != obj.FdTables {
+		diff["FdTables"] = []interface{}{rec.FdTables, obj.FdTables}
 	}
 	for diffKey, diffValue := range DiffPointerInt64(rec.GlitchesKillCPUUsage, obj.GlitchesKillCPUUsage, opts...) {
 		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
@@ -103,6 +121,9 @@ func (rec TuneOptions) Diff(obj TuneOptions, opts ...eqdiff.GoMethodGenOptions) 
 			diffKey = "." + diffKey
 		}
 		diff["H2BeRxbuf"+diffKey] = diffValue
+	}
+	if rec.H2FeEnabled != obj.H2FeEnabled {
+		diff["H2FeEnabled"] = []interface{}{rec.H2FeEnabled, obj.H2FeEnabled}
 	}
 	for diffKey, diffValue := range DiffPointerInt64(rec.H2FeGlitchesThreshold, obj.H2FeGlitchesThreshold, opts...) {
 		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
@@ -259,6 +280,9 @@ func (rec TuneOptions) Diff(obj TuneOptions, opts ...eqdiff.GoMethodGenOptions) 
 	}
 	if rec.SchedLowLatency != obj.SchedLowLatency {
 		diff["SchedLowLatency"] = []interface{}{rec.SchedLowLatency, obj.SchedLowLatency}
+	}
+	if rec.SchedRemoteWorkBudget != obj.SchedRemoteWorkBudget {
+		diff["SchedRemoteWorkBudget"] = []interface{}{rec.SchedRemoteWorkBudget, obj.SchedRemoteWorkBudget}
 	}
 	for diffKey, diffValue := range DiffPointerInt64(rec.StickCounters, obj.StickCounters, opts...) {
 		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {

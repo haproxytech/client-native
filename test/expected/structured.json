@@ -295,7 +295,14 @@
             "applet_zero_copy_forwarding": "disabled",
             "cli_max_payload_size": 262144,
             "comp_maxlevel": 14,
+            "comp_res_ring": "disabled",
+            "debug_file_directories": [
+                "/opt/debug",
+                "/srv/debug"
+            ],
             "defaults_purge": true,
+            "defaults_purge_servers": true,
+            "disable_elf_symbols": true,
             "disable_fast_forward": true,
             "disable_zero_copy_forwarding": true,
             "epoll_mask_events": [
@@ -307,6 +314,7 @@
             "fail_alloc": true,
             "glitches_kill_cpu_usage": 75,
             "fd_edge_triggered": "enabled",
+            "fd_tables": "per-thread-group",
             "h1_be_glitches_threshold": 2,
             "h1_fe_glitches_threshold": 15,
             "h1_zero_copy_fwd_recv": "enabled",
@@ -316,6 +324,7 @@
             "h2_be_max_concurrent_streams": 202,
             "h2_be_max_frames_at_once": 32,
             "h2_be_rxbuf": 16384,
+            "h2_fe_enabled": "disabled",
             "h2_fe_glitches_threshold": 8,
             "h2_fe_initial_window_size": 203,
             "h2_fe_max_concurrent_streams": 204,
@@ -354,6 +363,7 @@
             "ring_queues": 8,
             "runqueue_depth": 38,
             "sched_low_latency": "enabled",
+            "sched_remote_work_budget": 32,
             "stick_counters": 50,
             "streams_elasticity": 120,
             "takeover_other_tg_connections": "none"
@@ -493,12 +503,15 @@
             "default_dh_param": 45,
             "force_private_cache": true,
             "keylog": "enabled",
+            "keyupdate_rate_limit": 50,
+            "ktls_unsafe": true,
             "lifetime": 43,
             "maxrecord": 44,
             "ocsp_update_max_delay": 48,
             "ocsp_update_min_delay": 49
         },
         "tune_vars_options": {
+            "from_map_max": 200,
             "global_max_size": 51,
             "proc_max_size": 52,
             "reqres_max_size": 53,

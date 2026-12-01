@@ -23,6 +23,12 @@ import (
 
 func (rec TuneVarsOptions) Diff(obj TuneVarsOptions, opts ...eqdiff.GoMethodGenOptions) map[string][]interface{} {
 	diff := make(map[string][]interface{})
+	for diffKey, diffValue := range DiffPointerInt64(rec.FromMapMax, obj.FromMapMax, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["FromMapMax"+diffKey] = diffValue
+	}
 	for diffKey, diffValue := range DiffPointerInt64(rec.GlobalMaxSize, obj.GlobalMaxSize, opts...) {
 		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
 			diffKey = "." + diffKey
