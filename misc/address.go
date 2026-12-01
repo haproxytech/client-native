@@ -52,7 +52,7 @@ func ParseBindAddress(path string) (string, string, error) {
 	// unix socket, abstract namespace or file descriptor, no port available
 	case strings.HasPrefix(path, "/"),
 		strings.HasPrefix(path, "unix@"),
-		strings.HasPrefix(path, "absn@"),
+		strings.HasPrefix(path, "abns@"),
 		strings.HasPrefix(path, "fd@"),
 		strings.HasPrefix(path, "sockpair@"):
 
