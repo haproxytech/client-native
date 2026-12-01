@@ -56,6 +56,14 @@ func (r *recordingRuntime) SetFrontendMaxConn(frontend string, maxconn int) erro
 	return r.record("SetFrontendMaxConn %s %d", frontend, maxconn)
 }
 
+func (r *recordingRuntime) PublishBackend(name string) error {
+	return r.record("PublishBackend %s", name)
+}
+
+func (r *recordingRuntime) UnpublishBackend(name string) error {
+	return r.record("UnpublishBackend %s", name)
+}
+
 func (r *recordingRuntime) AddServer(backend, name, attributes string) error {
 	return r.record("AddServer %s %s %s", backend, name, attributes)
 }
@@ -188,6 +196,7 @@ func TestRuntimeRegistry(t *testing.T) {
 	withS2 := func(s2Line string) string { return r(s2, s2Line) }
 	g := func(lines string) string { return "global\n" + lines + "\n" + registryBase }
 	dsMaxconn := r("backend be from d\n", "backend be from d\n  default-server maxconn 20\n")
+	unpublished := r("backend be from d\n", "backend be from d\n  be-unpublished\n")
 	del := []string{
 		"SetServerState be s2 maint", "ShutdownSessionsServer be s2",
 		"WaitServerRemovable be s2 500ms", "DeleteServer be s2",
@@ -267,6 +276,19 @@ func TestRuntimeRegistry(t *testing.T) {
 			append(append([]string{}, del...), "SetServerWeight be s1 20", "AddServer be s3 10.0.0.3:80", "SetServerState be s3 ready"),
 		},
 		{"both servers", registryBase, both("server s1 10.0.0.1:80 weight 20", s2+" disabled"), []string{"SetServerWeight be s1 20", "SetServerState be s2 maint"}},
+		{"be-unpublished added", registryBase, unpublished, []string{"UnpublishBackend be"}},
+		{"be-unpublished removed", unpublished, registryBase, []string{"PublishBackend be"}},
+		{"be-unpublished kept", unpublished, unpublished, []string{}},
+		{"be-unpublished comment changed", unpublished, r("backend be from d\n", "backend be from d\n  be-unpublished # note\n"), []string{}},
+		{
+			"be-unpublished added and server weight", registryBase,
+			rep(unpublished, s1, "server s1 10.0.0.1:80 weight 20"),
+			[]string{"UnpublishBackend be", "SetServerWeight be s1 20"},
+		},
+		{
+			"be-unpublished and disabled added", registryBase,
+			r("backend be from d\n", "backend be from d\n  disabled\n  be-unpublished\n"), reloads,
+		},
 		{"frontend maxconn", registryBase, r("maxconn 50", "maxconn 100"), []string{"SetFrontendMaxConn fe 100"}},
 		{"frontend maxconn zero", registryBase, r("maxconn 50", "maxconn 0"), reloads},
 		{"frontend maxconn removed", registryBase, r("  maxconn 50\n", ""), reloads},

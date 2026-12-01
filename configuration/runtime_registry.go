@@ -58,6 +58,7 @@ var registry = runtimeRegistry{ //nolint:gochecknoglobals
 		"maxconn": {apply: frontendMaxconn},
 	},
 	parser.Backends: {
+		"be-unpublished": {apply: backendUnpublished},
 		"server": {object: &objectSpec{
 			items: serverItems,
 			fields: map[string]itemApplier{
@@ -82,6 +83,21 @@ var registry = runtimeRegistry{ //nolint:gochecknoglobals
 // serverRemovableTimeout is how long a removed server may take to drop its
 // connections before the commit falls back to a reload.
 const serverRemovableTimeout = 500 * time.Millisecond
+
+// backendUnpublished unpublishes a backend that gained be-unpublished and
+// publishes one that lost it. HAProxy refuses both on a disabled backend,
+// and the commit then falls back to a reload.
+func backendUnpublished(c change) ([]step, bool) {
+	switch {
+	case c.old != nil && c.new != nil:
+		// only the comment of the line changed
+		return nil, true
+	case c.new == nil:
+		return []step{func(rt runtime.Runtime) error { return rt.PublishBackend(c.section) }}, true
+	default:
+		return []step{func(rt runtime.Runtime) error { return rt.UnpublishBackend(c.section) }}, true
+	}
+}
 
 // frontendMaxconn needs a reload for maxconn 0: it means the global limit in
 // the file but stops the frontend from accepting at runtime.
