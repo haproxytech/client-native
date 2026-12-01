@@ -1010,6 +1010,10 @@ type HTTPErrors struct{}
 //test:fail:http-check set-var(check.port) int(1234) if x
 //test:fail:http-check set-var-fmt(check.port)
 //test:quote_ok:http-check set-var-fmt(check.port) int(1234)
+//test:ok:http-check set-vars-from-map(check,/etc/haproxy/vars.map)
+//test:ok:http-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
+//test:fail:http-check set-vars-from-map(check)
+//test:fail:http-check set-vars-from-map(check,/etc/haproxy/vars.map) if x
 //test:fail:http-check set-var-fmt(check.port) int(1234) if x
 //test:quote_ok:http-check unset-var(txn.from)
 //test:fail:http-check unset-var(txn.from) if x
@@ -1053,6 +1057,10 @@ type HTTPCheck struct{}
 //test:quote_fail:tcp-check set-var-fmt(txn.from) "addr=%[src]:%[src_port]" if TRUE
 //test:quote_ok:tcp-check unset-var(txn.from)
 //test:fail:tcp-check unset-var(txn.from) if x
+//test:ok:tcp-check set-vars-from-map(check,/etc/haproxy/vars.map)
+//test:ok:tcp-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
+//test:fail:tcp-check set-vars-from-map(check)
+//test:fail:tcp-check set-vars-from-map(check,/etc/haproxy/vars.map) if x
 type TCPCheck struct{}
 
 type TCPType interface { //nolint:iface

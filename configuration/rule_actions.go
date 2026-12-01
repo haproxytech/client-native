@@ -34,6 +34,19 @@ func setVarsFromMapAction(scope, mapFile, varType, cond, condTest, comment strin
 	}, nil
 }
 
+// setVarsFromMapCheckAction builds the set-vars-from-map action of the tcp-check and http-check rules.
+func setVarsFromMapCheckAction(scope, mapFile, varType, comment string) (*actions.SetVarsFromMapCheck, error) {
+	if scope == "" || mapFile == "" {
+		return nil, NewConfError(ErrValidationError, "set-vars-from-map: var_scope and map_file have to be set")
+	}
+	return &actions.SetVarsFromMapCheck{
+		VarScope: scope,
+		MapFile:  mapFile,
+		VarType:  varType,
+		Comment:  comment,
+	}, nil
+}
+
 // doOCSPRequestAction builds the do-ocsp-request action of the tcp and http request rules.
 func doOCSPRequestAction(statusVar, reasonVar, cond, condTest, comment string) (*actions.DoOCSPRequest, error) {
 	if statusVar == "" {

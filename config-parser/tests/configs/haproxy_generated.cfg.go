@@ -954,6 +954,8 @@ backend test
   http-check send meth GET uri /health ver \"HTTP/1.1\" hdr Host example.com hdr Accept-Encoding gzip body '{\"key\":\"value\"}'
   http-check send uri-lf my-log-format body-lf 'my-log-format'
   http-check send-state
+  http-check set-vars-from-map(check,/etc/haproxy/vars.map)
+  http-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
   http-check set-var(check.port) int(1234)
   http-check set-var-fmt(check.port) int(1234)
   http-check unset-var(txn.from)
@@ -972,6 +974,8 @@ backend test
   tcp-check send-binary-lf testhexfmt
   tcp-check send-binary-lf testhexfmt comment testcomment
   tcp-check set-var(check.port) int(1234)
+  tcp-check set-vars-from-map(check,/etc/haproxy/vars.map)
+  tcp-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
   tcp-check expect string +OK\ POP3\ ready
   tcp-check expect string *\ OK\ IMAP4\ ready
   tcp-check send PING\r\n
@@ -1945,6 +1949,8 @@ defaults test
   http-check send meth GET uri /health ver \"HTTP/1.1\" hdr Host example.com hdr Accept-Encoding gzip body '{\"key\":\"value\"}'
   http-check send uri-lf my-log-format body-lf 'my-log-format'
   http-check send-state
+  http-check set-vars-from-map(check,/etc/haproxy/vars.map)
+  http-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
   http-check set-var(check.port) int(1234)
   http-check set-var-fmt(check.port) int(1234)
   http-check unset-var(txn.from)
@@ -1963,6 +1969,8 @@ defaults test
   tcp-check send-binary-lf testhexfmt
   tcp-check send-binary-lf testhexfmt comment testcomment
   tcp-check set-var(check.port) int(1234)
+  tcp-check set-vars-from-map(check,/etc/haproxy/vars.map)
+  tcp-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
   tcp-check expect string +OK\ POP3\ ready
   tcp-check expect string *\ OK\ IMAP4\ ready
   tcp-check send PING\r\n
@@ -3170,6 +3178,8 @@ healthcheck test
   http-check send meth GET uri /health ver \"HTTP/1.1\" hdr Host example.com hdr Accept-Encoding gzip body '{\"key\":\"value\"}'
   http-check send uri-lf my-log-format body-lf 'my-log-format'
   http-check send-state
+  http-check set-vars-from-map(check,/etc/haproxy/vars.map)
+  http-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
   http-check set-var(check.port) int(1234)
   http-check set-var-fmt(check.port) int(1234)
   http-check unset-var(txn.from)
@@ -3188,6 +3198,8 @@ healthcheck test
   tcp-check send-binary-lf testhexfmt
   tcp-check send-binary-lf testhexfmt comment testcomment
   tcp-check set-var(check.port) int(1234)
+  tcp-check set-vars-from-map(check,/etc/haproxy/vars.map)
+  tcp-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
   tcp-check expect string +OK\ POP3\ ready
   tcp-check expect string *\ OK\ IMAP4\ ready
   tcp-check send PING\r\n
@@ -5668,6 +5680,10 @@ var configTests = []configTest{{`  set-param name fmt if acl
 `, 3},
 	{`  http-check send-state
 `, 3},
+	{`  http-check set-vars-from-map(check,/etc/haproxy/vars.map)
+`, 3},
+	{`  http-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
+`, 3},
 	{`  tcp-check comment testcomment
 `, 3},
 	{`  tcp-check connect
@@ -5697,6 +5713,10 @@ var configTests = []configTest{{`  set-param name fmt if acl
 	{`  tcp-check send-binary-lf testhexfmt comment testcomment
 `, 3},
 	{`  tcp-check set-var(check.port) int(1234)
+`, 3},
+	{`  tcp-check set-vars-from-map(check,/etc/haproxy/vars.map)
+`, 3},
+	{`  tcp-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
 `, 3},
 	{`  tcp-request content accept
 `, 3},

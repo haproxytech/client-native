@@ -81,6 +81,8 @@ func (h *Checks) Parse(line string, parts []string, comment string) (string, err
 		err = h.parseTCPCheck(&actions.SetVarCheck{}, parts, comment)
 	case strings.HasPrefix(parts[1], "set-var-fmt("):
 		err = h.parseTCPCheck(&actions.SetVarFmtCheck{}, parts, comment)
+	case strings.HasPrefix(parts[1], "set-vars-from-map("):
+		err = h.parseTCPCheck(&actions.SetVarsFromMapCheck{}, parts, comment)
 	case strings.HasPrefix(parts[1], "unset-var("):
 		err = h.parseTCPCheck(&actions.UnsetVarCheck{}, parts, comment)
 	default:

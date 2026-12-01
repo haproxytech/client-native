@@ -3157,6 +3157,14 @@ const defaults_httpchecksendstate = `
 defaults test
   http-check send-state
 `
+const defaults_httpchecksetvarsfrommapchecketch = `
+defaults test
+  http-check set-vars-from-map(check,/etc/haproxy/vars.map)
+`
+const defaults_httpchecksetvarsfrommapchecketch_ = `
+defaults test
+  http-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
+`
 const defaults_httpchecksetvarcheckportint1234 = `
 defaults test
   http-check set-var(check.port) int(1234)
@@ -3228,6 +3236,14 @@ defaults test
 const defaults_tcpchecksetvarcheckportint1234 = `
 defaults test
   tcp-check set-var(check.port) int(1234)
+`
+const defaults_tcpchecksetvarsfrommapchecketcha = `
+defaults test
+  tcp-check set-vars-from-map(check,/etc/haproxy/vars.map)
+`
+const defaults_tcpchecksetvarsfrommapchecketcha_ = `
+defaults test
+  tcp-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
 `
 const defaults_tcpcheckexpectstringOKPOP3ready = `
 defaults test

@@ -229,6 +229,14 @@ const healthcheck_httpchecksendstate = `
 healthcheck test
   http-check send-state
 `
+const healthcheck_httpchecksetvarsfrommapchecketch = `
+healthcheck test
+  http-check set-vars-from-map(check,/etc/haproxy/vars.map)
+`
+const healthcheck_httpchecksetvarsfrommapchecketch_ = `
+healthcheck test
+  http-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
+`
 const healthcheck_httpchecksetvarcheckportint1234 = `
 healthcheck test
   http-check set-var(check.port) int(1234)
@@ -300,6 +308,14 @@ healthcheck test
 const healthcheck_tcpchecksetvarcheckportint1234 = `
 healthcheck test
   tcp-check set-var(check.port) int(1234)
+`
+const healthcheck_tcpchecksetvarsfrommapchecketcha = `
+healthcheck test
+  tcp-check set-vars-from-map(check,/etc/haproxy/vars.map)
+`
+const healthcheck_tcpchecksetvarsfrommapchecketcha_ = `
+healthcheck test
+  tcp-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
 `
 const healthcheck_tcpcheckexpectstringOKPOP3ready = `
 healthcheck test

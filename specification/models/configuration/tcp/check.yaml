@@ -18,6 +18,7 @@ tcp_check:
         - set-var
         - set-var-fmt
         - unset-var
+        - set-vars-from-map
       x-nullable: false
     check_comment:
       type: string
@@ -170,7 +171,23 @@ tcp_check:
       pattern: '^[^\s]+$'
       x-dependency:
         action:
-          value: [set-var, set-var-fmt, unset-var]
+          value: [set-var, set-var-fmt, unset-var, set-vars-from-map]
+          required: true
+    var_type:
+      type: string
+      enum: [str, int, bool]
+      x-display-name: Var Type
+      description: How set-vars-from-map parses the map values, str when not set
+      x-dependency:
+        action:
+          value: set-vars-from-map
+    map_file:
+      type: string
+      pattern: '^[^\s]+$'
+      x-display-name: Map File
+      x-dependency:
+        action:
+          value: set-vars-from-map
           required: true
     var_expr:
       type: string

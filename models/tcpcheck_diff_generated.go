@@ -59,6 +59,9 @@ func (rec TCPCheck) Diff(obj TCPCheck, opts ...eqdiff.GoMethodGenOptions) map[st
 	if rec.Linger != obj.Linger {
 		diff["Linger"] = []interface{}{rec.Linger, obj.Linger}
 	}
+	if rec.MapFile != obj.MapFile {
+		diff["MapFile"] = []interface{}{rec.MapFile, obj.MapFile}
+	}
 	if rec.Match != obj.Match {
 		diff["Match"] = []interface{}{rec.Match, obj.Match}
 	}
@@ -115,6 +118,9 @@ func (rec TCPCheck) Diff(obj TCPCheck, opts ...eqdiff.GoMethodGenOptions) map[st
 	}
 	if rec.VarScope != obj.VarScope {
 		diff["VarScope"] = []interface{}{rec.VarScope, obj.VarScope}
+	}
+	if rec.VarType != obj.VarType {
+		diff["VarType"] = []interface{}{rec.VarType, obj.VarType}
 	}
 	if rec.ViaSocks4 != obj.ViaSocks4 {
 		diff["ViaSocks4"] = []interface{}{rec.ViaSocks4, obj.ViaSocks4}

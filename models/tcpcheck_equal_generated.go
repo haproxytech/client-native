@@ -34,6 +34,7 @@ func (rec TCPCheck) Equal(obj TCPCheck, opts ...eqdiff.GoMethodGenOptions) bool 
 		rec.HexFmt == obj.HexFmt &&
 		rec.HexString == obj.HexString &&
 		rec.Linger == obj.Linger &&
+		rec.MapFile == obj.MapFile &&
 		rec.Match == obj.Match &&
 		rec.MinRecv == obj.MinRecv &&
 		rec.OkStatus == obj.OkStatus &&
@@ -52,5 +53,6 @@ func (rec TCPCheck) Equal(obj TCPCheck, opts ...eqdiff.GoMethodGenOptions) bool 
 		rec.VarFmt == obj.VarFmt &&
 		rec.VarName == obj.VarName &&
 		rec.VarScope == obj.VarScope &&
+		rec.VarType == obj.VarType &&
 		rec.ViaSocks4 == obj.ViaSocks4
 }

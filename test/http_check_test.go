@@ -48,8 +48,8 @@ func TestGetHTTPChecks(t *testing.T) { //nolint:gocognit,gocyclo
 		t.Error(err.Error())
 	}
 
-	if len(checks) != 14 {
-		t.Errorf("%v http checks returned, expected 14", len(checks))
+	if len(checks) != 15 {
+		t.Errorf("%v http checks returned, expected 15", len(checks))
 	}
 	mchecks["backend/test"] = checks
 

@@ -3961,6 +3961,14 @@ const backend_httpchecksendstate = `
 backend test
   http-check send-state
 `
+const backend_httpchecksetvarsfrommapchecketch = `
+backend test
+  http-check set-vars-from-map(check,/etc/haproxy/vars.map)
+`
+const backend_httpchecksetvarsfrommapchecketch_ = `
+backend test
+  http-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
+`
 const backend_httpchecksetvarcheckportint1234 = `
 backend test
   http-check set-var(check.port) int(1234)
@@ -4032,6 +4040,14 @@ backend test
 const backend_tcpchecksetvarcheckportint1234 = `
 backend test
   tcp-check set-var(check.port) int(1234)
+`
+const backend_tcpchecksetvarsfrommapchecketcha = `
+backend test
+  tcp-check set-vars-from-map(check,/etc/haproxy/vars.map)
+`
+const backend_tcpchecksetvarsfrommapchecketcha_ = `
+backend test
+  tcp-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
 `
 const backend_tcpcheckexpectstringOKPOP3ready = `
 backend test

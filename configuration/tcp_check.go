@@ -391,6 +391,14 @@ func ParseTCPCheck(f types.Action) (*models.TCPCheck, error) {
 			VarName:  v.Name,
 			Metadata: misc.ParseMetadata(v.Comment),
 		}, nil
+	case *actions.SetVarsFromMapCheck:
+		return &models.TCPCheck{
+			Action:   models.TCPCheckActionSetDashVarsDashFromDashMap,
+			VarScope: v.VarScope,
+			MapFile:  v.MapFile,
+			VarType:  v.VarType,
+			Metadata: misc.ParseMetadata(v.Comment),
+		}, nil
 	}
 
 	return nil, nil //nolint:nilnil
@@ -484,6 +492,8 @@ func SerializeTCPCheck(f models.TCPCheck) (types.Action, error) { //nolint:iretu
 			Name:    f.VarName,
 			Comment: comment,
 		}, nil
+	case models.TCPCheckActionSetDashVarsDashFromDashMap:
+		return setVarsFromMapCheckAction(f.VarScope, f.MapFile, f.VarType, comment)
 	}
 
 	return nil, NewConfError(ErrValidationError, "unsupported action in tcp_check")

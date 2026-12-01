@@ -836,6 +836,11 @@
                     "var_scope": "check"
                 },
                 {
+                    "type": "set-vars-from-map",
+                    "var_scope": "check",
+                    "map_file": "/etc/haproxy/vars.map"
+                },
+                {
                     "type": "send-state"
                 },
                 {
@@ -4142,6 +4147,12 @@
             {
                 "action": "send",
                 "data": "GET\\ /\\ HTTP/2.0\\r\\n"
+            },
+            {
+                "action": "set-vars-from-map",
+                "var_scope": "check",
+                "map_file": "/etc/haproxy/limits.map",
+                "var_type": "int"
             }
         ]
     }

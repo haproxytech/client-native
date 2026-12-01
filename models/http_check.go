@@ -72,6 +72,11 @@ type HTTPCheck struct {
 	// linger
 	Linger bool `json:"linger,omitempty"`
 
+	// map file
+	// Pattern: ^[^\s]+$
+	// +kubebuilder:validation:Pattern=`^[^\s]+$`
+	MapFile string `json:"map_file,omitempty"`
+
 	// match
 	// Pattern: ^[^\s]+$
 	// Enum: ["status","rstatus","hdr","fhdr","string","rstring"]
@@ -137,8 +142,8 @@ type HTTPCheck struct {
 
 	// type
 	// Required: true
-	// Enum: ["comment","connect","disable-on-404","expect","send","send-state","set-var","set-var-fmt","unset-var"]
-	// +kubebuilder:validation:Enum="comment";"connect";"disable-on-404";"expect";"send";"send-state";"set-var";"set-var-fmt";"unset-var";
+	// Enum: ["comment","connect","disable-on-404","expect","send","send-state","set-var","set-var-fmt","unset-var","set-vars-from-map"]
+	// +kubebuilder:validation:Enum="comment";"connect";"disable-on-404";"expect";"send";"send-state";"set-var";"set-var-fmt";"unset-var";"set-vars-from-map";
 	Type string `json:"type"`
 
 	// uri
@@ -162,6 +167,11 @@ type HTTPCheck struct {
 	// Pattern: ^[^\s]+$
 	// +kubebuilder:validation:Pattern=`^[^\s]+$`
 	VarScope string `json:"var_scope,omitempty"`
+
+	// How set-vars-from-map parses the map values, str when not set
+	// Enum: ["str","int","bool"]
+	// +kubebuilder:validation:Enum="str";"int";"bool";
+	VarType string `json:"var_type,omitempty"`
 
 	// version
 	Version string `json:"version,omitempty"`
@@ -187,6 +197,10 @@ func (m *HTTPCheck) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateErrorStatus(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateMapFile(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -219,6 +233,10 @@ func (m *HTTPCheck) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateVarScope(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateVarType(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -323,6 +341,18 @@ func (m *HTTPCheck) validateErrorStatus(formats strfmt.Registry) error {
 
 	// value enum
 	if err := m.validateErrorStatusEnum("error_status", "body", m.ErrorStatus); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *HTTPCheck) validateMapFile(formats strfmt.Registry) error {
+	if swag.IsZero(m.MapFile) { // not required
+		return nil
+	}
+
+	if err := validate.Pattern("map_file", "body", m.MapFile, `^[^\s]+$`); err != nil {
 		return err
 	}
 
@@ -563,7 +593,7 @@ var httpCheckTypeTypePropEnum []interface{}
 
 func init() {
 	var res []string
-	if err := json.Unmarshal([]byte(`["comment","connect","disable-on-404","expect","send","send-state","set-var","set-var-fmt","unset-var"]`), &res); err != nil {
+	if err := json.Unmarshal([]byte(`["comment","connect","disable-on-404","expect","send","send-state","set-var","set-var-fmt","unset-var","set-vars-from-map"]`), &res); err != nil {
 		panic(err)
 	}
 	for _, v := range res {
@@ -599,6 +629,9 @@ const (
 
 	// HTTPCheckTypeUnsetDashVar captures enum value "unset-var"
 	HTTPCheckTypeUnsetDashVar string = "unset-var"
+
+	// HTTPCheckTypeSetDashVarsDashFromDashMap captures enum value "set-vars-from-map"
+	HTTPCheckTypeSetDashVarsDashFromDashMap string = "set-vars-from-map"
 )
 
 // prop value enum
@@ -641,6 +674,51 @@ func (m *HTTPCheck) validateVarScope(formats strfmt.Registry) error {
 	}
 
 	if err := validate.Pattern("var_scope", "body", m.VarScope, `^[^\s]+$`); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var httpCheckTypeVarTypePropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["str","int","bool"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		httpCheckTypeVarTypePropEnum = append(httpCheckTypeVarTypePropEnum, v)
+	}
+}
+
+const (
+
+	// HTTPCheckVarTypeStr captures enum value "str"
+	HTTPCheckVarTypeStr string = "str"
+
+	// HTTPCheckVarTypeInt captures enum value "int"
+	HTTPCheckVarTypeInt string = "int"
+
+	// HTTPCheckVarTypeBool captures enum value "bool"
+	HTTPCheckVarTypeBool string = "bool"
+)
+
+// prop value enum
+func (m *HTTPCheck) validateVarTypeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, httpCheckTypeVarTypePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *HTTPCheck) validateVarType(formats strfmt.Registry) error {
+	if swag.IsZero(m.VarType) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateVarTypeEnum("var_type", "body", m.VarType); err != nil {
 		return err
 	}
 

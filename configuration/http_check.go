@@ -403,6 +403,14 @@ func ParseHTTPCheck(f types.Action) (*models.HTTPCheck, error) {
 			VarName:  v.Name,
 			Metadata: misc.ParseMetadata(v.Comment),
 		}
+	case *actions.SetVarsFromMapCheck:
+		check = &models.HTTPCheck{
+			Type:     models.HTTPCheckTypeSetDashVarsDashFromDashMap,
+			VarScope: v.VarScope,
+			MapFile:  v.MapFile,
+			VarType:  v.VarType,
+			Metadata: misc.ParseMetadata(v.Comment),
+		}
 	}
 
 	return check, nil
@@ -505,6 +513,8 @@ func SerializeHTTPCheck(f models.HTTPCheck) (types.Action, error) { //nolint:ire
 			Name:    f.VarName,
 			Comment: comment,
 		}, nil
+	case models.HTTPCheckTypeSetDashVarsDashFromDashMap:
+		return setVarsFromMapCheckAction(f.VarScope, f.MapFile, f.VarType, comment)
 	}
 
 	return nil, NewConfError(ErrValidationError, "unsupported action in http_check")

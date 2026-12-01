@@ -58,6 +58,9 @@ func (rec HTTPCheck) Diff(obj HTTPCheck, opts ...eqdiff.GoMethodGenOptions) map[
 	if rec.Linger != obj.Linger {
 		diff["Linger"] = []interface{}{rec.Linger, obj.Linger}
 	}
+	if rec.MapFile != obj.MapFile {
+		diff["MapFile"] = []interface{}{rec.MapFile, obj.MapFile}
+	}
 	if rec.Match != obj.Match {
 		diff["Match"] = []interface{}{rec.Match, obj.Match}
 	}
@@ -129,6 +132,9 @@ func (rec HTTPCheck) Diff(obj HTTPCheck, opts ...eqdiff.GoMethodGenOptions) map[
 	}
 	if rec.VarScope != obj.VarScope {
 		diff["VarScope"] = []interface{}{rec.VarScope, obj.VarScope}
+	}
+	if rec.VarType != obj.VarType {
+		diff["VarType"] = []interface{}{rec.VarType, obj.VarType}
 	}
 	if rec.Version != obj.Version {
 		diff["Version"] = []interface{}{rec.Version, obj.Version}

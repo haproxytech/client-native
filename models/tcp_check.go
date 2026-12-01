@@ -36,8 +36,8 @@ import (
 type TCPCheck struct {
 	// action
 	// Required: true
-	// Enum: ["comment","connect","expect","send","send-lf","send-binary","send-binary-lf","set-var","set-var-fmt","unset-var"]
-	// +kubebuilder:validation:Enum="comment";"connect";"expect";"send";"send-lf";"send-binary";"send-binary-lf";"set-var";"set-var-fmt";"unset-var";
+	// Enum: ["comment","connect","expect","send","send-lf","send-binary","send-binary-lf","set-var","set-var-fmt","unset-var","set-vars-from-map"]
+	// +kubebuilder:validation:Enum="comment";"connect";"expect";"send";"send-lf";"send-binary";"send-binary-lf";"set-var";"set-var-fmt";"unset-var";"set-vars-from-map";
 	Action string `json:"action"`
 
 	// addr
@@ -78,6 +78,11 @@ type TCPCheck struct {
 
 	// linger
 	Linger bool `json:"linger,omitempty"`
+
+	// map file
+	// Pattern: ^[^\s]+$
+	// +kubebuilder:validation:Pattern=`^[^\s]+$`
+	MapFile string `json:"map_file,omitempty"`
 
 	// match
 	// Pattern: ^[^\s]+$
@@ -153,6 +158,11 @@ type TCPCheck struct {
 	// +kubebuilder:validation:Pattern=`^[^\s]+$`
 	VarScope string `json:"var_scope,omitempty"`
 
+	// How set-vars-from-map parses the map values, str when not set
+	// Enum: ["str","int","bool"]
+	// +kubebuilder:validation:Enum="str";"int";"bool";
+	VarType string `json:"var_type,omitempty"`
+
 	// via socks4
 	ViaSocks4 bool `json:"via_socks4,omitempty"`
 }
@@ -174,6 +184,10 @@ func (m *TCPCheck) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateErrorStatus(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateMapFile(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -201,6 +215,10 @@ func (m *TCPCheck) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := m.validateVarType(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
@@ -211,7 +229,7 @@ var tcpCheckTypeActionPropEnum []interface{}
 
 func init() {
 	var res []string
-	if err := json.Unmarshal([]byte(`["comment","connect","expect","send","send-lf","send-binary","send-binary-lf","set-var","set-var-fmt","unset-var"]`), &res); err != nil {
+	if err := json.Unmarshal([]byte(`["comment","connect","expect","send","send-lf","send-binary","send-binary-lf","set-var","set-var-fmt","unset-var","set-vars-from-map"]`), &res); err != nil {
 		panic(err)
 	}
 	for _, v := range res {
@@ -250,6 +268,9 @@ const (
 
 	// TCPCheckActionUnsetDashVar captures enum value "unset-var"
 	TCPCheckActionUnsetDashVar string = "unset-var"
+
+	// TCPCheckActionSetDashVarsDashFromDashMap captures enum value "set-vars-from-map"
+	TCPCheckActionSetDashVarsDashFromDashMap string = "set-vars-from-map"
 )
 
 // prop value enum
@@ -343,6 +364,18 @@ func (m *TCPCheck) validateErrorStatus(formats strfmt.Registry) error {
 
 	// value enum
 	if err := m.validateErrorStatusEnum("error_status", "body", m.ErrorStatus); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *TCPCheck) validateMapFile(formats strfmt.Registry) error {
+	if swag.IsZero(m.MapFile) { // not required
+		return nil
+	}
+
+	if err := validate.Pattern("map_file", "body", m.MapFile, `^[^\s]+$`); err != nil {
 		return err
 	}
 
@@ -534,6 +567,51 @@ func (m *TCPCheck) validateVarScope(formats strfmt.Registry) error {
 	}
 
 	if err := validate.Pattern("var_scope", "body", m.VarScope, `^[^\s]+$`); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var tcpCheckTypeVarTypePropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["str","int","bool"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		tcpCheckTypeVarTypePropEnum = append(tcpCheckTypeVarTypePropEnum, v)
+	}
+}
+
+const (
+
+	// TCPCheckVarTypeStr captures enum value "str"
+	TCPCheckVarTypeStr string = "str"
+
+	// TCPCheckVarTypeInt captures enum value "int"
+	TCPCheckVarTypeInt string = "int"
+
+	// TCPCheckVarTypeBool captures enum value "bool"
+	TCPCheckVarTypeBool string = "bool"
+)
+
+// prop value enum
+func (m *TCPCheck) validateVarTypeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, tcpCheckTypeVarTypePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *TCPCheck) validateVarType(formats strfmt.Registry) error {
+	if swag.IsZero(m.VarType) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateVarTypeEnum("var_type", "body", m.VarType); err != nil {
 		return err
 	}
 

@@ -938,6 +938,7 @@ backend test # my comment
   http-check unset-var(check.port)
   http-check set-var(check.port) int(1234)
   http-check set-var-fmt(check.port) int(1234)
+  http-check set-vars-from-map(check,/etc/haproxy/vars.map)
   http-check send-state
   http-check disable-on-404
   server-template srv 1-3 google.com:80 check # my comment
@@ -1239,6 +1240,7 @@ userlist second
 healthcheck test
   type tcp-check
   tcp-check send GET\ /\ HTTP/2.0\r\n
+  tcp-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
 `
 const testPath = "/tmp/haproxy-test.cfg"
 

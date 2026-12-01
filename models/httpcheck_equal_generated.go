@@ -32,6 +32,7 @@ func (rec HTTPCheck) Equal(obj HTTPCheck, opts ...eqdiff.GoMethodGenOptions) boo
 		rec.ErrorStatus == obj.ErrorStatus &&
 		rec.ExclamationMark == obj.ExclamationMark &&
 		rec.Linger == obj.Linger &&
+		rec.MapFile == obj.MapFile &&
 		rec.Match == obj.Match &&
 		rec.Method == obj.Method &&
 		EqualPointerInt64(rec.MinRecv, obj.MinRecv, opts...) &&
@@ -54,6 +55,7 @@ func (rec HTTPCheck) Equal(obj HTTPCheck, opts ...eqdiff.GoMethodGenOptions) boo
 		rec.VarFormat == obj.VarFormat &&
 		rec.VarName == obj.VarName &&
 		rec.VarScope == obj.VarScope &&
+		rec.VarType == obj.VarType &&
 		rec.Version == obj.Version &&
 		rec.ViaSocks4 == obj.ViaSocks4
 }

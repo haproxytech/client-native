@@ -175,3 +175,74 @@ func TestSetVarsFromMapAndDoOCSPRequestRejectIncomplete(t *testing.T) {
 		t.Fatal("var_type float passed validation")
 	}
 }
+
+// TestSetVarsFromMapCheckRoundTrip covers the action in tcp-check and
+// http-check rules, which share one keyword table in HAProxy.
+func TestSetVarsFromMapCheckRoundTrip(t *testing.T) {
+	config := `backend http
+  option httpchk
+  http-check set-vars-from-map(check,/etc/haproxy/flags.map,bool)
+
+backend tcp
+  option tcp-check
+  tcp-check set-vars-from-map(check,/etc/haproxy/vars.map)
+  tcp-check set-vars-from-map(check,/etc/haproxy/limits.map,int)
+`
+	p, err := parser.New(parser_options.String(config))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// the parser keeps the lines as written
+	if !strings.Contains(p.String(), config) {
+		t.Fatalf("config was not kept:\n%s", p.String())
+	}
+
+	tcpChecks, err := ParseTCPChecks(BackendParentName, "tcp", p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(tcpChecks) != 2 {
+		t.Fatalf("got %d tcp checks, want 2", len(tcpChecks))
+	}
+	want := []string{"set-vars-from-map(check,/etc/haproxy/vars.map)", "set-vars-from-map(check,/etc/haproxy/limits.map,int)"}
+	for i, c := range tcpChecks {
+		if err = c.Validate(strfmt.Default); err != nil {
+			t.Fatal(err)
+		}
+		a, serr := SerializeTCPCheck(*c)
+		if serr != nil {
+			t.Fatal(serr)
+		}
+		if a.String() != want[i] {
+			t.Fatalf("got %q, want %q", a.String(), want[i])
+		}
+	}
+	if tcpChecks[1].VarScope != "check" || tcpChecks[1].MapFile != "/etc/haproxy/limits.map" || tcpChecks[1].VarType != "int" {
+		t.Fatalf("tcp-check set-vars-from-map not parsed: %#v", tcpChecks[1])
+	}
+
+	httpChecks, err := ParseHTTPChecks(BackendParentName, "http", p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(httpChecks) != 1 {
+		t.Fatalf("got %d http checks, want 1", len(httpChecks))
+	}
+	if err = httpChecks[0].Validate(strfmt.Default); err != nil {
+		t.Fatal(err)
+	}
+	a, err := SerializeHTTPCheck(*httpChecks[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.String() != "set-vars-from-map(check,/etc/haproxy/flags.map,bool)" {
+		t.Fatalf("got %q", a.String())
+	}
+
+	if _, err = SerializeTCPCheck(models.TCPCheck{Action: "set-vars-from-map", VarScope: "check"}); err == nil {
+		t.Fatal("tcp-check set-vars-from-map without map_file was accepted")
+	}
+	if _, err = SerializeHTTPCheck(models.HTTPCheck{Type: "set-vars-from-map", MapFile: "/m"}); err == nil {
+		t.Fatal("http-check set-vars-from-map without var_scope was accepted")
+	}
+}

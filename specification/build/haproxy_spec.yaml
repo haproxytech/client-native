@@ -7396,6 +7396,14 @@ definitions:
         x-dependency:
           type:
             value: connect
+      map_file:
+        pattern: ^[^\s]+$
+        type: string
+        x-dependency:
+          type:
+            required: true
+            value: set-vars-from-map
+        x-display-name: Map File
       match:
         enum:
           - status
@@ -7520,6 +7528,7 @@ definitions:
           - set-var
           - set-var-fmt
           - unset-var
+          - set-vars-from-map
         type: string
         x-nullable: false
       uri:
@@ -7568,6 +7577,18 @@ definitions:
               - set-var
               - set-var-fmt
               - unset-var
+              - set-vars-from-map
+      var_type:
+        description: How set-vars-from-map parses the map values, str when not set
+        enum:
+          - str
+          - int
+          - bool
+        type: string
+        x-dependency:
+          type:
+            value: set-vars-from-map
+        x-display-name: Var Type
       version:
         type: string
         x-dependency:
@@ -8510,6 +8531,7 @@ definitions:
           - set-var
           - set-var-fmt
           - unset-var
+          - set-vars-from-map
         type: string
         x-nullable: false
       addr:
@@ -8590,6 +8612,14 @@ definitions:
         x-dependency:
           action:
             value: connect
+      map_file:
+        pattern: ^[^\s]+$
+        type: string
+        x-dependency:
+          action:
+            required: true
+            value: set-vars-from-map
+        x-display-name: Map File
       match:
         enum:
           - string
@@ -8724,6 +8754,18 @@ definitions:
               - set-var
               - set-var-fmt
               - unset-var
+              - set-vars-from-map
+      var_type:
+        description: How set-vars-from-map parses the map values, str when not set
+        enum:
+          - str
+          - int
+          - bool
+        type: string
+        x-dependency:
+          action:
+            value: set-vars-from-map
+        x-display-name: Var Type
       via_socks4:
         type: boolean
         x-dependency:
