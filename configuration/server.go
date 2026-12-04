@@ -23,6 +23,7 @@ import (
 
 	"github.com/go-openapi/strfmt"
 	parser "github.com/haproxytech/client-native/v5/config-parser"
+	"github.com/haproxytech/client-native/v5/config-parser/common"
 	parser_errors "github.com/haproxytech/client-native/v5/config-parser/errors"
 	"github.com/haproxytech/client-native/v5/config-parser/params"
 	"github.com/haproxytech/client-native/v5/config-parser/types"
@@ -211,45 +212,6 @@ func ParseServers(parentType string, parentName string, p parser.Parser) (models
 		}
 	}
 	return servers, nil
-}
-
-func parseAddress(address string) (ipOrAddress string, port *int64) {
-	if strings.HasPrefix(address, "[") && strings.ContainsRune(address, ']') { // IPv6 with port [2001:0DB8:0000:0000:0000:0000:1428:57ab]:80
-		split := strings.Split(address, "]")
-		split[0] = strings.TrimPrefix(split[0], "[")
-		if len(split) == 2 { // has port
-			split[1] = strings.ReplaceAll(split[1], ":", "")
-			p, err := strconv.ParseInt(split[1], 10, 64)
-			if err == nil {
-				port = &p
-			}
-		}
-		return split[0], port
-	}
-
-	switch c := strings.Count(address, ":"); {
-	case c == 1: // IPv4 with port 127.0.0.1:80
-		split := strings.Split(address, ":")
-		p, err := strconv.ParseInt(split[1], 10, 64)
-		if err == nil {
-			port = &p
-		}
-		return split[0], port
-	case c > 1: // IPv6 2001:0DB8:0000:0000:0000:0000:1428:57ab
-		// Assume the last element is the port number.
-		// This is an imperfect solution, which is why dataplaneapi
-		// adds brackets to IPv6 when it can.
-		idx := strings.LastIndex(address, ":")
-		p, err := strconv.ParseUint(address[idx+1:], 10, 16)
-		if err != nil {
-			return address, nil
-		}
-		return address[:idx], misc.Int64P(int(p))
-	case c == 0:
-		return address, nil // IPv4 or socket address
-	default:
-		return "", nil
-	}
 }
 
 func parseServerParams(serverOptions []params.ServerOption, serverParams *models.ServerParams) { //nolint:gocognit,gocyclo,cyclop,cyclop,maintidx
@@ -527,7 +489,7 @@ func ParseServer(ondiskServer types.Server) *models.Server {
 	s := &models.Server{
 		Name: ondiskServer.Name,
 	}
-	address, port := parseAddress(ondiskServer.Address)
+	address, port := common.ParseAddress(ondiskServer.Address)
 	if address == "" {
 		return nil
 	}

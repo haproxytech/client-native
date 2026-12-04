@@ -23,6 +23,7 @@ import (
 	"github.com/haproxytech/client-native/v5/config-parser/common"
 	"github.com/haproxytech/client-native/v5/config-parser/errors"
 	"github.com/haproxytech/client-native/v5/config-parser/types"
+	"github.com/haproxytech/client-native/v5/misc"
 )
 
 type Source struct {
@@ -30,7 +31,7 @@ type Source struct {
 	preComments []string // comments that appear before the actual line
 }
 
-func (s *Source) Parse(line string, parts []string, comment string) (string, error) { //nolint: gocognit
+func (s *Source) Parse(line string, parts []string, comment string) (string, error) {
 	if len(parts) < 2 {
 		return "", &errors.ParseError{Parser: "Source", Line: line}
 	}
@@ -40,14 +41,11 @@ func (s *Source) Parse(line string, parts []string, comment string) (string, err
 	s.data = &types.Source{
 		Comment: comment,
 	}
-	if strings.Contains(parts[1], ":") {
-		addressAndPort := strings.Split(parts[1], ":")
-		s.data.Address = addressAndPort[0]
-		if port, err := strconv.ParseInt(addressAndPort[1], 10, 64); err == nil {
-			s.data.Port = port
-		}
-	} else {
-		s.data.Address = parts[1]
+	address, port := common.ParseAddress(parts[1])
+
+	s.data.Address = address
+	if port != nil {
+		s.data.Port = *port
 	}
 	for i := 2; i < len(parts); i++ {
 		element := parts[i]
@@ -76,14 +74,10 @@ func (s *Source) Parse(line string, parts []string, comment string) (string, err
 					s.data.Hdr = param
 				}
 			default:
-				if strings.Contains(parts[i], ":") {
-					addressAndPort := strings.Split(parts[i], ":")
-					s.data.AddressSecond = addressAndPort[0]
-					if port, err := strconv.ParseInt(addressAndPort[1], 10, 64); err == nil {
-						s.data.PortSecond = port
-					}
-				} else {
-					s.data.AddressSecond = parts[i]
+				address, port := common.ParseAddress(parts[i])
+				s.data.AddressSecond = address
+				if port != nil {
+					s.data.PortSecond = *port
 				}
 			}
 		case "interface":
@@ -105,11 +99,7 @@ func (s *Source) Result() ([]common.ReturnResultLine, error) {
 	var sb strings.Builder
 	sb.WriteString("source")
 	sb.WriteString(" ")
-	sb.WriteString(s.data.Address)
-	if s.data.Port > 0 {
-		sb.WriteString(":")
-		sb.WriteString(strconv.FormatInt(s.data.Port, 10))
-	}
+	sb.WriteString(sourceAddress(s.data.Address, s.data.Port))
 	if s.data.UseSrc {
 		sb.WriteString(" ")
 		sb.WriteString("usesrc")
@@ -130,11 +120,7 @@ func (s *Source) Result() ([]common.ReturnResultLine, error) {
 			sb.WriteString(")")
 		}
 		if s.data.AddressSecond != "" {
-			sb.WriteString(s.data.AddressSecond)
-			if s.data.PortSecond > 0 {
-				sb.WriteString(":")
-				sb.WriteString(strconv.FormatInt(s.data.PortSecond, 10))
-			}
+			sb.WriteString(sourceAddress(s.data.AddressSecond, s.data.PortSecond))
 		}
 	}
 	if s.data.Interface != "" {
@@ -149,4 +135,14 @@ func (s *Source) Result() ([]common.ReturnResultLine, error) {
 			Comment: s.data.Comment,
 		},
 	}, nil
+}
+
+// sourceAddress writes an address back in the form HAProxy accepts: brackets
+// around an IPv6 address, after the family prefix when there is one.
+func sourceAddress(address string, port int64) string {
+	address = misc.SanitizeIPv6Address(address)
+	if port <= 0 {
+		return address
+	}
+	return address + ":" + strconv.FormatInt(port, 10)
 }
