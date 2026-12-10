@@ -140,6 +140,9 @@ func (rec ServerParams) Diff(obj ServerParams, opts ...eqdiff.GoMethodGenOptions
 	if rec.ForceTlsv13 != obj.ForceTlsv13 {
 		diff["ForceTlsv13"] = []interface{}{rec.ForceTlsv13, obj.ForceTlsv13}
 	}
+	if rec.From != obj.From {
+		diff["From"] = []interface{}{rec.From, obj.From}
+	}
 	if rec.GUID != obj.GUID {
 		diff["GUID"] = []interface{}{rec.GUID, obj.GUID}
 	}

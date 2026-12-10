@@ -26,5 +26,11 @@ func (rec DefaultServer) Diff(obj DefaultServer, opts ...eqdiff.GoMethodGenOptio
 	for diffKey, diffValue := range rec.ServerParams.Diff(obj.ServerParams, opts...) {
 		diff["ServerParams."+diffKey] = diffValue
 	}
+	for diffKey, diffValue := range DiffPointerString(rec.Name, obj.Name, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["Name"+diffKey] = diffValue
+	}
 	return diff
 }

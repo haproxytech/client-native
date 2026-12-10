@@ -68,5 +68,11 @@ func (rec Defaults) Diff(obj Defaults, opts ...eqdiff.GoMethodGenOptions) map[st
 	for diffKey, diffValue := range rec.TCPResponseRuleList.Diff(obj.TCPResponseRuleList, opts...) {
 		diff["TCPResponseRuleList"+diffKey] = diffValue
 	}
+	for diffKey, diffValue := range DiffMapStringDefaultServer(rec.DefaultServers, obj.DefaultServers, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["DefaultServers"+diffKey] = diffValue
+	}
 	return diff
 }

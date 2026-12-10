@@ -27,16 +27,18 @@ import (
 
 func TestServerTemplate(t *testing.T) {
 	tests := map[string]bool{
-		"server-template srv 1-3 google.com:80 check": true,
-		"server-template srv 3 google.com:80 check":   true,
-		"server-template srv 3 google.com:80":         true,
-		"server-template srv 3 google.com":            true,
-		"server-template":                             false,
-		"server-template srv":                         false,
-		"server-template srv 3":                       false,
-		"server-template srv 1-3":                     false,
-		"---":                                         false,
-		"--- ---":                                     false,
+		"server-template srv 1-3 google.com:80 check":                    true,
+		"server-template srv 3 google.com:80 check":                      true,
+		"server-template srv 3 google.com:80":                            true,
+		"server-template srv 3 google.com":                               true,
+		"server-template srv 3 google.com from srv:backend_1/tp_1 check": true,
+		"server-template":                                  false,
+		"server-template srv":                              false,
+		"server-template srv 3":                            false,
+		"server-template srv 1-3":                          false,
+		"server-template srv 3 google.com check from none": false,
+		"---":     false,
+		"--- ---": false,
 	}
 	parser := &parsers.ServerTemplate{}
 	for command, shouldPass := range tests {

@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -869,9 +870,16 @@ func (s *SectionParser) defaultServer() any {
 		return nil
 	}
 	d := data.([]types.DefaultServer)
-	dServer := &models.DefaultServer{}
+	var dServer *models.DefaultServer
 	for _, ds := range d {
-		parseServerParams(ds.Params, &dServer.ServerParams)
+		// Named instances are parsed as their own collection
+		if ds.Name != nil {
+			continue
+		}
+		if dServer == nil {
+			dServer = &models.DefaultServer{}
+		}
+		parseServerParams(s.Name, "", ds.Params, &dServer.ServerParams)
 	}
 	return dServer
 }
@@ -2418,21 +2426,65 @@ func (s *SectionObject) stickTable(field reflect.Value) error {
 }
 
 func (s *SectionObject) defaultServer(field reflect.Value) error {
-	if s.Section == parser.Backends || s.Section == parser.Defaults || s.Section == parser.Peers {
-		if valueIsNil(field) {
-			return s.set("default-server", nil)
-		}
+	if s.Section != parser.Backends && s.Section != parser.Defaults && s.Section != parser.Peers {
+		return nil
+	}
+
+	var unnamed *types.DefaultServer
+	from := ""
+	if !valueIsNil(field) {
 		ds, ok := reflect.TypeAssert[models.DefaultServer](field.Elem())
 		if !ok {
 			return misc.CreateTypeAssertError("default-server")
 		}
-		dServers := []types.DefaultServer{{}}
-		dServers[0].Params = SerializeServerParams(ds.ServerParams, s.Options)
-		if err := s.set("default-server", dServers); err != nil {
+		if ds.Name != nil {
+			return errors.New("default_server cannot have a name, use default_servers")
+		}
+		comment, err := misc.SerializeMetadata(ds.Metadata)
+		if err != nil {
 			return err
 		}
+		unnamed = &types.DefaultServer{Params: SerializeServerParams(ds.ServerParams, s.Options), Comment: comment}
+		from = ds.From
 	}
-	return nil
+	return s.setUnnamedDefaultServer(unnamed, from)
+}
+
+// setUnnamedDefaultServer deletes the unnamed set, replaces it in place, or
+// moves it after the set its from references. Named sets are left untouched.
+// A section accumulates unnamed lines into one set, so they are collapsed.
+func (s *SectionObject) setUnnamedDefaultServer(unnamed *types.DefaultServer, from string) error {
+	lines, err := getDefaultServerLines(string(s.Section), s.Name, s.Parser)
+	if err != nil {
+		return err
+	}
+	indices := findUnnamedDefaultServer(lines)
+	insertAt := 0
+	operation := s.Parser.Insert
+	if unnamed != nil {
+		insertAt = getInsertLineIndex(lines, getLocalFromTarget(s.Name, from))
+		if len(indices) > 0 && indices[0] == insertAt {
+			operation = s.Parser.Set
+			indices = indices[1:]
+		}
+	} else {
+		operation = nil
+	}
+
+	for _, i := range slices.Backward(indices) {
+		if err := s.Parser.Delete(s.Section, s.Name, "default-server", i); err != nil {
+			return err
+		}
+		if i < insertAt {
+			insertAt--
+		}
+	}
+
+	if operation == nil {
+		return nil
+	}
+
+	return operation(s.Section, s.Name, "default-server", unnamed, insertAt)
 }
 
 func (s *SectionObject) loadServerStateFromFile(field reflect.Value) error {

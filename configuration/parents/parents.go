@@ -31,6 +31,11 @@ func Parents(childType string) []Parent {
 			{PathParentType: "peers", ParentType: "Peer", GenericParentType: "Backend"},
 			{PathParentType: "rings", ParentType: "Ring", GenericParentType: "Backend"},
 		}
+	case DefaultServerChildType:
+		return []Parent{
+			{PathParentType: "backends", ParentType: "Backend", IsGenericParent: true},
+			{PathParentType: "defaults", ParentType: "Defaults", GenericParentType: "Backend"},
+		}
 	case HTTPAfterResponseRuleChildType:
 		return []Parent{
 			{PathParentType: "backends", ParentType: "Backend", IsGenericParent: true},

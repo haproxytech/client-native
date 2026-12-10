@@ -165,6 +165,7 @@ func (p *configParser) SectionCommentSet(sectionType Section, sectionName, comme
 func (p *configParser) SectionsDelete(sectionType Section, sectionName string) error {
 	p.lock()
 	defer p.unLock()
+	p.invalidateProxySort()
 	if _, ok := p.Parsers[sectionType]; !ok {
 		return errors.ErrSectionMissing
 	}
@@ -245,6 +246,7 @@ func (p *configParser) SectionsDefaultsFromGet(sectionType Section, sectionName 
 func (p *configParser) SectionsDefaultsFromSet(sectionType Section, sectionName, defaultsSection string) error {
 	p.lock()
 	defer p.unLock()
+	p.invalidateProxySort()
 	switch sectionType { //nolint:exhaustive
 	case HTTPHardening:
 		return p.setHTTPHardeningFrom(sectionName, defaultsSection)
@@ -325,6 +327,7 @@ func (p *configParser) setHTTPHardeningFrom(sectionName, parent string) error {
 func (p *configParser) Set(sectionType Section, sectionName string, attribute string, data common.ParserData, index ...int) error {
 	p.lock()
 	defer p.unLock()
+	p.invalidateProxySort()
 	setIndex := -1
 	if len(index) > 0 && index[0] > -1 {
 		setIndex = index[0]
@@ -359,6 +362,7 @@ func (p *configParser) SetPreComments(sectionType Section, sectionName string, a
 func (p *configParser) Delete(sectionType Section, sectionName string, attribute string, index ...int) error {
 	p.lock()
 	defer p.unLock()
+	p.invalidateProxySort()
 	setIndex := -1
 	if len(index) > 0 && index[0] > -1 {
 		setIndex = index[0]
@@ -378,6 +382,7 @@ func (p *configParser) Delete(sectionType Section, sectionName string, attribute
 func (p *configParser) Insert(sectionType Section, sectionName string, attribute string, data common.ParserData, index ...int) error {
 	p.lock()
 	defer p.unLock()
+	p.invalidateProxySort()
 	setIndex := -1
 	if len(index) > 0 && index[0] > -1 {
 		setIndex = index[0]
@@ -457,13 +462,6 @@ func (p *configParser) getSortedLoggers() []string {
 	}
 	slices.SortStableFunc(names, func(a, b string) int { return cmp.Compare(levels[a], levels[b]) })
 	return names
-}
-
-// getSortedListWithFrom returns list of parses sorted,
-// since every section can have a from that might depend on,
-// we take that into account
-func getSortedListWithFrom(data map[string]*Parsers) ([]string, error) {
-	return getSortedListWithFromRoots(data, nil)
 }
 
 // getSortedListWithFromRoots also treats names in roots as already-declared

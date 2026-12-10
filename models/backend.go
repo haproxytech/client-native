@@ -83,6 +83,9 @@ type Backend struct {
 	// TCP response rule list
 	TCPResponseRuleList TCPResponseRules `json:"tcp_response_rule_list,omitempty"`
 
+	// default servers
+	DefaultServers map[string]DefaultServer `json:"default_servers,omitempty"`
+
 	// server templates
 	ServerTemplates map[string]ServerTemplate `json:"server_templates,omitempty"`
 
@@ -133,6 +136,8 @@ func (m *Backend) UnmarshalJSON(raw []byte) error {
 
 		TCPResponseRuleList TCPResponseRules `json:"tcp_response_rule_list,omitempty"`
 
+		DefaultServers map[string]DefaultServer `json:"default_servers,omitempty"`
+
 		ServerTemplates map[string]ServerTemplate `json:"server_templates,omitempty"`
 
 		Servers map[string]Server `json:"servers,omitempty"`
@@ -172,6 +177,8 @@ func (m *Backend) UnmarshalJSON(raw []byte) error {
 	m.TCPRequestRuleList = dataAO1.TCPRequestRuleList
 
 	m.TCPResponseRuleList = dataAO1.TCPResponseRuleList
+
+	m.DefaultServers = dataAO1.DefaultServers
 
 	m.ServerTemplates = dataAO1.ServerTemplates
 
@@ -222,6 +229,8 @@ func (m Backend) MarshalJSON() ([]byte, error) {
 
 		TCPResponseRuleList TCPResponseRules `json:"tcp_response_rule_list,omitempty"`
 
+		DefaultServers map[string]DefaultServer `json:"default_servers,omitempty"`
+
 		ServerTemplates map[string]ServerTemplate `json:"server_templates,omitempty"`
 
 		Servers map[string]Server `json:"servers,omitempty"`
@@ -258,6 +267,8 @@ func (m Backend) MarshalJSON() ([]byte, error) {
 	dataAO1.TCPRequestRuleList = m.TCPRequestRuleList
 
 	dataAO1.TCPResponseRuleList = m.TCPResponseRuleList
+
+	dataAO1.DefaultServers = m.DefaultServers
 
 	dataAO1.ServerTemplates = m.ServerTemplates
 
@@ -341,6 +352,10 @@ func (m *Backend) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateTCPResponseRuleList(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateDefaultServers(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -646,6 +661,33 @@ func (m *Backend) validateTCPResponseRuleList(formats strfmt.Registry) error {
 	return nil
 }
 
+func (m *Backend) validateDefaultServers(formats strfmt.Registry) error {
+
+	if swag.IsZero(m.DefaultServers) { // not required
+		return nil
+	}
+
+	for k := range m.DefaultServers {
+
+		if err := validate.Required("default_servers"+"."+k, "body", m.DefaultServers[k]); err != nil {
+			return err
+		}
+		if val, ok := m.DefaultServers[k]; ok {
+			if err := val.Validate(formats); err != nil {
+				if ve, ok := err.(*errors.Validation); ok {
+					return ve.ValidateName("default_servers" + "." + k)
+				} else if ce, ok := err.(*errors.CompositeError); ok {
+					return ce.ValidateName("default_servers" + "." + k)
+				}
+				return err
+			}
+		}
+
+	}
+
+	return nil
+}
+
 func (m *Backend) validateServerTemplates(formats strfmt.Registry) error {
 
 	if swag.IsZero(m.ServerTemplates) { // not required
@@ -770,6 +812,10 @@ func (m *Backend) ContextValidate(ctx context.Context, formats strfmt.Registry) 
 	}
 
 	if err := m.contextValidateTCPResponseRuleList(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.contextValidateDefaultServers(ctx, formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -1006,6 +1052,21 @@ func (m *Backend) contextValidateTCPResponseRuleList(ctx context.Context, format
 			return ce.ValidateName("tcp_response_rule_list")
 		}
 		return err
+	}
+
+	return nil
+}
+
+func (m *Backend) contextValidateDefaultServers(ctx context.Context, formats strfmt.Registry) error {
+
+	for k := range m.DefaultServers {
+
+		if val, ok := m.DefaultServers[k]; ok {
+			if err := val.ContextValidate(ctx, formats); err != nil {
+				return err
+			}
+		}
+
 	}
 
 	return nil

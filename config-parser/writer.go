@@ -29,6 +29,18 @@ import (
 	"github.com/haproxytech/client-native/v6/config-parser/types"
 )
 
+// writeNamedSection writes one section by name, unless it shouldn't be serialized.
+func (p *configParser) writeNamedSection(result io.StringWriter, section Section, name string) {
+	if !p.shouldSerialize(section, name) {
+		return
+	}
+	sName := string(section)
+	if name != "" {
+		sName += " " + name
+	}
+	p.writeParsers(sName, p.Parsers[section][name], result, true)
+}
+
 // String returns configuration in writable form
 func (p *configParser) String() string {
 	if p.Options.Log {
@@ -69,6 +81,16 @@ func (p *configParser) String() string {
 	}
 
 	for _, section := range sections {
+		switch section { //nolint:exhaustive
+		case Defaults, Peers, Ring, Backends, Listen:
+			continue // written with the other proxy sections
+		case Frontends:
+			for _, s := range p.getSortedProxySections() {
+				p.writeNamedSection(&result, s.section, s.name)
+			}
+			continue
+		}
+
 		var sortedSections []string
 		switch section { //nolint:exhaustive
 		case Loggers:
@@ -76,12 +98,6 @@ func (p *configParser) String() string {
 		case Global:
 			p.writeParsers("global", p.Parsers[Global][GlobalSectionName], &result, true)
 			continue
-		case Defaults:
-			var err error
-			sortedSections, err = getSortedListWithFrom(p.Parsers[section])
-			if err != nil && p.Options.Log {
-				p.Options.Logger.Errorf("%s", err.Error())
-			}
 		case HTTPHardening:
 			var err error
 			sortedSections, err = getSortedListWithFromRoots(p.Parsers[section], httpHardeningRoots)
@@ -93,16 +109,7 @@ func (p *configParser) String() string {
 		}
 
 		for _, sectionName := range sortedSections {
-			var sName string
-			if sectionName != "" {
-				sName = fmt.Sprintf("%s %s", section, sectionName)
-			} else {
-				sName = string(section)
-			}
-			serializeOk := p.shouldSerialize(section, sectionName)
-			if serializeOk {
-				p.writeParsers(sName, p.Parsers[section][sectionName], &result, true)
-			}
+			p.writeNamedSection(&result, section, sectionName)
 		}
 	}
 	return result.String()

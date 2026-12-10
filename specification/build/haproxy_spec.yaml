@@ -776,6 +776,11 @@ definitions:
           - disabled
         type: string
         x-deprecated: true
+      from:
+        description: |
+          Origin the settings are copied from: none, be:[<backend>] or srv:[<backend>/]<server>. A same-section origin is ordered only among lines of the same kind, so within one section a server cannot copy a server-template's server, a server-template cannot copy another server-template, and a default-server cannot copy a server or a server-template. Origins in another section always work.
+        pattern: ^(none|be:[^\s/]*|srv:([^\s/]+/)?[^\s/]+)$
+        type: string
       guid:
         pattern: ^[A-Za-z0-9-_.:]+$
         type: string
@@ -3080,6 +3085,9 @@ definitions:
           acl_list:
             $ref: '#/definitions/acls'
             x-go-name: AclList
+          default_servers:
+            additionalProperties:
+              $ref: '#/definitions/default_server'
           filter_config_list:
             $ref: '#/definitions/filter_configs'
             x-go-name: FilterConfigList
@@ -4181,6 +4189,9 @@ definitions:
           acl_list:
             $ref: '#/definitions/acls'
             x-go-name: AclList
+          default_servers:
+            additionalProperties:
+              $ref: '#/definitions/default_server'
           filter_config_list:
             $ref: '#/definitions/filter_configs'
             x-go-name: FilterConfigList
@@ -12064,9 +12075,27 @@ definitions:
     type: object
     x-display-name: Forwarded
   default_server:
+    additionalProperties: false
     allOf:
       - $ref: '#/definitions/server_params'
+      - properties:
+          metadata:
+            additionalProperties:
+              type: object
+          name:
+            pattern: ^[^\s]+$
+            type: string
+            x-nullable: true
+        type: object
+    example:
+      name: www
     title: Default Server
+  default_servers:
+    title: Default servers
+    description: HAProxy default servers array
+    type: array
+    items:
+      $ref: '#/definitions/default_server'
   httpchk_params:
     properties:
       host:
@@ -16772,6 +16801,312 @@ paths:
       summary: Replace a backend
       tags:
         - Backend
+  /services/haproxy/configuration/backends/{parent_name}/default_servers:
+    get:
+      description: Returns an array of all default servers that are configured in specified section.
+      operationId: getAllDefaultServersBackend
+      parameters:
+        - $ref: '#/parameters/parent_name'
+        - $ref: '#/parameters/transaction_id'
+      responses:
+        "200":
+          description: Successful operation
+          headers:
+            Configuration-Version:
+              description: Configuration file version
+              type: string
+          schema:
+            $ref: '#/definitions/default_servers'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Return an array of default servers
+      tags:
+        - Default server
+    post:
+      description: Adds a new default server in the specified section in the configuration file.
+      operationId: createDefaultServerBackend
+      parameters:
+        - $ref: '#/parameters/parent_name'
+        - in: body
+          name: data
+          required: true
+          schema:
+            $ref: '#/definitions/default_server'
+        - $ref: '#/parameters/transaction_id'
+        - $ref: '#/parameters/version'
+        - $ref: '#/parameters/force_reload'
+      responses:
+        "201":
+          description: Default server created
+          schema:
+            $ref: '#/definitions/default_server'
+        "202":
+          description: Configuration change accepted and reload requested
+          headers:
+            Reload-ID:
+              description: ID of the requested reload
+              type: string
+          schema:
+            $ref: '#/definitions/default_server'
+        "400":
+          $ref: '#/responses/BadRequest'
+        "409":
+          $ref: '#/responses/AlreadyExists'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Add a new default server
+      tags:
+        - Default server
+  /services/haproxy/configuration/defaults/{parent_name}/default_servers:
+    get:
+      description: Returns an array of all default servers that are configured in specified section.
+      operationId: getAllDefaultServersDefaults
+      parameters:
+        - $ref: '#/parameters/parent_name'
+        - $ref: '#/parameters/transaction_id'
+      responses:
+        "200":
+          description: Successful operation
+          headers:
+            Configuration-Version:
+              description: Configuration file version
+              type: string
+          schema:
+            $ref: '#/definitions/default_servers'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Return an array of default servers
+      tags:
+        - Default server
+    post:
+      description: Adds a new default server in the specified section in the configuration file.
+      operationId: createDefaultServerDefaults
+      parameters:
+        - $ref: '#/parameters/parent_name'
+        - in: body
+          name: data
+          required: true
+          schema:
+            $ref: '#/definitions/default_server'
+        - $ref: '#/parameters/transaction_id'
+        - $ref: '#/parameters/version'
+        - $ref: '#/parameters/force_reload'
+      responses:
+        "201":
+          description: Default server created
+          schema:
+            $ref: '#/definitions/default_server'
+        "202":
+          description: Configuration change accepted and reload requested
+          headers:
+            Reload-ID:
+              description: ID of the requested reload
+              type: string
+          schema:
+            $ref: '#/definitions/default_server'
+        "400":
+          $ref: '#/responses/BadRequest'
+        "409":
+          $ref: '#/responses/AlreadyExists'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Add a new default server
+      tags:
+        - Default server
+  /services/haproxy/configuration/backends/{parent_name}/default_servers/{name}:
+    delete:
+      description: Deletes a default server configuration by it's name in the specified section.
+      operationId: deleteDefaultServerBackend
+      parameters:
+        - description: Default server name
+          in: path
+          name: name
+          required: true
+          type: string
+        - $ref: '#/parameters/parent_name'
+        - $ref: '#/parameters/transaction_id'
+        - $ref: '#/parameters/version'
+        - $ref: '#/parameters/force_reload'
+      responses:
+        "202":
+          description: Configuration change accepted and reload requested
+          headers:
+            Reload-ID:
+              description: ID of the requested reload
+              type: string
+        "204":
+          description: Default server deleted
+        "404":
+          $ref: '#/responses/NotFound'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Delete a default server
+      tags:
+        - Default server
+    get:
+      description: Returns one default server configuration by it's name in the specified section.
+      operationId: getDefaultServerBackend
+      parameters:
+        - description: Default server name
+          in: path
+          name: name
+          required: true
+          type: string
+        - $ref: '#/parameters/parent_name'
+        - $ref: '#/parameters/transaction_id'
+      responses:
+        "200":
+          description: Successful operation
+          headers:
+            Configuration-Version:
+              description: Configuration file version
+              type: string
+          schema:
+            $ref: '#/definitions/default_server'
+        "404":
+          $ref: '#/responses/NotFound'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Return one default server
+      tags:
+        - Default server
+    put:
+      description: Replaces a default server configuration by it's name in the specified section.
+      operationId: replaceDefaultServerBackend
+      parameters:
+        - description: Default server name
+          in: path
+          name: name
+          required: true
+          type: string
+        - $ref: '#/parameters/parent_name'
+        - in: body
+          name: data
+          required: true
+          schema:
+            $ref: '#/definitions/default_server'
+        - $ref: '#/parameters/transaction_id'
+        - $ref: '#/parameters/version'
+        - $ref: '#/parameters/force_reload'
+      responses:
+        "200":
+          description: Server replaced
+          schema:
+            $ref: '#/definitions/default_server'
+        "202":
+          description: Configuration change accepted and reload requested
+          headers:
+            Reload-ID:
+              description: ID of the requested reload
+              type: string
+          schema:
+            $ref: '#/definitions/default_server'
+        "400":
+          $ref: '#/responses/BadRequest'
+        "404":
+          $ref: '#/responses/NotFound'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Replace a default server
+      tags:
+        - Default server
+  /services/haproxy/configuration/defaults/{parent_name}/default_servers/{name}:
+    delete:
+      description: Deletes a default server configuration by it's name in the specified section.
+      operationId: deleteDefaultServerDefaults
+      parameters:
+        - description: Default server name
+          in: path
+          name: name
+          required: true
+          type: string
+        - $ref: '#/parameters/parent_name'
+        - $ref: '#/parameters/transaction_id'
+        - $ref: '#/parameters/version'
+        - $ref: '#/parameters/force_reload'
+      responses:
+        "202":
+          description: Configuration change accepted and reload requested
+          headers:
+            Reload-ID:
+              description: ID of the requested reload
+              type: string
+        "204":
+          description: Default server deleted
+        "404":
+          $ref: '#/responses/NotFound'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Delete a default server
+      tags:
+        - Default server
+    get:
+      description: Returns one default server configuration by it's name in the specified section.
+      operationId: getDefaultServerDefaults
+      parameters:
+        - description: Default server name
+          in: path
+          name: name
+          required: true
+          type: string
+        - $ref: '#/parameters/parent_name'
+        - $ref: '#/parameters/transaction_id'
+      responses:
+        "200":
+          description: Successful operation
+          headers:
+            Configuration-Version:
+              description: Configuration file version
+              type: string
+          schema:
+            $ref: '#/definitions/default_server'
+        "404":
+          $ref: '#/responses/NotFound'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Return one default server
+      tags:
+        - Default server
+    put:
+      description: Replaces a default server configuration by it's name in the specified section.
+      operationId: replaceDefaultServerDefaults
+      parameters:
+        - description: Default server name
+          in: path
+          name: name
+          required: true
+          type: string
+        - $ref: '#/parameters/parent_name'
+        - in: body
+          name: data
+          required: true
+          schema:
+            $ref: '#/definitions/default_server'
+        - $ref: '#/parameters/transaction_id'
+        - $ref: '#/parameters/version'
+        - $ref: '#/parameters/force_reload'
+      responses:
+        "200":
+          description: Server replaced
+          schema:
+            $ref: '#/definitions/default_server'
+        "202":
+          description: Configuration change accepted and reload requested
+          headers:
+            Reload-ID:
+              description: ID of the requested reload
+              type: string
+          schema:
+            $ref: '#/definitions/default_server'
+        "400":
+          $ref: '#/responses/BadRequest'
+        "404":
+          $ref: '#/responses/NotFound'
+        default:
+          $ref: '#/responses/DefaultError'
+      summary: Replace a default server
+      tags:
+        - Default server
   /services/haproxy/configuration/backends/{parent_name}/servers:
     get:
       description: Returns an array of all servers that are configured in specified backend.

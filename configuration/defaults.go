@@ -62,6 +62,9 @@ func (c *client) PushDefaultsConfiguration(data *models.Defaults, transactionID 
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
 	}
+	if err := ValidateDefaultServers(data.DefaultServer, nil); err != nil {
+		return NewConfError(ErrValidationError, err.Error())
+	}
 
 	p, t, err := c.loadDataForChange(transactionID, version)
 	if err != nil {
@@ -151,6 +154,9 @@ func (c *client) EditDefaultsSection(name string, data *models.Defaults, transac
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
 	}
+	if err := ValidateDefaultServers(data.DefaultServer, nil); err != nil {
+		return NewConfError(ErrValidationError, err.Error())
+	}
 
 	return c.editSection(parser.Defaults, name, &data.DefaultsBase, transactionID, version)
 }
@@ -163,6 +169,9 @@ func (c *client) CreateDefaultsSection(data *models.Defaults, transactionID stri
 		if validationErr != nil {
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
+	}
+	if err := ValidateDefaultServers(data.DefaultServer, nil); err != nil {
+		return NewConfError(ErrValidationError, err.Error())
 	}
 
 	return c.createSection(parser.Defaults, data.Name, &data.DefaultsBase, transactionID, version)

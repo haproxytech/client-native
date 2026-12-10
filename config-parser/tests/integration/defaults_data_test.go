@@ -901,6 +901,38 @@ const defaults_defaultserverktlsoff = `
 defaults test
   default-server ktls off
 `
+const defaults_defaultserverfromnone = `
+defaults test
+  default-server from none
+`
+const defaults_defaultserverfrombe = `
+defaults test
+  default-server from be:
+`
+const defaults_defaultserverfrombebackend1 = `
+defaults test
+  default-server from be:backend_1
+`
+const defaults_defaultserverfromsrvserver1 = `
+defaults test
+  default-server from srv:server_1
+`
+const defaults_defaultserverfromsrvbackend1serv = `
+defaults test
+  default-server from srv:backend_1/server_1
+`
+const defaults_defaultserverfromnonecheckinter2 = `
+defaults test
+  default-server from none check inter 2s
+`
+const defaults_defaultservernamename = `
+defaults test
+  default-server name name
+`
+const defaults_defaultservernamenamecheck = `
+defaults test
+  default-server name name check
+`
 const defaults_emailalertfromadminexamplecom = `
 defaults test
   email-alert from admin@example.com

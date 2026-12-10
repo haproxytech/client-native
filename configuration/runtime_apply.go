@@ -178,6 +178,7 @@ func runtimeSteps(reg runtimeRegistry, oldP, newP parser.Parser, same func() map
 	}
 	var steps []step
 	var skip map[string]struct{}
+	var copied map[string]struct{}
 	for _, t := range types {
 		names := sectionNames(oldP, t)
 		if !slices.Equal(names, sectionNames(newP, t)) {
@@ -192,7 +193,7 @@ func runtimeSteps(reg runtimeRegistry, oldP, newP parser.Parser, same func() map
 					continue
 				}
 			}
-			more, ok := sectionSteps(reg, oldP, newP, t, name)
+			more, ok := sectionSteps(reg, oldP, newP, t, name, &copied)
 			if !ok {
 				return nil, false
 			}
@@ -203,8 +204,10 @@ func runtimeSteps(reg runtimeRegistry, oldP, newP parser.Parser, same func() map
 }
 
 // sectionSteps returns the runtime calls for the differences of one section;
-// false means reload.
-func sectionSteps(reg runtimeRegistry, oldP, newP parser.Parser, t parser.Section, name string) ([]step, bool) {
+// false means reload. A backend whose steps applied reloads instead when
+// another line copies one of its servers with from srv:<backend>/<server>:
+// the copy keeps its load-time values. copied is built once, on first need.
+func sectionSteps(reg runtimeRegistry, oldP, newP parser.Parser, t parser.Section, name string, copied *map[string]struct{}) ([]step, bool) {
 	// fn runs under both parser locks: it must not call the parsers.
 	var attrs []string
 	missing := false
@@ -235,6 +238,14 @@ func sectionSteps(reg runtimeRegistry, oldP, newP parser.Parser, t parser.Sectio
 			return nil, false
 		}
 		steps = append(steps, more...)
+	}
+	if t == parser.Backends && len(steps) > 0 {
+		if *copied == nil {
+			*copied = serversCopiedFrom(newP)
+		}
+		if _, found := (*copied)[name]; found {
+			return nil, false
+		}
 	}
 	return steps, true
 }

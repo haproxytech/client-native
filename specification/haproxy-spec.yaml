@@ -598,6 +598,12 @@ definitions:
     $ref: "models/configuration/misc.yaml#/forwarded"
   default_server:
     $ref: "models/configuration/server.yaml#/default_server"
+  default_servers:
+    title: Default servers
+    description: HAProxy default servers array
+    type: array
+    items:
+      $ref: '#/definitions/default_server'
   httpchk_params:
     $ref: "models/configuration/misc.yaml#/httpchk_params"
   redispatch:
@@ -1106,6 +1112,14 @@ paths:
     $ref: "paths/configuration/backend.yaml#/backends"
   /services/haproxy/configuration/backends/{name}:
     $ref: "paths/configuration/backend.yaml#/backends_one"
+  {{ range parents "default_server" -}}
+  /services/haproxy/configuration/{{ .PathParentType }}/{parent_name}/default_servers:
+    $ref: "paths/configuration/default_server.yaml#/default_servers"
+  {{ end -}}
+  {{ range parents "default_server" -}}
+  /services/haproxy/configuration/{{ .PathParentType }}/{parent_name}/default_servers/{name}:
+    $ref: "paths/configuration/default_server.yaml#/default_servers_one"
+  {{ end -}}
   {{ range parents "server" -}}
   /services/haproxy/configuration/{{ .PathParentType }}/{parent_name}/servers:
     $ref: "paths/configuration/server.yaml#/servers"

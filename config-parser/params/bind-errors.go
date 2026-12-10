@@ -55,3 +55,14 @@ type NotAllowedValuesError struct {
 func (e *NotAllowedValuesError) Error() string {
 	return "error: values not allowed"
 }
+
+// IncorrectPositionError struct for positional values errors
+type IncorrectPositionError struct {
+	Name string
+	Have int
+	Want int
+}
+
+func (e *IncorrectPositionError) Error() string {
+	return fmt.Sprintf("error: position of positional parameter [%s] is incorrect: have position [%d] want [%d]", e.Name, e.Have, e.Want)
+}

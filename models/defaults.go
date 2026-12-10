@@ -26,6 +26,7 @@ import (
 	"github.com/go-openapi/errors"
 	"github.com/go-openapi/strfmt"
 	"github.com/go-openapi/swag"
+	"github.com/go-openapi/validate"
 )
 
 // Defaults Defaults with all its children resources
@@ -75,6 +76,9 @@ type Defaults struct {
 
 	// TCP response rule list
 	TCPResponseRuleList TCPResponseRules `json:"tcp_response_rule_list,omitempty"`
+
+	// default servers
+	DefaultServers map[string]DefaultServer `json:"default_servers,omitempty"`
 }
 
 // UnmarshalJSON unmarshals this object from a JSON structure
@@ -115,6 +119,8 @@ func (m *Defaults) UnmarshalJSON(raw []byte) error {
 		TCPRequestRuleList TCPRequestRules `json:"tcp_request_rule_list,omitempty"`
 
 		TCPResponseRuleList TCPResponseRules `json:"tcp_response_rule_list,omitempty"`
+
+		DefaultServers map[string]DefaultServer `json:"default_servers,omitempty"`
 	}
 	if err := swag.ReadJSON(raw, &dataAO1); err != nil {
 		return err
@@ -147,6 +153,8 @@ func (m *Defaults) UnmarshalJSON(raw []byte) error {
 	m.TCPRequestRuleList = dataAO1.TCPRequestRuleList
 
 	m.TCPResponseRuleList = dataAO1.TCPResponseRuleList
+
+	m.DefaultServers = dataAO1.DefaultServers
 
 	return nil
 }
@@ -188,6 +196,8 @@ func (m Defaults) MarshalJSON() ([]byte, error) {
 		TCPRequestRuleList TCPRequestRules `json:"tcp_request_rule_list,omitempty"`
 
 		TCPResponseRuleList TCPResponseRules `json:"tcp_response_rule_list,omitempty"`
+
+		DefaultServers map[string]DefaultServer `json:"default_servers,omitempty"`
 	}
 
 	dataAO1.ACLList = m.ACLList
@@ -217,6 +227,8 @@ func (m Defaults) MarshalJSON() ([]byte, error) {
 	dataAO1.TCPRequestRuleList = m.TCPRequestRuleList
 
 	dataAO1.TCPResponseRuleList = m.TCPResponseRuleList
+
+	dataAO1.DefaultServers = m.DefaultServers
 
 	jsonDataAO1, errAO1 := swag.WriteJSON(dataAO1)
 	if errAO1 != nil {
@@ -288,6 +300,10 @@ func (m *Defaults) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateTCPResponseRuleList(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateDefaultServers(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -549,6 +565,33 @@ func (m *Defaults) validateTCPResponseRuleList(formats strfmt.Registry) error {
 	return nil
 }
 
+func (m *Defaults) validateDefaultServers(formats strfmt.Registry) error {
+
+	if swag.IsZero(m.DefaultServers) { // not required
+		return nil
+	}
+
+	for k := range m.DefaultServers {
+
+		if err := validate.Required("default_servers"+"."+k, "body", m.DefaultServers[k]); err != nil {
+			return err
+		}
+		if val, ok := m.DefaultServers[k]; ok {
+			if err := val.Validate(formats); err != nil {
+				if ve, ok := err.(*errors.Validation); ok {
+					return ve.ValidateName("default_servers" + "." + k)
+				} else if ce, ok := err.(*errors.CompositeError); ok {
+					return ce.ValidateName("default_servers" + "." + k)
+				}
+				return err
+			}
+		}
+
+	}
+
+	return nil
+}
+
 // ContextValidate validate this defaults based on the context it is used
 func (m *Defaults) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
 	var res []error
@@ -611,6 +654,10 @@ func (m *Defaults) ContextValidate(ctx context.Context, formats strfmt.Registry)
 	}
 
 	if err := m.contextValidateTCPResponseRuleList(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.contextValidateDefaultServers(ctx, formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -811,6 +858,21 @@ func (m *Defaults) contextValidateTCPResponseRuleList(ctx context.Context, forma
 			return ce.ValidateName("tcp_response_rule_list")
 		}
 		return err
+	}
+
+	return nil
+}
+
+func (m *Defaults) contextValidateDefaultServers(ctx context.Context, formats strfmt.Registry) error {
+
+	for k := range m.DefaultServers {
+
+		if val, ok := m.DefaultServers[k]; ok {
+			if err := val.ContextValidate(ctx, formats); err != nil {
+				return err
+			}
+		}
+
 	}
 
 	return nil

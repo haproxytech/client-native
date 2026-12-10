@@ -730,7 +730,19 @@ type CPUSet struct {
 //test:ok:default-server ktls off
 //test:fail:default-server ktls
 //test:fail:default-server ktls somthing
+//test:ok:default-server from none
+//test:ok:default-server from be:
+//test:ok:default-server from be:backend_1
+//test:ok:default-server from srv:server_1
+//test:ok:default-server from srv:backend_1/server_1
+//test:ok:default-server from none check inter 2s
+//test:fail:default-server from
+//test:fail:default-server sni-auto from none
+//test:ok:default-server name name
+//test:ok:default-server name name check
+//test:fail:default-server name
 type DefaultServer struct {
+	Name    *string
 	Params  []params.ServerOption
 	Comment string
 }
@@ -1460,6 +1472,14 @@ type Peer struct {
 //test:ok:server name 127.0.0.1 ktls off
 //test:fail:server name 127.0.0.1 ktls
 //test:fail:server name 127.0.0.1 ktls something
+//test:ok:server name 127.0.0.1 from none
+//test:ok:server name 127.0.0.1 from be:
+//test:ok:server name 127.0.0.1 from be:backend_1
+//test:ok:server name 127.0.0.1 from srv:server_1
+//test:ok:server name 127.0.0.1 from srv:backend_1/server_1
+//test:ok:server name 127.0.0.1 from none check inter 2s
+//test:fail:server name 127.0.0.1 from
+//test:fail:server name 127.0.0.1 sni-auto from none
 type Server struct {
 	Name    string
 	Address string
@@ -1696,10 +1716,12 @@ type MonitorFail struct {
 //test:ok:server-template srv 3 google.com:80 check
 //test:ok:server-template srv 3 google.com:80
 //test:ok:server-template srv 3 google.com
+//test:ok:server-template srv 3 google.com from srv:backend_1/tp_1 check
 //test:fail:server-template
 //test:fail:server-template srv
 //test:fail:server-template srv 3
 //test:fail:server-template srv 1-3
+//test:fail:server-template srv 3 google.com check from none
 type ServerTemplate struct {
 	Prefix     string
 	NumOrRange string

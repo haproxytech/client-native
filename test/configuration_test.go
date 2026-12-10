@@ -390,7 +390,8 @@ defaults test_defaults # testing_defaults
   hash-preserve-affinity maxconn
   option use-small-buffers queue l7-retries
   stats show-version
-  default-server fall 2000 rise 4000 inter 5s port 8888 sni-auto check-sni-auto ktls off
+  default-server from none fall 2000 rise 4000 inter 5s port 8888 sni-auto check-sni-auto ktls off
+  default-server name dset inter 3s check
 
 defaults test_defaults_2 from test_defaults
   option srvtcpka
@@ -876,6 +877,7 @@ backend test # my comment
   option http-restrict-req-hdr-names preserve
   option http-drop-request-trailers
   default-server fall 2 rise 4 inter 5s port 8888 ws auto pool-low-conn 128 log-bufsize 6 force-sslv3
+  default-server name dset inter 3s check
   stick store-request src table test # my comment
   stick match src table test
   stick on src table test
@@ -919,7 +921,7 @@ backend test # my comment
   use-server webserv if TRUE # my comment
   use-server webserv2 unless TRUE
   server webserv 192.168.1.1:9200 maxconn 1000 ssl weight 10 inter 2s cookie BLAH slowstart 6000 proxy-v2-options authority,crc32c ws h1 pool-low-conn 128 id 1234 pool-purge-delay 10s tcp-ut 2s curves secp384r1 client-sigalgs ECDSA+SHA256:RSA+SHA256 sigalgs ECDSA+SHA256 no-renegotiate log-bufsize 10 set-proxy-v2-tlv-fmt(0x20) %[fc_pp_tlv(0x20)] init-state fully-up idle-ping 10s check-reuse-pool strict-maxconn tcp-md5sig secretpass sni-auto check-sni-auto ktls on # my comment
-  server webserv2 192.168.1.1:9300 maxconn 1000 ssl weight 10 inter 2s cookie BLAH slowstart 6000 proxy-v2-options authority,crc32c ws h1 pool-low-conn 128 hash-key akey pool-conn-name apoolconnname no-check-reuse-pool check-pool-conn-name foo renegotiate cc cubic quic-cc-algo bbr(1m) # {"comment": "my structured comment", "id": "my_random_id_for_server"}
+  server webserv2 192.168.1.1:9300 from srv:test/webserv maxconn 1000 ssl weight 10 inter 2s cookie BLAH slowstart 6000 proxy-v2-options authority,crc32c ws h1 pool-low-conn 128 hash-key akey pool-conn-name apoolconnname no-check-reuse-pool check-pool-conn-name foo renegotiate cc cubic quic-cc-algo bbr(1m) # {"comment": "my structured comment", "id": "my_random_id_for_server"}
   server webserv_noport 192.168.1.2 check healthcheck test
   http-request set-dst hdr(x-dst) # my comment
   http-request set-dst-port int(4000)
@@ -941,7 +943,7 @@ backend test # my comment
   http-check set-vars-from-map(check,/etc/haproxy/vars.map)
   http-check send-state
   http-check disable-on-404
-  server-template srv 1-3 google.com:80 check # my comment
+  server-template srv 1-3 google.com:80 from none check # my comment
   server-template site 1-10 google.com:8080 check backup
   server-template website 10-100 google.com:443 check no-backup
   server-template test 5 test.com check backup

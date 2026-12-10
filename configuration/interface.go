@@ -41,6 +41,7 @@ type Configuration interface {
 	CrtLoad
 	CrtStore
 	Defaults
+	DefaultServer
 	DgramBind
 	FCGIApp
 	Filter

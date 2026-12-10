@@ -40,6 +40,9 @@ defaults:
         quic_initial_rule_list:
           $ref: "#/definitions/quic_initial_rules"
           x-go-name: QUICInitialRuleList
+        default_servers:
+          additionalProperties:
+            $ref: "#/definitions/default_server"
         filter_config_list:
           $ref: "#/definitions/filter_configs"
           x-go-name: FilterConfigList

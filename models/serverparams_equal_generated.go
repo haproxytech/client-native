@@ -56,6 +56,7 @@ func (rec ServerParams) Equal(obj ServerParams, opts ...eqdiff.GoMethodGenOption
 		rec.ForceTlsv11 == obj.ForceTlsv11 &&
 		rec.ForceTlsv12 == obj.ForceTlsv12 &&
 		rec.ForceTlsv13 == obj.ForceTlsv13 &&
+		rec.From == obj.From &&
 		rec.GUID == obj.GUID &&
 		rec.HashKey == obj.HashKey &&
 		rec.HealthCheckAddress == obj.HealthCheckAddress &&

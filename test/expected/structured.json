@@ -622,6 +622,13 @@
                 "sslv3": "enabled",
                 "force_sslv3": "enabled"
             },
+            "default_servers": {
+                "dset": {
+                    "check": "enabled",
+                    "inter": 3000,
+                    "name": "dset"
+                }
+            },
             "description": "this is a backend description",
             "email_alert": {
                 "from": "prod01@example.com",
@@ -1151,6 +1158,7 @@
                     "fqdn": "google.com",
                     "num_or_range": "1-3",
                     "port": 80,
+                    "from": "none",
                     "prefix": "srv",
                     "metadata": {
                         "comment": "my comment"
@@ -1229,6 +1237,7 @@
                     "address": "192.168.1.1",
                     "name": "webserv2",
                     "port": 9300,
+                    "from": "srv:test/webserv",
                     "pool_conn_name": "apoolconnname",
                     "hash_key": "akey",
                     "metadata": {
@@ -3768,6 +3777,7 @@
             },
             "name": "test_defaults",
             "default_server": {
+                "from": "none",
                 "fall": 2000,
                 "health_check_port": 8888,
                 "inter": 5000,
@@ -3775,6 +3785,13 @@
                 "sni_auto": "enabled",
                 "check_sni_auto": "enabled",
                 "ktls": "off"
+            },
+            "default_servers": {
+                "dset": {
+                    "check": "enabled",
+                    "inter": 3000,
+                    "name": "dset"
+                }
             }
         },
         "test_defaults_2": {

@@ -55,6 +55,9 @@ func getKey(obj any, keyName string) (string, error) {
 	if !nameField.IsValid() || !nameField.CanInterface() {
 		return "", errors.New("object does not have an exportable 'Name' field")
 	}
+	if nameField.Kind() == reflect.Pointer {
+		nameField = nameField.Elem()
+	}
 	name := nameField.Interface().(string)
 	return name, nil
 }

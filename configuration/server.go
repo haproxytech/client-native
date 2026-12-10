@@ -119,6 +119,9 @@ func (c *client) CreateServer(parentType string, parentName string, data *models
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
 	}
+	if parentType == PeersParentName && data.From != "" {
+		return NewConfError(ErrValidationError, "from is not supported in peers section")
+	}
 	p, t, err := c.loadDataForChange(transactionID, version)
 	if err != nil {
 		return err
@@ -131,6 +134,9 @@ func (c *client) CreateServer(parentType string, parentName string, data *models
 	}
 
 	if err := p.Insert(sectionType(parentType), parentName, "server", SerializeServer(*data, &c.ConfigurationOptions), -1); err != nil {
+		return c.HandleError(data.Name, parentType, parentName, t, transactionID == "", err)
+	}
+	if err := orderServerLines(parentType, parentName, p); err != nil {
 		return c.HandleError(data.Name, parentType, parentName, t, transactionID == "", err)
 	}
 
@@ -146,6 +152,9 @@ func (c *client) EditServer(name string, parentType string, parentName string, d
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
 	}
+	if parentType == PeersParentName && data.From != "" {
+		return NewConfError(ErrValidationError, "from is not supported in peers section")
+	}
 	p, t, err := c.loadDataForChange(transactionID, version)
 	if err != nil {
 		return err
@@ -160,6 +169,9 @@ func (c *client) EditServer(name string, parentType string, parentName string, d
 	if err := p.Set(sectionType(parentType), parentName, "server", SerializeServer(*data, &c.ConfigurationOptions), i); err != nil {
 		return c.HandleError(data.Name, parentType, parentName, t, transactionID == "", err)
 	}
+	if err := orderServerLines(parentType, parentName, p); err != nil {
+		return c.HandleError(data.Name, parentType, parentName, t, transactionID == "", err)
+	}
 
 	return c.SaveData(p, t, transactionID == "")
 }
@@ -170,6 +182,9 @@ func (c *client) CreateOrEditServer(parentType string, parentName string, data *
 		if validationErr != nil {
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
+	}
+	if parentType == PeersParentName && data.From != "" {
+		return NewConfError(ErrValidationError, "from is not supported in peers section")
 	}
 	p, t, err := c.loadDataForChange(transactionID, version)
 	if err != nil {
@@ -185,6 +200,9 @@ func (c *client) CreateOrEditServer(parentType string, parentName string, data *
 		f = p.Insert
 	}
 	if err := f(sectionType(parentType), parentName, "server", SerializeServer(*data, &c.ConfigurationOptions), i); err != nil {
+		return c.HandleError(data.Name, parentType, parentName, t, transactionID == "", err)
+	}
+	if err := orderServerLines(parentType, parentName, p); err != nil {
 		return c.HandleError(data.Name, parentType, parentName, t, transactionID == "", err)
 	}
 
@@ -255,7 +273,7 @@ func ParseAddress(address string) (string, *int64) {
 	}
 }
 
-func parseServerParams(serverOptions []params.ServerOption, serverParams *models.ServerParams) { //nolint:gocognit,gocyclo,cyclop,cyclop,maintidx
+func parseServerParams(sectionName, lineName string, serverOptions []params.ServerOption, serverParams *models.ServerParams) { //nolint:gocognit,gocyclo,cyclop,cyclop,maintidx
 	var sourceArgs []string
 	for _, p := range serverOptions {
 		switch v := p.(type) {
@@ -383,6 +401,14 @@ func parseServerParams(serverOptions []params.ServerOption, serverParams *models
 			}
 		case *params.ServerOptionValue:
 			switch v.Name {
+			case "from":
+				if selfOrigin(sectionName, lineName, v.Value) {
+					// HAProxy treats copying from itself as a no-op
+					continue
+				}
+				// `from` reinitializes the settings: drop what previous lines accumulated
+				*serverParams = models.ServerParams{}
+				serverParams.From = v.Value
 			case "agent-send":
 				serverParams.AgentSend = v.Value
 			case "agent-inter":
@@ -619,12 +645,16 @@ func ParseServer(ondiskServer types.Server) *models.Server {
 			}
 		}
 	}
-	parseServerParams(ondiskServer.Params, &s.ServerParams)
+	parseServerParams("", ondiskServer.Name, ondiskServer.Params, &s.ServerParams)
 	return s
 }
 
 func SerializeServerParams(s models.ServerParams, opt *options.ConfigurationOptions) []params.ServerOption { //nolint:gocognit,gocyclo,cyclop,cyclop,maintidx
 	var options []params.ServerOption
+	// `from` is positional and must be specified first before any other server parameters
+	if s.From != "" {
+		options = append(options, &params.ServerOptionValue{Name: "from", Value: s.From})
+	}
 	// ServerOptionWord
 	if s.AgentCheck == "enabled" {
 		options = append(options, &params.ServerOptionWord{Name: "agent-check"})
@@ -1083,4 +1113,27 @@ func FindServers(parentType string, parentName string, serverName string, p pars
 	}
 
 	return nil, 0, nil
+}
+
+// Move origins before consumers, leaving already-valid order untouched.
+func orderServerLines(parentType, parentName string, p parser.Parser) error {
+	section := sectionType(parentType)
+	data, err := p.Get(section, parentName, "server", false)
+	if errors.Is(err, parser_errors.ErrFetch) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	lines, ok := data.([]types.Server)
+	if !ok {
+		return misc.CreateTypeAssertError("server")
+	}
+	ordered, changed := orderFromLines(lines, parentName, "",
+		func(line types.Server) string { return line.Name },
+		func(line types.Server) []string { return parser.ServerOrigins([]types.Server{line}) })
+	if !changed {
+		return nil
+	}
+	return p.Set(section, parentName, "server", ordered)
 }

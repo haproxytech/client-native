@@ -18,12 +18,14 @@ package configuration
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"strconv"
 
 	"github.com/go-openapi/strfmt"
 	parser "github.com/haproxytech/client-native/v6/config-parser"
 	parserErrors "github.com/haproxytech/client-native/v6/config-parser/errors"
 	"github.com/haproxytech/client-native/v6/config-parser/types"
+	"github.com/haproxytech/client-native/v6/misc"
 	"github.com/haproxytech/client-native/v6/models"
 )
 
@@ -107,6 +109,10 @@ func (c *client) PushStructuredDefaultsConfiguration(data *models.Defaults, tran
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
 	}
+
+	if err := ValidateDefaultServers(data.DefaultServer, data.DefaultServers); err != nil {
+		return NewConfError(ErrValidationError, err.Error())
+	}
 	if err := ValidateFilterSequenceList(data.FilterSequenceList); err != nil {
 		return NewConfError(ErrValidationError, err.Error())
 	}
@@ -147,6 +153,10 @@ func (c *client) EditStructuredDefaultsSection(name string, data *models.Default
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
 	}
+	// reject invalid named instances before any section is rewritten
+	if err := ValidateDefaultServers(data.DefaultServer, data.DefaultServers); err != nil {
+		return NewConfError(ErrValidationError, err.Error())
+	}
 	if err := ValidateFilterSequenceList(data.FilterSequenceList); err != nil {
 		return NewConfError(ErrValidationError, err.Error())
 	}
@@ -184,6 +194,10 @@ func (c *client) CreateStructuredDefaultsSection(data *models.Defaults, transact
 		if validationErr != nil {
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
+	}
+	// reject invalid named instances before any section is rewritten
+	if err := ValidateDefaultServers(data.DefaultServer, data.DefaultServers); err != nil {
+		return NewConfError(ErrValidationError, err.Error())
 	}
 	if err := ValidateFilterSequenceList(data.FilterSequenceList); err != nil {
 		return NewConfError(ErrValidationError, err.Error())
@@ -303,10 +317,20 @@ func parseDefaultsSection(name string, p parser.Parser) (*models.Defaults, error
 	}
 	d.TCPResponseRuleList = tcpResponseRules
 
+	ds, err := ParseDefaultServers(DefaultsParentName, name, p)
+	if err != nil {
+		return nil, err
+	}
+	dsa, errC := namedResourceArrayToMap(ds)
+	if errC != nil {
+		return nil, errC
+	}
+	d.DefaultServers = dsa
+
 	return d, nil
 }
 
-func serializeDefaultsSection(a StructuredToParserArgs, d *models.Defaults) error { //nolint: gocognit,gocyclo,cyclop
+func serializeDefaultsSection(a StructuredToParserArgs, d *models.Defaults) error { //nolint: gocognit,gocyclo,cyclop,maintidx
 	p := *a.Parser
 	var err error
 
@@ -316,9 +340,28 @@ func serializeDefaultsSection(a StructuredToParserArgs, d *models.Defaults) erro
 			return err
 		}
 	}
+
+	allDefaultServers := make(map[string]models.DefaultServer, len(d.DefaultServers)+1)
+	maps.Copy(allDefaultServers, d.DefaultServers)
+	if d.DefaultServer != nil {
+		allDefaultServers[""] = *d.DefaultServer
+	}
+	for name, localDS := range misc.SortByDependency(allDefaultServers, func(ds models.DefaultServer) []string {
+		return getServerFromDeps(d.Name, ds.From)
+	}) {
+		serDS, errDS := SerializeDefaultServer(localDS, a.Options)
+		if errDS != nil {
+			return a.HandleError(name, DefaultsParentName, d.Name, a.TID, a.TID == "", errDS)
+		}
+		if err = p.Insert(parser.Defaults, d.Name, "default-server", serDS, -1); err != nil {
+			return a.HandleError(*localDS.Name, DefaultsParentName, d.Name, a.TID, a.TID == "", err)
+		}
+	}
+
 	if err = CreateEditSection(&d.DefaultsBase, parser.Defaults, d.Name, p, a.Options); err != nil {
 		return a.HandleError(d.Name, "", "", a.TID, a.TID == "", err)
 	}
+
 	for i, log := range d.LogTargetList {
 		if err = p.Insert(parser.Defaults, d.Name, "log", SerializeLogTarget(*log), i); err != nil {
 			return a.HandleError(strconv.FormatInt(int64(i), 10), DefaultsParentName, "", a.TID, a.TID == "", err)

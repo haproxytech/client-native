@@ -240,6 +240,36 @@ func TestEffectiveDefaults(t *testing.T) {
 	}
 }
 
+// TestEffectiveDefaultsSectionPosition: a backend without from inherits the
+// defaults written before it, not the last defaults of the whole file.
+// The named instance of derived drags it after backend src, so derived is
+// written after src even though it sorts first without the dependency.
+func TestEffectiveDefaultsSectionPosition(t *testing.T) {
+	cfg := `backend src
+  server s1 127.0.0.1:80
+
+defaults base
+  mode http
+
+defaults derived
+  default-server name pool from srv:src/s1
+`
+	p := newDiffParser(t, cfg)
+	// src precedes every defaults, so the reader leaves its from empty
+	if from, _ := p.SectionsDefaultsFromGet(parser.Backends, "src"); from != "" {
+		t.Fatalf("src has from %q, want empty", from)
+	}
+	if got := parser.EffectiveDefaults(p, parser.Backends, "src"); got != "base" {
+		t.Errorf("src: got %q, want base", got)
+	}
+
+	// A backend written after derived, without from: last written defaults.
+	reread := newDiffParser(t, p.String())
+	if got := parser.EffectiveDefaults(reread, parser.Backends, "src"); got != "base" {
+		t.Errorf("reread src: got %q, want base", got)
+	}
+}
+
 func TestDiffSectionImplicitFrom(t *testing.T) {
 	tests := []struct {
 		name, cfg string

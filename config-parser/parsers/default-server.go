@@ -17,6 +17,8 @@ limitations under the License.
 package parsers
 
 import (
+	"strings"
+
 	"github.com/haproxytech/client-native/v6/config-parser/common"
 	"github.com/haproxytech/client-native/v6/config-parser/errors"
 	"github.com/haproxytech/client-native/v6/config-parser/params"
@@ -29,18 +31,30 @@ type DefaultServer struct {
 }
 
 func (h *DefaultServer) parse(line string, parts []string, comment string) (*types.DefaultServer, error) {
-	if len(parts) >= 2 {
-		sp, err := params.ParseServerOptions(parts[1:])
-		if err != nil {
-			return nil, err
-		}
-		data := &types.DefaultServer{
-			Params:  sp,
-			Comment: comment,
-		}
-		return data, nil
+	if len(parts) < 2 {
+		return nil, &errors.ParseError{Parser: "DefaultServer", Line: line}
 	}
-	return nil, &errors.ParseError{Parser: "DefaultServer", Line: line}
+
+	var name *string
+	indexStart := 1
+	if parts[1] == "name" {
+		if len(parts) < 3 {
+			return nil, &errors.ParseError{Parser: "DefaultServer", Line: line}
+		}
+		name = &parts[2]
+		indexStart = 3
+	}
+
+	sp, err := params.ParseServerOptions(parts[indexStart:])
+	if err != nil {
+		return nil, err
+	}
+	data := &types.DefaultServer{
+		Name:    name,
+		Params:  sp,
+		Comment: comment,
+	}
+	return data, nil
 }
 
 func (h *DefaultServer) Result() ([]common.ReturnResultLine, error) {
@@ -49,8 +63,20 @@ func (h *DefaultServer) Result() ([]common.ReturnResultLine, error) {
 	}
 	result := make([]common.ReturnResultLine, len(h.data))
 	for index, req := range h.data {
+		var sb strings.Builder
+		sb.WriteString("default-server")
+		if req.Name != nil {
+			sb.WriteString(" name ")
+			sb.WriteString(*req.Name)
+		}
+		params := params.ServerOptionsString(req.Params)
+		if params != "" {
+			sb.WriteString(" ")
+			sb.WriteString(params)
+		}
+
 		result[index] = common.ReturnResultLine{
-			Data:    "default-server " + params.ServerOptionsString(req.Params),
+			Data:    sb.String(),
 			Comment: req.Comment,
 		}
 	}

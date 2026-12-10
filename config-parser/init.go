@@ -74,6 +74,7 @@ func (p *configParser) initParserMaps() {
 	p.mutex = &sync.Mutex{}
 	p.lastDefaultsSectionName = ""
 	p.defaultSectionName = ""
+	p.invalidateProxySort()
 
 	p.Parsers = map[Section]map[string]*Parsers{}
 

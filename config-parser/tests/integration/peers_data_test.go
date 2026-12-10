@@ -645,6 +645,38 @@ const peers_defaultserverktlsoff = `
 peers test
   default-server ktls off
 `
+const peers_defaultserverfromnone = `
+peers test
+  default-server from none
+`
+const peers_defaultserverfrombe = `
+peers test
+  default-server from be:
+`
+const peers_defaultserverfrombebackend1 = `
+peers test
+  default-server from be:backend_1
+`
+const peers_defaultserverfromsrvserver1 = `
+peers test
+  default-server from srv:server_1
+`
+const peers_defaultserverfromsrvbackend1serv = `
+peers test
+  default-server from srv:backend_1/server_1
+`
+const peers_defaultserverfromnonecheckinter2 = `
+peers test
+  default-server from none check inter 2s
+`
+const peers_defaultservernamename = `
+peers test
+  default-server name name
+`
+const peers_defaultservernamenamecheck = `
+peers test
+  default-server name name check
+`
 const peers_peername1270018080 = `
 peers test
   peer name 127.0.0.1:8080

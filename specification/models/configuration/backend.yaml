@@ -61,6 +61,9 @@ backend:
         server_templates:
           additionalProperties:
             $ref: "#/definitions/server_template"
+        default_servers:
+          additionalProperties:
+            $ref: "#/definitions/default_server"
 backend_base:
   title: Backend Base
   description: HAProxy backend configuration

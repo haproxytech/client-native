@@ -281,6 +281,7 @@ func (b *ServerOptionParams) String() string {
 }
 
 var serverOptionFactoryMethods = map[string]func() ServerOption{ //nolint:gochecknoglobals
+	"from":                    func() ServerOption { return &ServerOptionValue{Name: "from"} },
 	"agent-check":             func() ServerOption { return &ServerOptionWord{Name: "agent-check"} },
 	"no-agent-check":          func() ServerOption { return &ServerOptionWord{Name: "no-agent-check"} },
 	"allow-0rtt":              func() ServerOption { return &ServerOptionWord{Name: "allow-0rtt"} },
@@ -438,6 +439,9 @@ func ParseServerOptions(options []string) ([]ServerOption, error) {
 		serverOption := getServerOption(options[currentIndex])
 		if serverOption == nil {
 			return nil, &NotFoundError{Have: options[currentIndex]}
+		}
+		if options[currentIndex] == "from" && currentIndex != 0 {
+			return nil, &IncorrectPositionError{Name: "from", Have: currentIndex + 1, Want: 1}
 		}
 		size, err := serverOption.Parse(options, currentIndex)
 		if err != nil {

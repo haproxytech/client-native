@@ -125,6 +125,8 @@ type configParser struct {
 	Options                 options.Parser
 	lastDefaultsSectionName string
 	defaultSectionName      string
+	proxyOrder              []proxySection
+	defaultsBefore          map[string]string
 	mutex                   *sync.Mutex
 }
 

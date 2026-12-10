@@ -74,6 +74,25 @@ func (c *client) GetStructuredPeerSections(transactionID string) (int64, models.
 	return v, peerSections, nil
 }
 
+// ValidatePeersSection rejects `name` on the default-server and `from` in
+// the default-server and server definitions, before any section is rewritten.
+func ValidatePeersSection(ps *models.PeerSection) error {
+	if ps.DefaultServer != nil {
+		if ps.DefaultServer.Name != nil {
+			return NewConfError(ErrValidationError, "default_server: name is not supported in peers section")
+		}
+		if ps.DefaultServer.From != "" {
+			return NewConfError(ErrValidationError, "default_server: from is not supported in peers section")
+		}
+	}
+	for name, server := range ps.Servers {
+		if server.From != "" {
+			return NewConfError(ErrValidationError, fmt.Sprintf("server %s: from is not supported in peers section", name))
+		}
+	}
+	return nil
+}
+
 // EditStructuredPeerSection replaces a peer section and all it's child resources in configuration. One of version or transactionID is
 // mandatory. Returns error on fail, nil on success.
 func (c *client) EditStructuredPeerSection(data *models.PeerSection, transactionID string, version int64) error {
@@ -82,6 +101,9 @@ func (c *client) EditStructuredPeerSection(data *models.PeerSection, transaction
 		if validationErr != nil {
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
+	}
+	if err := ValidatePeersSection(data); err != nil {
+		return err
 	}
 
 	p, t, err := c.loadDataForChange(transactionID, version)
@@ -117,6 +139,9 @@ func (c *client) CreateStructuredPeerSection(data *models.PeerSection, transacti
 		if validationErr != nil {
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
+	}
+	if err := ValidatePeersSection(data); err != nil {
+		return err
 	}
 
 	p, t, err := c.loadDataForChange(transactionID, version)

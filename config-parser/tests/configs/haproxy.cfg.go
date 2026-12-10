@@ -105,6 +105,69 @@ global
   ###_config-snippet_### END
   # random comment after snippet
 
+# some random userlist L1
+userlist L1
+  group G1 users tiger,scott
+  group G2 users xdb,scott
+  user nopwd groups G2
+  user tiger password $6$k6y3o.eP$JlKBx9za9667qe4(...)xHSwRv6J.C0/D7cV91
+  user scott insecure-password elgato
+  user xdb insecure-password hello
+
+# some random userlist L2
+userlist L2
+  group G1
+  group G2
+  # some random user comment #1
+  # some random user comment #2
+  user tiger password $6$k6y3o.eP$JlKBx(...)xHSwRv6J.C0/D7cV91 groups G1
+  user scott insecure-password elgato groups G1,G2
+  user xdb insecure-password hello groups G2
+
+mailers mymailers
+  timeout mail 20s
+  mailer smtp1 192.168.0.1:587
+  mailer smtp2 192.168.0.2:587
+
+mailers mymailers2
+  timeout mail 10s
+  mailer smtp1 192.168.0.3:587
+  mailer smtp2 192.168.0.4:587
+
+resolvers mirko
+  nameserver ns_1_new_name_for_0 0.0.0.0:8080
+  nameserver ns_2_new_name 0.0.0.0:8081
+  nameserver dns3 tcp@10.0.0.3:53
+  hold nx 30s
+  hold obsolete 30s
+  hold other 30s
+  hold refused 30s
+  hold timeout 30s
+  hold valid 10s
+  timeout resolve 1s
+  timeout retry 1s
+  accepted_payload_size 4096
+  parse-resolv-conf
+  resolve_retries 3
+
+cache foobar
+  total-max-size 4
+  max-age 240
+
+traces
+  trace h1 sink buf1 level developer verbosity complete start now
+  trace h2 sink buf2 level developer verbosity complete start now
+
+log-forward
+  option assume-rfc6587-ntf
+  option dont-parse-log
+
+crt-store tpm2
+  crt-base /c
+  key-base /k
+  load crt example.com.pem alias example
+  load crt lol.pem
+
 # some random defaults comment
 defaults A
   maxconn 2000
@@ -150,25 +213,6 @@ defaults A
   hash-balance-factor 150
   hash-preserve-affinity maxconn
 
-# some random userlist L1
-userlist L1
-  group G1 users tiger,scott
-  group G2 users xdb,scott
-  user nopwd groups G2
-  user tiger password $6$k6y3o.eP$JlKBx9za9667qe4(...)xHSwRv6J.C0/D7cV91
-  user scott insecure-password elgato
-  user xdb insecure-password hello
-
-# some random userlist L2
-userlist L2
-  group G1
-  group G2
-  # some random user comment #1
-  # some random user comment #2
-  user tiger password $6$k6y3o.eP$JlKBx(...)xHSwRv6J.C0/D7cV91 groups G1
-  user scott insecure-password elgato groups G1,G2
-  user xdb insecure-password hello groups G2
-
 peers mypeers
   peer haproxy1 192.168.0.1:1024
   peer haproxy2 192.168.0.2:1024
@@ -178,50 +222,6 @@ peers mypeers2
   peer haproxy4 192.168.0.1:1024
   peer haproxy5 192.168.0.2:1024
   peer haproxy6 10.2.0.1:1024
-
-mailers mymailers
-  timeout mail 20s
-  mailer smtp1 192.168.0.1:587
-  mailer smtp2 192.168.0.2:587
-
-mailers mymailers2
-  timeout mail 10s
-  mailer smtp1 192.168.0.3:587
-  mailer smtp2 192.168.0.4:587
-
-resolvers mirko
-  nameserver ns_1_new_name_for_0 0.0.0.0:8080
-  nameserver ns_2_new_name 0.0.0.0:8081
-  nameserver dns3 tcp@10.0.0.3:53
-  hold nx 30s
-  hold obsolete 30s
-  hold other 30s
-  hold refused 30s
-  hold timeout 30s
-  hold valid 10s
-  timeout resolve 1s
-  timeout retry 1s
-  accepted_payload_size 4096
-  parse-resolv-conf
-  resolve_retries 3
-
-cache foobar
-  total-max-size 4
-  max-age 240
-
-traces
-  trace h1 sink buf1 level developer verbosity complete start now
-  trace h2 sink buf2 level developer verbosity complete start now
-
-log-forward
-  option assume-rfc6587-ntf
-  option dont-parse-log
-
-crt-store tpm2
-  crt-base /c
-  key-base /k
-  load crt example.com.pem alias example
-  load crt lol.pem
 
 frontend healthz from A
   mode http
@@ -380,7 +380,7 @@ backend default_backend2 from A
   no option transparent
   option httpchk OPTIONS * HTTP/1.1\r\nHost:\ www
   server SRV_PYkL1 127.0.0.1:5851 maxconn 1000 weight 1 check # alctl: server SRV_PYkL1 configuration.
-  server SRV_VqMNT 127.0.0.1:5852 maxconn 1000 weight 1 check # alctl: server SRV_VqMNT configuration.
+  server SRV_VqMNT 127.0.0.1:5852 from srv:SRV_PYkL1 maxconn 1000 weight 1 check # alctl: server SRV_VqMNT configuration.
   server SRV_LkIZ9 127.0.0.1:5853 maxconn 1000 weight 1 check # alctl: server SRV_LkIZ9 configuration.
   server THE_NEW_GUY 127.0.0.5:9345 # Newly added
   # server SRV_LkIZw 127.0.0.1:5853 maxconn 1000 weight 1 check disabled #alctl: server SRV_LkIZ9 configuration.

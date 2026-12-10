@@ -125,7 +125,8 @@ func globalNumber(lowest int64, set func(rt runtime.Runtime, v int64) error) fie
 // serverItems returns the server lines of a section with their effective
 // options: the default-server lines of the defaults chain (root first) and of
 // the section, then the address and the options of the server line, each
-// option keeping only its last occurrence.
+// option keeping only its last occurrence. A server with `from` is not
+// runtime-applicable: planning cannot resolve what it re-bases on.
 func serverItems(p parser.Parser, t parser.Section, section string) ([]item, error) {
 	data, err := p.Get(t, section, "server")
 	if errors.Is(err, parser_errors.ErrFetch) {
@@ -153,7 +154,43 @@ func serverItems(p parser.Parser, t parser.Section, section string) ([]item, err
 		opts = addParams(opts, srv.Params)
 		items = append(items, item{name: srv.Name, options: opts})
 	}
+	for _, it := range items {
+		if _, from := it.get("from"); from {
+			return nil, fmt.Errorf("server %s uses from, which runtime apply cannot resolve", it.name)
+		}
+	}
 	return items, nil
+}
+
+// serversCopiedFrom returns the backends whose servers another line copies
+// with from srv:<backend>/<server>. A runtime change to such a backend's
+// servers leaves the copies at their load-time values, so the commit reloads.
+func serversCopiedFrom(p parser.Parser) map[string]struct{} {
+	copied := map[string]struct{}{}
+	for _, t := range parser.SectionTypes(p) {
+		names, err := p.SectionsGet(t)
+		if err != nil {
+			continue
+		}
+		for _, name := range names {
+			for _, attribute := range []string{"server", "default-server", "server-template"} {
+				data, err := p.Get(t, name, attribute, false)
+				if err != nil {
+					continue
+				}
+				for _, from := range parser.ServerOrigins(data) {
+					origin, ok := strings.CutPrefix(from, "srv:")
+					if !ok {
+						continue
+					}
+					if backend, _, found := strings.Cut(origin, "/"); found {
+						copied[backend] = struct{}{}
+					}
+				}
+			}
+		}
+	}
+	return copied
 }
 
 // defaultsChain returns the defaults sections a section inherits from, root
@@ -174,7 +211,9 @@ func defaultsChain(p parser.Parser, t parser.Section, section string) []string {
 	return chain
 }
 
-// addDefaultServers adds the options of every default-server line of a section.
+// addDefaultServers adds the options of every unnamed default-server line of
+// a section. Named sets apply only where a server selects them with from,
+// which serverItems already refuses to plan.
 func addDefaultServers(p parser.Parser, t parser.Section, section string, opts []option) ([]option, error) {
 	data, err := p.Get(t, section, "default-server")
 	if errors.Is(err, parser_errors.ErrFetch) {
@@ -188,6 +227,9 @@ func addDefaultServers(p parser.Parser, t parser.Section, section string, opts [
 		return nil, fmt.Errorf("unexpected default-server data %T", data)
 	}
 	for _, line := range lines {
+		if line.Name != nil {
+			continue
+		}
 		opts = addParams(opts, line.Params)
 	}
 	return opts, nil

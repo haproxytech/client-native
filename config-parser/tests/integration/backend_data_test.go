@@ -901,6 +901,38 @@ const backend_defaultserverktlsoff = `
 backend test
   default-server ktls off
 `
+const backend_defaultserverfromnone = `
+backend test
+  default-server from none
+`
+const backend_defaultserverfrombe = `
+backend test
+  default-server from be:
+`
+const backend_defaultserverfrombebackend1 = `
+backend test
+  default-server from be:backend_1
+`
+const backend_defaultserverfromsrvserver1 = `
+backend test
+  default-server from srv:server_1
+`
+const backend_defaultserverfromsrvbackend1serv = `
+backend test
+  default-server from srv:backend_1/server_1
+`
+const backend_defaultserverfromnonecheckinter2 = `
+backend test
+  default-server from none check inter 2s
+`
+const backend_defaultservernamename = `
+backend test
+  default-server name name
+`
+const backend_defaultservernamenamecheck = `
+backend test
+  default-server name name check
+`
 const backend_emailalertfromadminexamplecom = `
 backend test
   email-alert from admin@example.com
@@ -2025,6 +2057,30 @@ const backend_servername127001ktlsoff = `
 backend test
   server name 127.0.0.1 ktls off
 `
+const backend_servername127001fromnone = `
+backend test
+  server name 127.0.0.1 from none
+`
+const backend_servername127001frombe = `
+backend test
+  server name 127.0.0.1 from be:
+`
+const backend_servername127001frombebackend1 = `
+backend test
+  server name 127.0.0.1 from be:backend_1
+`
+const backend_servername127001fromsrvserver1 = `
+backend test
+  server name 127.0.0.1 from srv:server_1
+`
+const backend_servername127001fromsrvbackend1s = `
+backend test
+  server name 127.0.0.1 from srv:backend_1/server_1
+`
+const backend_servername127001fromnonecheckint = `
+backend test
+  server name 127.0.0.1 from none check inter 2s
+`
 const backend_sticktabletypeipsize1mexpire5mst = `
 backend test
   stick-table type ip size 1m expire 5m store gpc0,conn_rate(30s)
@@ -2100,6 +2156,10 @@ backend test
 const backend_servertemplatesrv3googlecom = `
 backend test
   server-template srv 3 google.com
+`
+const backend_servertemplatesrv3googlecomfroms = `
+backend test
+  server-template srv 3 google.com from srv:backend_1/tp_1 check
 `
 const backend_forcepersistifaclname = `
 backend test

@@ -102,6 +102,9 @@ func (c *client) CreatePeerSection(data *models.PeerSection, transactionID strin
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
 	}
+	if err := ValidatePeersSection(data); err != nil {
+		return err
+	}
 
 	return c.createSection(parser.Peers, data.Name, &data.PeerSectionBase, transactionID, version)
 }
@@ -114,6 +117,9 @@ func (c *client) EditPeerSection(data *models.PeerSection, transactionID string,
 		if validationErr != nil {
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
+	}
+	if err := ValidatePeersSection(data); err != nil {
+		return err
 	}
 
 	return c.editSection(parser.Peers, data.Name, &data.PeerSectionBase, transactionID, version)

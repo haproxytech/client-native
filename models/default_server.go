@@ -26,13 +26,24 @@ import (
 	"github.com/go-openapi/errors"
 	"github.com/go-openapi/strfmt"
 	"github.com/go-openapi/swag"
+	"github.com/go-openapi/validate"
 )
 
 // DefaultServer Default Server
+// Example: {"name":"www"}
 //
 // swagger:model default_server
 type DefaultServer struct {
 	ServerParams `json:",inline"`
+
+	// +kubebuilder:pruning:PreserveUnknownFields
+	// +kubebuilder:validation:Schemaless
+	Metadata map[string]interface{} `json:"metadata,omitempty"`
+
+	// name
+	// Pattern: ^[^\s]+$
+	// +kubebuilder:validation:Pattern=`^[^\s]+$`
+	Name *string `json:"name,omitempty"`
 }
 
 // UnmarshalJSON unmarshals this object from a JSON structure
@@ -44,18 +55,47 @@ func (m *DefaultServer) UnmarshalJSON(raw []byte) error {
 	}
 	m.ServerParams = aO0
 
+	// AO1
+	var dataAO1 struct {
+		Metadata map[string]interface{} `json:"metadata,omitempty"`
+
+		Name *string `json:"name,omitempty"`
+	}
+	if err := swag.ReadJSON(raw, &dataAO1); err != nil {
+		return err
+	}
+
+	m.Metadata = dataAO1.Metadata
+
+	m.Name = dataAO1.Name
+
 	return nil
 }
 
 // MarshalJSON marshals this object to a JSON structure
 func (m DefaultServer) MarshalJSON() ([]byte, error) {
-	_parts := make([][]byte, 0, 1)
+	_parts := make([][]byte, 0, 2)
 
 	aO0, err := swag.WriteJSON(m.ServerParams)
 	if err != nil {
 		return nil, err
 	}
 	_parts = append(_parts, aO0)
+	var dataAO1 struct {
+		Metadata map[string]interface{} `json:"metadata,omitempty"`
+
+		Name *string `json:"name,omitempty"`
+	}
+
+	dataAO1.Metadata = m.Metadata
+
+	dataAO1.Name = m.Name
+
+	jsonDataAO1, errAO1 := swag.WriteJSON(dataAO1)
+	if errAO1 != nil {
+		return nil, errAO1
+	}
+	_parts = append(_parts, jsonDataAO1)
 	return swag.ConcatJSON(_parts...), nil
 }
 
@@ -68,9 +108,26 @@ func (m *DefaultServer) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := m.validateName(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (m *DefaultServer) validateName(formats strfmt.Registry) error {
+
+	if swag.IsZero(m.Name) { // not required
+		return nil
+	}
+
+	if err := validate.Pattern("name", "body", *m.Name, `^[^\s]+$`); err != nil {
+		return err
+	}
+
 	return nil
 }
 

@@ -106,7 +106,7 @@ func TestHTTPHardeningSharedConsumers(t *testing.T) {
 		t.Fatal(err)
 	}
 	var serverParams models.ServerParams
-	parseServerParams(serverOptions, &serverParams)
+	parseServerParams("", "", serverOptions, &serverParams)
 	if serverParams.HTTPHardening != "auto" {
 		t.Fatalf("unexpected server params: %#v", serverParams)
 	}
@@ -116,7 +116,7 @@ func TestHTTPHardeningSharedConsumers(t *testing.T) {
 		t.Fatal(err)
 	}
 	serverParams = models.ServerParams{}
-	parseServerParams(serverOptions, &serverParams)
+	parseServerParams("", "", serverOptions, &serverParams)
 	if serverParams.HTTPHardening != "hardening1" {
 		t.Fatalf("unexpected server params: %#v", serverParams)
 	}

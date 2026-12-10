@@ -189,7 +189,7 @@ func ParseServerTemplate(ondiskServerTemplate types.ServerTemplate) *models.Serv
 	if ondiskServerTemplate.Port != 0 {
 		template.Port = &ondiskServerTemplate.Port
 	}
-	parseServerParams(ondiskServerTemplate.Params, &template.ServerParams)
+	parseServerParams("", ondiskServerTemplate.Prefix, ondiskServerTemplate.Params, &template.ServerParams)
 	return template
 }
 

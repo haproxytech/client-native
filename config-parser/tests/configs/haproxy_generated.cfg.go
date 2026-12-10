@@ -285,6 +285,14 @@ backend test
   default-server no-check-sni-auto
   default-server ktls on
   default-server ktls off
+  default-server from none
+  default-server from be:
+  default-server from be:backend_1
+  default-server from srv:server_1
+  default-server from srv:backend_1/server_1
+  default-server from none check inter 2s
+  default-server name name
+  default-server name name check
   email-alert from admin@example.com
   email-alert to a@z,x@y
   email-alert level warning
@@ -495,6 +503,12 @@ backend test
   server name 127.0.0.1 no-check-sni-auto
   server name 127.0.0.1 ktls on
   server name 127.0.0.1 ktls off
+  server name 127.0.0.1 from none
+  server name 127.0.0.1 from be:
+  server name 127.0.0.1 from be:backend_1
+  server name 127.0.0.1 from srv:server_1
+  server name 127.0.0.1 from srv:backend_1/server_1
+  server name 127.0.0.1 from none check inter 2s
   stick-table type ip size 1m expire 5m store gpc0,conn_rate(30s)
   stick on src table pop if !localhost
   stick match src table pop if !localhost
@@ -507,6 +521,7 @@ backend test
   server-template srv 3 google.com:80 check
   server-template srv 3 google.com:80
   server-template srv 3 google.com
+  server-template srv 3 google.com from srv:backend_1/tp_1 check
   force-persist if acl-name
   force-persist unless acl-name
   ignore-persist if acl-name
@@ -1464,6 +1479,14 @@ defaults test
   default-server no-check-sni-auto
   default-server ktls on
   default-server ktls off
+  default-server from none
+  default-server from be:
+  default-server from be:backend_1
+  default-server from srv:server_1
+  default-server from srv:backend_1/server_1
+  default-server from none check inter 2s
+  default-server name name
+  default-server name name check
   email-alert from admin@example.com
   email-alert to a@z,x@y
   email-alert level warning
@@ -3406,6 +3429,14 @@ peers test
   default-server no-check-sni-auto
   default-server ktls on
   default-server ktls off
+  default-server from none
+  default-server from be:
+  default-server from be:backend_1
+  default-server from srv:server_1
+  default-server from srv:backend_1/server_1
+  default-server from none check inter 2s
+  default-server name name
+  default-server name name check
   peer name 127.0.0.1:8080
   peer name 127.0.0.1:8080 shard 1
   default-bind user root mode 600 accept-proxy
@@ -4214,6 +4245,22 @@ var configTests = []configTest{{`  set-param name fmt if acl
 `, 3},
 	{`  default-server ktls off
 `, 3},
+	{`  default-server from none
+`, 3},
+	{`  default-server from be:
+`, 3},
+	{`  default-server from be:backend_1
+`, 3},
+	{`  default-server from srv:server_1
+`, 3},
+	{`  default-server from srv:backend_1/server_1
+`, 3},
+	{`  default-server from none check inter 2s
+`, 3},
+	{`  default-server name name
+`, 3},
+	{`  default-server name name check
+`, 3},
 	{`  early-hints on
 `, 1},
 	{`  email-alert from admin@example.com
@@ -4658,6 +4705,18 @@ var configTests = []configTest{{`  set-param name fmt if acl
 `, 1},
 	{`  server name 127.0.0.1 ktls off
 `, 1},
+	{`  server name 127.0.0.1 from none
+`, 1},
+	{`  server name 127.0.0.1 from be:
+`, 1},
+	{`  server name 127.0.0.1 from be:backend_1
+`, 1},
+	{`  server name 127.0.0.1 from srv:server_1
+`, 1},
+	{`  server name 127.0.0.1 from srv:backend_1/server_1
+`, 1},
+	{`  server name 127.0.0.1 from none check inter 2s
+`, 1},
 	{`  stick-table type ip size 1m expire 5m store gpc0,conn_rate(30s)
 `, 2},
 	{`  stats socket 127.0.0.1:8080
@@ -4729,6 +4788,8 @@ var configTests = []configTest{{`  set-param name fmt if acl
 	{`  server-template srv 3 google.com:80
 `, 1},
 	{`  server-template srv 3 google.com
+`, 1},
+	{`  server-template srv 3 google.com from srv:backend_1/tp_1 check
 `, 1},
 	{`  declare capture request len 1
 `, 1},

@@ -22,5 +22,6 @@ import (
 )
 
 func (rec DefaultServer) Equal(obj DefaultServer, opts ...eqdiff.GoMethodGenOptions) bool {
-	return rec.ServerParams.Equal(obj.ServerParams, opts...)
+	return rec.ServerParams.Equal(obj.ServerParams, opts...) &&
+		EqualPointerString(rec.Name, obj.Name, opts...)
 }

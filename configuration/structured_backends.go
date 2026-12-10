@@ -17,6 +17,7 @@ package configuration
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 
 	"github.com/go-openapi/strfmt"
@@ -83,6 +84,10 @@ func (c *client) EditStructuredBackend(name string, data *models.Backend, transa
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
 	}
+	if err := ValidateDefaultServers(data.DefaultServer, data.DefaultServers); err != nil {
+		return NewConfError(ErrValidationError, err.Error())
+	}
+
 	if err := ValidateFilterSequenceList(data.FilterSequenceList); err != nil {
 		return NewConfError(ErrValidationError, err.Error())
 	}
@@ -120,6 +125,10 @@ func (c *client) CreateStructuredBackend(data *models.Backend, transactionID str
 		if validationErr != nil {
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
+	}
+	// reject invalid named instances before any section is rewritten
+	if err := ValidateDefaultServers(data.DefaultServer, data.DefaultServers); err != nil {
+		return NewConfError(ErrValidationError, err.Error())
 	}
 	if err := ValidateFilterSequenceList(data.FilterSequenceList); err != nil {
 		return NewConfError(ErrValidationError, err.Error())
@@ -269,6 +278,16 @@ func parseBackendsSection(name string, p parser.Parser) (*models.Backend, error)
 	}
 	b.Servers = serversa
 
+	ds, err := ParseDefaultServers(BackendParentName, name, p)
+	if err != nil {
+		return nil, err
+	}
+	dsa, errC := namedResourceArrayToMap(ds)
+	if errC != nil {
+		return nil, errC
+	}
+	b.DefaultServers = dsa
+
 	// stick rules
 	stickRules, err := ParseStickRules(name, p)
 	if err != nil {
@@ -308,15 +327,36 @@ func serializeBackendSection(a StructuredToParserArgs, b *models.Backend) error 
 	if err != nil {
 		return a.HandleError(b.Name, "", "", a.TID, a.TID == "", err)
 	}
+
+	allDefaultServers := make(map[string]models.DefaultServer, len(b.DefaultServers)+1)
+	maps.Copy(allDefaultServers, b.DefaultServers)
+	if b.DefaultServer != nil {
+		allDefaultServers[""] = *b.DefaultServer
+	}
+	for name, localDS := range misc.SortByDependency(allDefaultServers, func(ds models.DefaultServer) []string {
+		return getServerFromDeps(b.Name, ds.From)
+	}) {
+		serDS, errDS := SerializeDefaultServer(localDS, a.Options)
+		if errDS != nil {
+			return a.HandleError(name, BackendParentName, b.Name, a.TID, a.TID == "", errDS)
+		}
+		if err = p.Insert(parser.Backends, b.Name, "default-server", serDS, -1); err != nil {
+			return a.HandleError(*localDS.Name, BackendParentName, b.Name, a.TID, a.TID == "", err)
+		}
+	}
+
 	if err = CreateEditSection(&b.BackendBase, parser.Backends, b.Name, p, a.Options); err != nil {
 		return a.HandleError(b.Name, "", "", a.TID, a.TID == "", err)
 	}
 
-	for _, localS := range misc.SortedByKey(b.Servers) {
+	for _, localS := range misc.SortByDependency(b.Servers, func(s models.Server) []string {
+		return []string{getLocalFromTarget(b.Name, s.From)}
+	}) {
 		if err = p.Insert(parser.Backends, b.Name, "server", SerializeServer(localS, a.Options), -1); err != nil {
 			return a.HandleError(localS.Name, BackendParentName, b.Name, a.TID, a.TID == "", err)
 		}
 	}
+
 	for i, filter := range b.FilterList {
 		if err = p.Insert(parser.Backends, b.Name, "filter", SerializeFilter(*filter, a.Options), i); err != nil {
 			return a.HandleError(strconv.FormatInt(int64(i), 10), BackendParentName, b.Name, a.TID, a.TID == "", err)

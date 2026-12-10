@@ -187,6 +187,12 @@ type ServerParams struct {
 	// +kubebuilder:validation:Enum="enabled";"disabled";
 	ForceTlsv13 string `json:"force_tlsv13,omitempty"`
 
+	// Origin the settings are copied from: none, be:[<backend>] or srv:[<backend>/]<server>. A same-section origin is ordered only among lines of the same kind, so within one section a server cannot copy a server-template's server, a server-template cannot copy another server-template, and a default-server cannot copy a server or a server-template. Origins in another section always work.
+	//
+	// Pattern: ^(none|be:[^\s/]*|srv:([^\s/]+/)?[^\s/]+)$
+	// +kubebuilder:validation:Pattern=`^(none|be:[^\s/]*|srv:([^\s/]+/)?[^\s/]+)$`
+	From string `json:"from,omitempty"`
+
 	// guid
 	// Pattern: ^[A-Za-z0-9-_.:]+$
 	// +kubebuilder:validation:Pattern=`^[A-Za-z0-9-_.:]+$`
@@ -653,6 +659,10 @@ func (m *ServerParams) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateForceTlsv13(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateFrom(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -1586,6 +1596,18 @@ func (m *ServerParams) validateForceTlsv13(formats strfmt.Registry) error {
 
 	// value enum
 	if err := m.validateForceTlsv13Enum("force_tlsv13", "body", m.ForceTlsv13); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *ServerParams) validateFrom(formats strfmt.Registry) error {
+	if swag.IsZero(m.From) { // not required
+		return nil
+	}
+
+	if err := validate.Pattern("from", "body", m.From, `^(none|be:[^\s/]*|srv:([^\s/]+/)?[^\s/]+)$`); err != nil {
 		return err
 	}
 

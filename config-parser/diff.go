@@ -17,8 +17,6 @@ limitations under the License.
 package parser
 
 import (
-	"slices"
-
 	"github.com/haproxytech/client-native/v6/config-parser/common"
 )
 
@@ -98,13 +96,7 @@ func (p *configParser) effectiveDefaults(t Section, name string) string {
 	if s.SectionName != "" || (t != Frontends && t != Backends && t != Listen) {
 		return s.SectionName
 	}
-	names, _ := getSortedListWithFrom(p.Parsers[Defaults]) // String ignores the error too
-	for _, d := range slices.Backward(names) {
-		if p.shouldSerialize(Defaults, d) {
-			return d
-		}
-	}
-	return ""
+	return p.lastDefaultsBefore(t, name)
 }
 
 // SectionTypes returns the section types p holds at least one section of.

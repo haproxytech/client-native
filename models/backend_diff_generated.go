@@ -76,6 +76,12 @@ func (rec Backend) Diff(obj Backend, opts ...eqdiff.GoMethodGenOptions) map[stri
 	for diffKey, diffValue := range rec.TCPResponseRuleList.Diff(obj.TCPResponseRuleList, opts...) {
 		diff["TCPResponseRuleList"+diffKey] = diffValue
 	}
+	for diffKey, diffValue := range DiffMapStringDefaultServer(rec.DefaultServers, obj.DefaultServers, opts...) {
+		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+			diffKey = "." + diffKey
+		}
+		diff["DefaultServers"+diffKey] = diffValue
+	}
 	for diffKey, diffValue := range DiffMapStringServerTemplate(rec.ServerTemplates, obj.ServerTemplates, opts...) {
 		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
 			diffKey = "." + diffKey
@@ -87,6 +93,62 @@ func (rec Backend) Diff(obj Backend, opts ...eqdiff.GoMethodGenOptions) map[stri
 			diffKey = "." + diffKey
 		}
 		diff["Servers"+diffKey] = diffValue
+	}
+	return diff
+}
+
+func DiffMapStringDefaultServer(x, y map[string]DefaultServer, opts ...eqdiff.GoMethodGenOptions) map[string][]interface{} {
+	diff := make(map[string][]interface{})
+	if (x == nil && y == nil) || (len(x) == 0 && len(y) == 0) {
+		return diff
+	}
+
+	var opt *eqdiff.GoMethodGenOptions
+	if len(opts) > 0 {
+		opt = &opts[0]
+	}
+
+	if opt == nil || (opt != nil && !opt.TreatNilNotAsEmpty) {
+		if (x == nil && len(y) == 0) || (y == nil && len(x) == 0) {
+			return diff
+		}
+	}
+
+	if x == nil {
+		return map[string][]interface{}{"": {nil, y}}
+	}
+
+	if y == nil {
+		return map[string][]interface{}{"": {x, nil}}
+	}
+
+	for kx, vx := range x {
+		key := fmt.Sprintf("[%v]", kx)
+		vy := y[kx]
+
+		for diffKey, diffValue := range vx.Diff(vy) {
+			if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+				diffKey = "." + diffKey
+			}
+			diff[key+diffKey] = diffValue
+		}
+
+	}
+	for ky, vy := range y {
+		key := fmt.Sprintf("[%v]", ky)
+		if _, found := diff[key]; found {
+			continue
+		}
+
+		vx := x[ky]
+
+		for diffKey, diffValue := range vx.Diff(vy) {
+			if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
+				diffKey = "." + diffKey
+			}
+			diff[key+diffKey] = []interface{}{diffValue[1], diffValue[0]}
+		}
+
 	}
 	return diff
 }

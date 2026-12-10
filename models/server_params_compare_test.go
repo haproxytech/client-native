@@ -227,7 +227,7 @@ func TestServerParamsDiffFalse(t *testing.T) {
 	for _, sample := range samples {
 		result := sample.a.Diff(sample.b)
 		listDiffFields := GetListOfDiffFields(result)
-		if len(listDiffFields) != 114 {
+		if len(listDiffFields) != 115 {
 			json := jsoniter.ConfigCompatibleWithStandardLibrary
 			a, err := json.Marshal(&sample.a)
 			if err != nil {
@@ -237,7 +237,7 @@ func TestServerParamsDiffFalse(t *testing.T) {
 			if err != nil {
 				t.Error(err)
 			}
-			t.Errorf("Expected ServerParams to be different in 114 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
+			t.Errorf("Expected ServerParams to be different in 115 cases, but it is not (%d) %s %s", len(listDiffFields), a, b)
 		}
 	}
 }

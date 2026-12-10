@@ -36,5 +36,6 @@ func (rec Defaults) Equal(obj Defaults, opts ...eqdiff.GoMethodGenOptions) bool 
 		rec.QUICInitialRuleList.Equal(obj.QUICInitialRuleList, opts...) &&
 		rec.TCPCheckRuleList.Equal(obj.TCPCheckRuleList, opts...) &&
 		rec.TCPRequestRuleList.Equal(obj.TCPRequestRuleList, opts...) &&
-		rec.TCPResponseRuleList.Equal(obj.TCPResponseRuleList, opts...)
+		rec.TCPResponseRuleList.Equal(obj.TCPResponseRuleList, opts...) &&
+		EqualMapStringDefaultServer(rec.DefaultServers, obj.DefaultServers, opts...)
 }

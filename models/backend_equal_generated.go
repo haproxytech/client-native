@@ -39,8 +39,37 @@ func (rec Backend) Equal(obj Backend, opts ...eqdiff.GoMethodGenOptions) bool {
 		rec.TCPCheckRuleList.Equal(obj.TCPCheckRuleList, opts...) &&
 		rec.TCPRequestRuleList.Equal(obj.TCPRequestRuleList, opts...) &&
 		rec.TCPResponseRuleList.Equal(obj.TCPResponseRuleList, opts...) &&
+		EqualMapStringDefaultServer(rec.DefaultServers, obj.DefaultServers, opts...) &&
 		EqualMapStringServerTemplate(rec.ServerTemplates, obj.ServerTemplates, opts...) &&
 		EqualMapStringServer(rec.Servers, obj.Servers, opts...)
+}
+
+func EqualMapStringDefaultServer(x, y map[string]DefaultServer, opts ...eqdiff.GoMethodGenOptions) bool {
+	var opt *eqdiff.GoMethodGenOptions
+	if len(opts) > 0 {
+		opt = &opts[0]
+	}
+
+	if (x == nil) != (y == nil) {
+		if opt == nil || !opt.TreatNilNotAsEmpty {
+			if len(x) == 0 && len(y) == 0 {
+				return true
+			}
+		}
+		return false
+	}
+
+	if len(x) != len(y) {
+		return false
+	}
+
+	for kx, vx := range x {
+		if vy, exists := y[kx]; !exists || !vx.Equal(vy, opts...) {
+			return false
+		}
+	}
+
+	return true
 }
 
 func EqualMapStringServer(x, y map[string]Server, opts ...eqdiff.GoMethodGenOptions) bool {

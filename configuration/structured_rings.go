@@ -182,7 +182,9 @@ func serializeRingSection(a StructuredToParserArgs, r *models.Ring) error {
 	if err = SerializeRingSection(p, r, a.Options); err != nil {
 		return err
 	}
-	for _, ns := range misc.SortedByKey(r.Servers) {
+	for _, ns := range misc.SortByDependency(r.Servers, func(s models.Server) []string {
+		return []string{getLocalFromTarget(r.Name, s.From)}
+	}) {
 		if err = p.Insert(parser.Ring, r.Name, "server", SerializeServer(ns, a.Options), -1); err != nil {
 			return a.HandleError(ns.Name, RingParentName, r.Name, a.TID, a.TID == "", err)
 		}

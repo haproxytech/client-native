@@ -2,6 +2,16 @@
 server_params:
   type: object
   properties:
+    from:
+      type: string
+      pattern: '^(none|be:[^\s/]*|srv:([^\s/]+/)?[^\s/]+)$'
+      description: >
+        Origin the settings are copied from: none, be:[<backend>] or
+        srv:[<backend>/]<server>. A same-section origin is ordered only
+        among lines of the same kind, so within one section a server cannot
+        copy a server-template's server, a server-template cannot copy
+        another server-template, and a default-server cannot copy a server
+        or a server-template. Origins in another section always work.
     health_check_port:
       type: integer
       x-nullable: true

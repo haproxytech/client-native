@@ -75,3 +75,15 @@ default_server:
   title: Default Server
   allOf:
     - $ref: '#/definitions/server_params'
+    - type: object
+      properties:
+        name:
+          type: string
+          pattern: '^[^\s]+$'
+          x-nullable: true
+        metadata:
+          additionalProperties:
+            type: object
+  additionalProperties: false
+  example:
+    name: www

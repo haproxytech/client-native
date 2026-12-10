@@ -108,6 +108,9 @@ func (c *client) CreateBackend(data *models.Backend, transactionID string, versi
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
 	}
+	if err := ValidateDefaultServers(data.DefaultServer, nil); err != nil {
+		return NewConfError(ErrValidationError, err.Error())
+	}
 	return c.createSection(parser.Backends, data.Name, &data.BackendBase, transactionID, version)
 }
 
@@ -119,6 +122,9 @@ func (c *client) EditBackend(name string, data *models.Backend, transactionID st
 		if validationErr != nil {
 			return NewConfError(ErrValidationError, validationErr.Error())
 		}
+	}
+	if err := ValidateDefaultServers(data.DefaultServer, nil); err != nil {
+		return NewConfError(ErrValidationError, err.Error())
 	}
 	return c.editSection(parser.Backends, name, &data.BackendBase, transactionID, version)
 }

@@ -18,6 +18,54 @@ import (
 	"testing"
 )
 
+func TestSortByDependency(t *testing.T) {
+	m := map[string]string{
+		"d1": "d3",
+		"d2": "",
+		"d3": "d4",
+		"d4": "",
+	}
+	// d1 inherits from d3, d3 from d4; d2 is independent and starts after d1
+	want := []string{"d4", "d3", "d1", "d2"}
+	for range 20 {
+		var got []string
+		for k, v := range SortByDependency(m, func(s string) []string { return []string{s} }) {
+			if m[k] != v {
+				t.Fatalf("value mismatch for %s: %s", k, v)
+			}
+			got = append(got, k)
+		}
+		if !slices.Equal(got, want) {
+			t.Fatalf("got %v, want %v", got, want)
+		}
+	}
+}
+
+func TestSortByDependencyUnknownTarget(t *testing.T) {
+	// unknown targets do not order: alphabetical
+	m := map[string]string{"a": "other", "z": "missing"}
+	want := []string{"a", "z"}
+	var got []string
+	for k := range SortByDependency(m, func(s string) []string { return []string{""} }) {
+		got = append(got, k)
+	}
+	if !slices.Equal(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+}
+
+func TestSortByDependencyCycle(t *testing.T) {
+	// a -> c -> b -> a: the walk stops on an already-done node
+	m := map[string]string{"a": "c", "b": "a", "c": "b"}
+	var got []string
+	for k := range SortByDependency(m, func(s string) []string { return []string{s} }) {
+		got = append(got, k)
+	}
+	if !slices.Equal(got, []string{"b", "c", "a"}) {
+		t.Fatalf("got %v, want deterministic cycle order [b c a]", got)
+	}
+}
+
 func TestSortedByKey(t *testing.T) {
 	m := map[string]int{"v6": 2, "quicv4": 3, "v4": 1, "quicv6": 4}
 	want := []string{"quicv4", "quicv6", "v4", "v6"}
