@@ -137,8 +137,8 @@ Be thorough with the testing.
 
   *Good luck!*
 
-[mailersdoc]: https://docs.haproxy.org/2.6/configuration.html#3.6
+[mailersdoc]: https://docs.haproxy.org/3.5/configuration.html#12.3
 [config-parser]: https://github.com/haproxytech/config-parser
-[duration]: https://docs.haproxy.org/2.6/configuration.html#2.5
+[duration]: https://docs.haproxy.org/3.5/configuration.html#2.5
 [go-swagger]: https://goswagger.io/
 [haproxy-spec.yaml]: ../specification/haproxy-spec.yaml

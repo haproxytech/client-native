@@ -19,15 +19,7 @@ make e2e
 ## docker environment
 
 ```bash
-export HAPROXY_VERSION=2.7; sed -e "s/alpine:2.3/alpine:$HAPROXY_VERSION/g" e2e/Dockerfile-TestEnv | docker build -t test_env -f - .
-docker build -f e2e/Dockerfile -t client-native-test .
-docker run --entrypoint "go" client-native-test test -tags integration ./...
+DOCKER_HAPROXY_VERSION=3.5 make e2e-docker
 ```
 
-or
-
-```bash
-make e2e-docker
-```
-
-where HAPROXY_VERSION is set to desired version of HAProxy
+where DOCKER_HAPROXY_VERSION is set to desired version of HAProxy, 3.5 if omitted

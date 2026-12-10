@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-ARG HAPROXY_VERSION=2.7
+ARG HAPROXY_VERSION=3.5
 ARG DOCKER_URL=haproxytech
 ARG GO_VERSION=1.22
 

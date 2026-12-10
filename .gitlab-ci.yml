@@ -220,7 +220,7 @@ test-equal:
     - docker image tag $CI_REGISTRY_GO/haproxy-alpine:$HAPROXY_VERSION haproxytech/haproxy-alpine:$HAPROXY_VERSION
   script:
     - DOCKER_HAPROXY_VERSION=$HAPROXY_VERSION make e2e-docker
-HAProxy-3.4:
+HAProxy-3.5:
   extends: .e2e
   variables:
-    HAPROXY_VERSION: "3.4"
+    HAPROXY_VERSION: "3.5"
