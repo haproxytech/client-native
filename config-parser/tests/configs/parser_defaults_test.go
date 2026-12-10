@@ -20,9 +20,9 @@ import (
 	"errors"
 	"testing"
 
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	parserErrors "github.com/haproxytech/client-native/v6/config-parser/errors"
-	"github.com/haproxytech/client-native/v6/config-parser/options"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	parserErrors "github.com/haproxytech/client-native/v35/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/config-parser/options"
 )
 
 func TestDefaultsConfigs(t *testing.T) {

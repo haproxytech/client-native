@@ -31,8 +31,8 @@ import (
 
 	"github.com/google/renameio"
 
-	conf "github.com/haproxytech/client-native/v6/configuration"
-	"github.com/haproxytech/client-native/v6/misc"
+	conf "github.com/haproxytech/client-native/v35/configuration"
+	"github.com/haproxytech/client-native/v35/misc"
 )
 
 type FileType string

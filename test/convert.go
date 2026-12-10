@@ -21,8 +21,8 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/haproxytech/client-native/v6/configuration"
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/configuration"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 //go:embed expected/structured.json

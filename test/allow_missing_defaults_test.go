@@ -20,9 +20,9 @@ import (
 	"strings"
 	"testing"
 
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	parser_errors "github.com/haproxytech/client-native/v6/config-parser/errors"
-	parser_options "github.com/haproxytech/client-native/v6/config-parser/options"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	parser_errors "github.com/haproxytech/client-native/v35/config-parser/errors"
+	parser_options "github.com/haproxytech/client-native/v35/config-parser/options"
 	"github.com/stretchr/testify/require"
 )
 

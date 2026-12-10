@@ -20,8 +20,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/haproxytech/client-native/v6/misc"
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/misc"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 func TestGetTables(t *testing.T) { //nolint:gocognit,gocyclo

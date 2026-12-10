@@ -1,8 +1,8 @@
 package v2v3
 
 import (
+	v3 "github.com/haproxytech/client-native/v35/models"
 	v2 "github.com/haproxytech/client-native/v5/models"
-	v3 "github.com/haproxytech/client-native/v6/models"
 )
 
 func GlobalV2ToV3(v2g *v2.Global) (*v3.GlobalBase, error) {

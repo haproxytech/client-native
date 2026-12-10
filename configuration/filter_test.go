@@ -21,9 +21,9 @@ import (
 
 	"github.com/go-openapi/strfmt"
 
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/filters"
-	"github.com/haproxytech/client-native/v6/configuration/options"
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/filters"
+	"github.com/haproxytech/client-native/v35/configuration/options"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 // TestFilterModelSchema asserts that the generated parent models expose the

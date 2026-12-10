@@ -23,9 +23,9 @@ import (
 
 	stderrors "errors"
 
-	"github.com/haproxytech/client-native/v6/errors"
-	"github.com/haproxytech/client-native/v6/misc"
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/errors"
+	"github.com/haproxytech/client-native/v35/misc"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 // AddServer adds a new server to a backend

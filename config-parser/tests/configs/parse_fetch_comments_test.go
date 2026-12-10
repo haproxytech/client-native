@@ -18,9 +18,9 @@ package configs //nolint:testpackage
 import (
 	"testing"
 
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	"github.com/haproxytech/client-native/v6/config-parser/options"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	"github.com/haproxytech/client-native/v35/config-parser/options"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 )
 
 func TestParseFecthCommentLines(t *testing.T) { //nolint:gocognit

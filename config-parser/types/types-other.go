@@ -16,7 +16,7 @@ limitations under the License.
 
 package types
 
-import "github.com/haproxytech/client-native/v6/config-parser/common"
+import "github.com/haproxytech/client-native/v35/config-parser/common"
 
 //name:section
 //no:sections

@@ -20,8 +20,8 @@ import (
 	stderrors "errors"
 	"strings"
 
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/actions"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/actions"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 )
 
 // http-check send [meth <method>] [{ uri <uri> | uri-lf <fmt> }>] [ver <version>]

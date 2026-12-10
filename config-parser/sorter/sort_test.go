@@ -19,8 +19,8 @@ package sorter_test
 import (
 	"testing"
 
-	parserErrors "github.com/haproxytech/client-native/v6/config-parser/errors"
-	"github.com/haproxytech/client-native/v6/config-parser/sorter"
+	parserErrors "github.com/haproxytech/client-native/v35/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/config-parser/sorter"
 )
 
 func TestSortWithFrom(t *testing.T) {

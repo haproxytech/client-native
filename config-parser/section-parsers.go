@@ -17,14 +17,14 @@ limitations under the License.
 package parser
 
 import (
-	"github.com/haproxytech/client-native/v6/config-parser/parsers"
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/extra"
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/filters"
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/http"
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/quic"
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/simple"
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/stats"
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/tcp"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/extra"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/filters"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/http"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/quic"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/simple"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/stats"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/tcp"
 )
 
 func addParser(parser map[string]ParserInterface, sequence *[]Section, p ParserInterface) {

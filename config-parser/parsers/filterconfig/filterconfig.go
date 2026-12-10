@@ -18,7 +18,7 @@ limitations under the License.
 // directive. The directive grammar itself is in parsers.FilterConfig.
 package filterconfig
 
-import "github.com/haproxytech/client-native/v6/models"
+import "github.com/haproxytech/client-native/v35/models"
 
 // Class parses the parameters of one filter-config class and serializes them
 // back into the directive line.

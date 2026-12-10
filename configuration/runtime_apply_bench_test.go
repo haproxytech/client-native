@@ -20,8 +20,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/haproxytech/client-native/v6/configuration/options"
-	"github.com/haproxytech/client-native/v6/runtime"
+	"github.com/haproxytech/client-native/v35/configuration/options"
+	"github.com/haproxytech/client-native/v35/runtime"
 )
 
 func genConfig(backends, servers int) string {

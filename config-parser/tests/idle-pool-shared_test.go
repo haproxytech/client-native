@@ -20,10 +20,10 @@ import (
 	"errors"
 	"testing"
 
-	configparser "github.com/haproxytech/client-native/v6/config-parser"
-	parsererrors "github.com/haproxytech/client-native/v6/config-parser/errors"
-	parser_options "github.com/haproxytech/client-native/v6/config-parser/options"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	configparser "github.com/haproxytech/client-native/v35/config-parser"
+	parsererrors "github.com/haproxytech/client-native/v35/config-parser/errors"
+	parser_options "github.com/haproxytech/client-native/v35/config-parser/options"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 )
 
 func globalParserWithLine(t *testing.T, line string) configparser.Parser {

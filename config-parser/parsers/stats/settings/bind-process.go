@@ -19,7 +19,7 @@ package stats
 import (
 	"errors"
 
-	parsers "github.com/haproxytech/client-native/v6/config-parser/parsers"
+	parsers "github.com/haproxytech/client-native/v35/config-parser/parsers"
 )
 
 type BindProcess struct {

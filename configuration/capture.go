@@ -20,12 +20,12 @@ import (
 	"strconv"
 
 	strfmt "github.com/go-openapi/strfmt"
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	parser_errors "github.com/haproxytech/client-native/v6/config-parser/errors"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
-	"github.com/haproxytech/client-native/v6/misc"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	parser_errors "github.com/haproxytech/client-native/v35/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
+	"github.com/haproxytech/client-native/v35/misc"
 
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 type Capture interface {

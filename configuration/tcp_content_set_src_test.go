@@ -19,11 +19,11 @@ import (
 	"strings"
 	"testing"
 
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	parser_options "github.com/haproxytech/client-native/v6/config-parser/options"
-	tcp_actions "github.com/haproxytech/client-native/v6/config-parser/parsers/tcp/actions"
-	tcp_types "github.com/haproxytech/client-native/v6/config-parser/parsers/tcp/types"
-	"github.com/haproxytech/client-native/v6/models"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	parser_options "github.com/haproxytech/client-native/v35/config-parser/options"
+	tcp_actions "github.com/haproxytech/client-native/v35/config-parser/parsers/tcp/actions"
+	tcp_types "github.com/haproxytech/client-native/v35/config-parser/parsers/tcp/types"
+	"github.com/haproxytech/client-native/v35/models"
 	"github.com/stretchr/testify/require"
 )
 

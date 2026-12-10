@@ -19,8 +19,8 @@ package tests
 import (
 	"testing"
 
-	"github.com/haproxytech/client-native/v6/config-parser/parsers"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 )
 
 func TestFilterAPIValues(t *testing.T) {

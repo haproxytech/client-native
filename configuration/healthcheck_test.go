@@ -20,9 +20,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	"github.com/haproxytech/client-native/v6/config-parser/options"
-	"github.com/haproxytech/client-native/v6/models"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	"github.com/haproxytech/client-native/v35/config-parser/options"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 func newHealthCheckParser(t *testing.T, config string) parser.Parser {

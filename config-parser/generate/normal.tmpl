@@ -5,12 +5,12 @@ package parsers
 {{- end }}
 
 import (
-	"github.com/haproxytech/client-native/v6/config-parser/common"
-	"github.com/haproxytech/client-native/v6/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/config-parser/common"
+	"github.com/haproxytech/client-native/v35/config-parser/errors"
 	{{- if not (eq .Model "") }}
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/models"
 	{{- else }}
-	"github.com/haproxytech/client-native/v6/config-parser/{{ .DataDir }}types"
+	"github.com/haproxytech/client-native/v35/config-parser/{{ .DataDir }}types"
 	{{- end }}
 )
 

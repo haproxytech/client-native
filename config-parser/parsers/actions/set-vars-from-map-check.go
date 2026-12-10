@@ -17,8 +17,8 @@ limitations under the License.
 package actions
 
 import (
-	"github.com/haproxytech/client-native/v6/config-parser/errors"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	"github.com/haproxytech/client-native/v35/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 )
 
 // SetVarsFromMapCheck is set-vars-from-map(<scope>,<map-file>[,<type>]) in

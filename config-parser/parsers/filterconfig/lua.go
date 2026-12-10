@@ -19,7 +19,7 @@ package filterconfig
 import (
 	"strings"
 
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 // lua passes its arguments to the filter registered as lua.<id>; their meaning

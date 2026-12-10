@@ -20,8 +20,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/haproxytech/client-native/v6/config-parser/errors"
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 type trace struct{}

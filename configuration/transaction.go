@@ -28,13 +28,13 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	parser_errors "github.com/haproxytech/client-native/v6/config-parser/errors"
-	parser_options "github.com/haproxytech/client-native/v6/config-parser/options"
-	spoe "github.com/haproxytech/client-native/v6/config-parser/spoe"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	parser_errors "github.com/haproxytech/client-native/v35/config-parser/errors"
+	parser_options "github.com/haproxytech/client-native/v35/config-parser/options"
+	spoe "github.com/haproxytech/client-native/v35/config-parser/spoe"
 
-	"github.com/haproxytech/client-native/v6/configuration/options"
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/configuration/options"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 type TransactionClient interface {

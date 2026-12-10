@@ -16,7 +16,7 @@ limitations under the License.
 
 package options
 
-import "github.com/haproxytech/client-native/v6/spoe"
+import "github.com/haproxytech/client-native/v35/spoe"
 
 type sp struct {
 	storage spoe.Spoe

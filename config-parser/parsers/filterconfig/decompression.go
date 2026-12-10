@@ -17,8 +17,8 @@ limitations under the License.
 package filterconfig
 
 import (
-	"github.com/haproxytech/client-native/v6/config-parser/errors"
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 // decompression covers decomp-req and decomp-res, which take no parameter and

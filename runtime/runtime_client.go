@@ -26,10 +26,10 @@ import (
 	"time"
 
 	"github.com/Masterminds/semver/v3"
-	native_errors "github.com/haproxytech/client-native/v6/errors"
-	"github.com/haproxytech/client-native/v6/misc"
-	"github.com/haproxytech/client-native/v6/models"
-	"github.com/haproxytech/client-native/v6/runtime/options"
+	native_errors "github.com/haproxytech/client-native/v35/errors"
+	"github.com/haproxytech/client-native/v35/misc"
+	"github.com/haproxytech/client-native/v35/models"
+	"github.com/haproxytech/client-native/v35/runtime/options"
 	"golang.org/x/sync/singleflight"
 )
 

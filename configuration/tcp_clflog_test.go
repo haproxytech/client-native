@@ -18,11 +18,11 @@ import (
 	"strings"
 	"testing"
 
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	parser_options "github.com/haproxytech/client-native/v6/config-parser/options"
-	"github.com/haproxytech/client-native/v6/config-parser/parsers"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
-	"github.com/haproxytech/client-native/v6/models"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	parser_options "github.com/haproxytech/client-native/v35/config-parser/options"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
+	"github.com/haproxytech/client-native/v35/models"
 	"github.com/stretchr/testify/require"
 )
 

@@ -17,8 +17,8 @@ limitations under the License.
 package tests
 
 import (
-	configparser "github.com/haproxytech/client-native/v6/config-parser"
-	"github.com/haproxytech/client-native/v6/config-parser/common"
+	configparser "github.com/haproxytech/client-native/v35/config-parser"
+	"github.com/haproxytech/client-native/v35/config-parser/common"
 )
 
 func ProcessLine(line string, parser configparser.ParserInterface) error {

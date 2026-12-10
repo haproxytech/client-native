@@ -22,7 +22,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/filters"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/filters"
 )
 
 func TestFiltersfilters(t *testing.T) {

@@ -30,7 +30,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/haproxytech/client-native/v6/docs"
+	"github.com/haproxytech/client-native/v35/docs"
 	"github.com/joho/godotenv"
 )
 

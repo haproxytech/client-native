@@ -16,7 +16,7 @@
 package configuration
 
 import (
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/actions"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/actions"
 )
 
 // setVarsFromMapAction builds the set-vars-from-map action of the tcp and http rules.

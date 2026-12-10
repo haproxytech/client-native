@@ -19,7 +19,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/haproxytech/client-native/v6/runtime"
+	"github.com/haproxytech/client-native/v35/runtime"
 )
 
 func TestSingleRuntime_Execute(t *testing.T) {

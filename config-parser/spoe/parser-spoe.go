@@ -26,11 +26,11 @@ import (
 
 	"github.com/gofrs/flock"
 	"github.com/google/renameio/maybe"
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	"github.com/haproxytech/client-native/v6/config-parser/common"
-	"github.com/haproxytech/client-native/v6/config-parser/errors"
-	"github.com/haproxytech/client-native/v6/config-parser/spoe/parsers"
-	"github.com/haproxytech/client-native/v6/config-parser/spoe/types"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	"github.com/haproxytech/client-native/v35/config-parser/common"
+	"github.com/haproxytech/client-native/v35/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/config-parser/spoe/parsers"
+	"github.com/haproxytech/client-native/v35/config-parser/spoe/types"
 )
 
 /*type parser.Section string

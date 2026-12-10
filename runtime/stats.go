@@ -21,7 +21,7 @@ import (
 
 	"github.com/go-viper/mapstructure/v2"
 
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 // GetStats fetches HAProxy stats from runtime API

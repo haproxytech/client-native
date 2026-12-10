@@ -20,8 +20,8 @@ import (
 	"strings"
 	"testing"
 
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 )
 
 // The loggers sections are declared last on purpose: "log to" only finds the

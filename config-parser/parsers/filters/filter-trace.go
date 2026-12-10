@@ -20,8 +20,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/haproxytech/client-native/v6/config-parser/common"
-	"github.com/haproxytech/client-native/v6/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/config-parser/common"
+	"github.com/haproxytech/client-native/v35/config-parser/errors"
 )
 
 type Trace struct { // filter trace [name <name>] [quiet] [random-parsing] [random-forwarding] [max-fwd <max>] [hexdump]

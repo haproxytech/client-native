@@ -19,7 +19,7 @@ package tests
 import (
 	"testing"
 
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/simple"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/simple"
 	"github.com/stretchr/testify/require"
 )
 

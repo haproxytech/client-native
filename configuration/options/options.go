@@ -16,7 +16,7 @@ limitations under the License.
 
 package options
 
-import "github.com/haproxytech/client-native/v6/runtime"
+import "github.com/haproxytech/client-native/v35/runtime"
 
 type ConfigurationOptions struct {
 	ConfigurationFile string

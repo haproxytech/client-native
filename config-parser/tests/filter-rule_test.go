@@ -19,8 +19,8 @@ package tests
 import (
 	"testing"
 
-	"github.com/haproxytech/client-native/v6/config-parser/parsers"
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 func TestFilterRuleGrammar(t *testing.T) {

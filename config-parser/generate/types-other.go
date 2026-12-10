@@ -23,7 +23,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/haproxytech/client-native/v6/config-parser/common"
+	"github.com/haproxytech/client-native/v35/config-parser/common"
 )
 
 func generateTypesOther(dir string) { //nolint:gocognit

@@ -29,12 +29,12 @@ import (
 	"testing"
 	"time"
 
-	clientnative "github.com/haproxytech/client-native/v6"
-	"github.com/haproxytech/client-native/v6/configuration"
-	configuration_options "github.com/haproxytech/client-native/v6/configuration/options"
-	"github.com/haproxytech/client-native/v6/options"
-	"github.com/haproxytech/client-native/v6/runtime"
-	runtime_options "github.com/haproxytech/client-native/v6/runtime/options"
+	clientnative "github.com/haproxytech/client-native/v35"
+	"github.com/haproxytech/client-native/v35/configuration"
+	configuration_options "github.com/haproxytech/client-native/v35/configuration/options"
+	"github.com/haproxytech/client-native/v35/options"
+	"github.com/haproxytech/client-native/v35/runtime"
+	runtime_options "github.com/haproxytech/client-native/v35/runtime/options"
 )
 
 type ClientResponse struct {

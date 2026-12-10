@@ -16,7 +16,7 @@ limitations under the License.
 
 package common
 
-import "github.com/haproxytech/client-native/v6/config-parser/errors"
+import "github.com/haproxytech/client-native/v35/config-parser/errors"
 
 // ExtractComment extracts the comment from the metadata map.
 func ExtractComment(metadata map[string]any) string {

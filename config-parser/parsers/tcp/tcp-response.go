@@ -17,10 +17,10 @@ limitations under the License.
 package tcp
 
 import (
-	"github.com/haproxytech/client-native/v6/config-parser/common"
-	"github.com/haproxytech/client-native/v6/config-parser/errors"
-	tcptypes "github.com/haproxytech/client-native/v6/config-parser/parsers/tcp/types"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	"github.com/haproxytech/client-native/v35/config-parser/common"
+	"github.com/haproxytech/client-native/v35/config-parser/errors"
+	tcptypes "github.com/haproxytech/client-native/v35/config-parser/parsers/tcp/types"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 )
 
 type Responses struct {

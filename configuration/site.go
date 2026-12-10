@@ -21,10 +21,10 @@ import (
 	"strconv"
 
 	"github.com/go-openapi/strfmt"
-	parser "github.com/haproxytech/client-native/v6/config-parser"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
 
-	"github.com/haproxytech/client-native/v6/misc"
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/misc"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 type Site interface {

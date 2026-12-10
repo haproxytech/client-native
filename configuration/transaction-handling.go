@@ -16,11 +16,11 @@
 package configuration
 
 import (
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	parser_options "github.com/haproxytech/client-native/v6/config-parser/options"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	parser_options "github.com/haproxytech/client-native/v35/config-parser/options"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 type TransactionHandling interface {

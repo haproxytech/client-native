@@ -15,7 +15,7 @@
 
 package options
 
-import "github.com/haproxytech/client-native/v6/runtime"
+import "github.com/haproxytech/client-native/v35/runtime"
 
 // CommitResult tells the caller what a committed transaction still requires.
 type CommitResult struct {

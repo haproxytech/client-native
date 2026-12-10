@@ -19,7 +19,7 @@ import (
 	"testing"
 
 	"github.com/Masterminds/semver/v3"
-	"github.com/haproxytech/client-native/v6/runtime"
+	"github.com/haproxytech/client-native/v35/runtime"
 )
 
 func TestHAProxyVersion(t *testing.T) {

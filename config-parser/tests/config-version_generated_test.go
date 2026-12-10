@@ -22,7 +22,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/extra"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/extra"
 )
 
 func TestConfigVersionextra(t *testing.T) {

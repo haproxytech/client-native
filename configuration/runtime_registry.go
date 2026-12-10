@@ -24,11 +24,11 @@ import (
 	"strings"
 	"time"
 
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	parser_errors "github.com/haproxytech/client-native/v6/config-parser/errors"
-	"github.com/haproxytech/client-native/v6/config-parser/params"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
-	"github.com/haproxytech/client-native/v6/runtime"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	parser_errors "github.com/haproxytech/client-native/v35/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/config-parser/params"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
+	"github.com/haproxytech/client-native/v35/runtime"
 )
 
 // registry lists everything that can be applied through the runtime API

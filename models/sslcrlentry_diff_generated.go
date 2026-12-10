@@ -20,7 +20,7 @@ package models
 import (
 	"fmt"
 
-	"github.com/haproxytech/client-native/v6/models/funcs"
+	"github.com/haproxytech/client-native/v35/models/funcs"
 	"github.com/haproxytech/go-method-gen/pkg/eqdiff"
 )
 

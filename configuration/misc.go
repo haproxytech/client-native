@@ -3,10 +3,10 @@ package configuration
 import (
 	"fmt"
 
-	"github.com/haproxytech/client-native/v6/config-parser/common"
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/http/actions"
+	"github.com/haproxytech/client-native/v35/config-parser/common"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/http/actions"
 
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 func actionHdr2ModelHdr(hdrs []*actions.Hdr) []*models.ReturnHeader {

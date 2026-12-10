@@ -20,8 +20,8 @@ import (
 	stderrors "errors"
 	"strings"
 
-	"github.com/haproxytech/client-native/v6/config-parser/common"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	"github.com/haproxytech/client-native/v35/config-parser/common"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 )
 
 // DelHeadersBin parses: { http-request | http-response | http-after-response }

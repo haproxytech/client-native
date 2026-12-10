@@ -22,11 +22,11 @@ import (
 	"strconv"
 
 	"github.com/go-openapi/strfmt"
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	parserErrors "github.com/haproxytech/client-native/v6/config-parser/errors"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
-	"github.com/haproxytech/client-native/v6/misc"
-	"github.com/haproxytech/client-native/v6/models"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	parserErrors "github.com/haproxytech/client-native/v35/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
+	"github.com/haproxytech/client-native/v35/misc"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 type StructuredDefaults interface {

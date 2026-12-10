@@ -27,9 +27,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	"github.com/haproxytech/client-native/v6/configuration/options"
-	"github.com/haproxytech/client-native/v6/runtime"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	"github.com/haproxytech/client-native/v35/configuration/options"
+	"github.com/haproxytech/client-native/v35/runtime"
 )
 
 // fakeRuntime is a non-nil runtime; calling any of its methods panics.

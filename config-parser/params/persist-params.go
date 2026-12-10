@@ -3,8 +3,8 @@ package params
 import (
 	"strings"
 
-	"github.com/haproxytech/client-native/v6/config-parser/common"
-	"github.com/haproxytech/client-native/v6/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/config-parser/common"
+	"github.com/haproxytech/client-native/v35/config-parser/errors"
 )
 
 type PersistParams interface {

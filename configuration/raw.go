@@ -23,8 +23,8 @@ import (
 	"strconv"
 	"strings"
 
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	parser_options "github.com/haproxytech/client-native/v6/config-parser/options"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	parser_options "github.com/haproxytech/client-native/v35/config-parser/options"
 )
 
 type Raw interface {

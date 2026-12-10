@@ -231,7 +231,7 @@ func insertCode(filepath, structName string, assignments []string, hasPointers b
 	importBlockStart := -1
 	miscImportExists := false
 	for i, line := range lines {
-		if strings.Contains(line, "\"github.com/haproxytech/client-native/v6/misc\"") {
+		if strings.Contains(line, "\"github.com/haproxytech/client-native/v35/misc\"") {
 			miscImportExists = true
 			break
 		}
@@ -241,7 +241,7 @@ func insertCode(filepath, structName string, assignments []string, hasPointers b
 	}
 
 	if !miscImportExists && importBlockStart != -1 && hasPointers {
-		importLine := "\t\"github.com/haproxytech/client-native/v6/misc\""
+		importLine := "\t\"github.com/haproxytech/client-native/v35/misc\""
 		lines = append(lines[:importBlockStart+1], append([]string{importLine}, lines[importBlockStart+1:]...)...)
 	}
 

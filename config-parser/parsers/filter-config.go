@@ -19,11 +19,11 @@ package parsers
 import (
 	"strings"
 
-	"github.com/haproxytech/client-native/v6/config-parser/common"
-	"github.com/haproxytech/client-native/v6/config-parser/errors"
-	filter_config "github.com/haproxytech/client-native/v6/config-parser/parsers/filterconfig"
-	"github.com/haproxytech/client-native/v6/misc"
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/config-parser/common"
+	"github.com/haproxytech/client-native/v35/config-parser/errors"
+	filter_config "github.com/haproxytech/client-native/v35/config-parser/parsers/filterconfig"
+	"github.com/haproxytech/client-native/v35/misc"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 type FilterConfig struct {

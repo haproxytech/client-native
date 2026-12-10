@@ -26,7 +26,7 @@ import (
 
 	"github.com/gofrs/flock"
 	"github.com/google/renameio/maybe"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 )
 
 // writeNamedSection writes one section by name, unless it shouldn't be serialized.

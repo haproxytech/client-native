@@ -22,8 +22,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/haproxytech/client-native/v6/models"
-	"github.com/haproxytech/client-native/v6/runtime/options"
+	"github.com/haproxytech/client-native/v35/models"
+	"github.com/haproxytech/client-native/v35/runtime/options"
 )
 
 // captureSocket is a minimal Unix-socket server that records every byte

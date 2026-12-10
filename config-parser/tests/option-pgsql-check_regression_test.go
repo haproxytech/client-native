@@ -21,7 +21,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/haproxytech/client-native/v6/config-parser/parsers"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers"
 )
 
 func TestOptionPgsqlCheckRegression(t *testing.T) {

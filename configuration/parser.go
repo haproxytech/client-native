@@ -18,7 +18,7 @@ package configuration
 import (
 	"fmt"
 
-	parser "github.com/haproxytech/client-native/v6/config-parser"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
 )
 
 type Parser interface {

@@ -19,7 +19,7 @@ package sorter
 import (
 	"sort"
 
-	parserErrors "github.com/haproxytech/client-native/v6/config-parser/errors"
+	parserErrors "github.com/haproxytech/client-native/v35/config-parser/errors"
 )
 
 type Section struct {

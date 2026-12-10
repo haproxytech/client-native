@@ -1,4 +1,4 @@
-module github.com/haproxytech/client-native/v6
+module github.com/haproxytech/client-native/v35
 
 go 1.27
 

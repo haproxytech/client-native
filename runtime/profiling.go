@@ -19,8 +19,8 @@ import (
 	"fmt"
 	"strings"
 
-	native_errors "github.com/haproxytech/client-native/v6/errors"
-	"github.com/haproxytech/client-native/v6/models"
+	native_errors "github.com/haproxytech/client-native/v35/errors"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 // profiling modes, as accepted by "set profiling tasks|memory".

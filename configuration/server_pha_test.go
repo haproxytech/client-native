@@ -20,11 +20,11 @@ import (
 	"testing"
 
 	strfmt "github.com/go-openapi/strfmt"
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	parser_options "github.com/haproxytech/client-native/v6/config-parser/options"
-	"github.com/haproxytech/client-native/v6/config-parser/params"
-	config_options "github.com/haproxytech/client-native/v6/configuration/options"
-	"github.com/haproxytech/client-native/v6/models"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	parser_options "github.com/haproxytech/client-native/v35/config-parser/options"
+	"github.com/haproxytech/client-native/v35/config-parser/params"
+	config_options "github.com/haproxytech/client-native/v35/configuration/options"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 func TestServerPhaRoundTrip(t *testing.T) {

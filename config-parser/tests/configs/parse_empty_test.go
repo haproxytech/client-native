@@ -19,7 +19,7 @@ import (
 	"strings"
 	"testing"
 
-	parser "github.com/haproxytech/client-native/v6/config-parser"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
 )
 
 func TestEmpty(t *testing.T) {

@@ -20,13 +20,13 @@ import (
 	"fmt"
 
 	"github.com/go-openapi/strfmt"
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	"github.com/haproxytech/client-native/v6/config-parser/spoe"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	"github.com/haproxytech/client-native/v35/config-parser/spoe"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 
-	conf "github.com/haproxytech/client-native/v6/configuration"
-	"github.com/haproxytech/client-native/v6/misc"
-	"github.com/haproxytech/client-native/v6/models"
+	conf "github.com/haproxytech/client-native/v35/configuration"
+	"github.com/haproxytech/client-native/v35/misc"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 // GetAgents returns configuration version and an array of

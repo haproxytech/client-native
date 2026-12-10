@@ -19,7 +19,7 @@ package actions
 import (
 	stderrors "errors"
 
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 )
 
 // http-check send-state

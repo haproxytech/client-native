@@ -23,7 +23,7 @@ package models
 import (
 	"context"
 	"encoding/json"
-	"github.com/haproxytech/client-native/v6/misc"
+	"github.com/haproxytech/client-native/v35/misc"
 
 	"github.com/go-openapi/errors"
 	"github.com/go-openapi/strfmt"

@@ -17,7 +17,7 @@ limitations under the License.
 package sorter_test
 
 import (
-	"github.com/haproxytech/client-native/v6/config-parser/sorter"
+	"github.com/haproxytech/client-native/v35/config-parser/sorter"
 )
 
 func Equal(a, b []sorter.Section) bool {

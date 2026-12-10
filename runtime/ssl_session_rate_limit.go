@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	native_errors "github.com/haproxytech/client-native/v6/errors"
+	native_errors "github.com/haproxytech/client-native/v35/errors"
 )
 
 // SetRateLimitSSLSessionGlobal sets the SSL session global rate limit

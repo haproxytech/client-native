@@ -23,7 +23,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/haproxytech/client-native/v6/runtime/options"
+	"github.com/haproxytech/client-native/v35/runtime/options"
 )
 
 const (

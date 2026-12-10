@@ -22,9 +22,9 @@ import (
 	"os/exec"
 	"testing"
 
-	client_native "github.com/haproxytech/client-native/v6"
+	client_native "github.com/haproxytech/client-native/v35"
 
-	"github.com/haproxytech/client-native/v6/e2e"
+	"github.com/haproxytech/client-native/v35/e2e"
 	"github.com/stretchr/testify/suite"
 )
 

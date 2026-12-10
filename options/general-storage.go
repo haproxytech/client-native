@@ -16,7 +16,7 @@ limitations under the License.
 
 package options
 
-import "github.com/haproxytech/client-native/v6/storage"
+import "github.com/haproxytech/client-native/v35/storage"
 
 type generalStore struct {
 	storage storage.Storage

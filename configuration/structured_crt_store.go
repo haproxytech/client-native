@@ -19,10 +19,10 @@ import (
 	"fmt"
 
 	"github.com/go-openapi/strfmt"
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	convert "github.com/haproxytech/client-native/v6/configuration/convert/v2v3"
-	"github.com/haproxytech/client-native/v6/misc"
-	"github.com/haproxytech/client-native/v6/models"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	convert "github.com/haproxytech/client-native/v35/configuration/convert/v2v3"
+	"github.com/haproxytech/client-native/v35/misc"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 type StructuredCrtStore interface {

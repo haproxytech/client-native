@@ -20,7 +20,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 func mustGetFilterSequences(t *testing.T, c Configuration, parentType, parentName string) (int64, models.FilterSequences) {

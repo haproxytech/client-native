@@ -21,10 +21,10 @@ import (
 	strfmt "github.com/go-openapi/strfmt"
 	"github.com/stretchr/testify/require"
 
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	parser_options "github.com/haproxytech/client-native/v6/config-parser/options"
-	config_options "github.com/haproxytech/client-native/v6/configuration/options"
-	"github.com/haproxytech/client-native/v6/models"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	parser_options "github.com/haproxytech/client-native/v35/config-parser/options"
+	config_options "github.com/haproxytech/client-native/v35/configuration/options"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 func parseLogForwardConfig(t *testing.T, config string) (parser.Parser, *models.LogForward) {

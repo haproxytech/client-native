@@ -20,9 +20,9 @@ import (
 	"errors"
 	"testing"
 
-	parsererrors "github.com/haproxytech/client-native/v6/config-parser/errors"
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/simple"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	parsererrors "github.com/haproxytech/client-native/v35/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/simple"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 )
 
 // A Word never parses a bare keyword, so it must not write one either: an

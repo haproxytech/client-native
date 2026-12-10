@@ -23,11 +23,11 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
-	parser "github.com/haproxytech/client-native/v6/config-parser"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
 	"github.com/stretchr/testify/require"
 
-	"github.com/haproxytech/client-native/v6/configuration"
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/configuration"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 func aclExpectation() map[string]models.Acls {

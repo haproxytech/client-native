@@ -21,10 +21,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/haproxytech/client-native/v6/config-parser/errors"
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/actions"
-	tcpActions "github.com/haproxytech/client-native/v6/config-parser/parsers/tcp/actions"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	"github.com/haproxytech/client-native/v35/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/actions"
+	tcpActions "github.com/haproxytech/client-native/v35/config-parser/parsers/tcp/actions"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 )
 
 type Session struct {

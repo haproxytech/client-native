@@ -22,7 +22,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/http"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/http"
 )
 
 func TestAfterResponseshttp(t *testing.T) {

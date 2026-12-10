@@ -20,7 +20,7 @@ import (
 	stderrors "errors"
 	"strings"
 
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 )
 
 // tcp/http-check connect

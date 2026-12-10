@@ -18,8 +18,8 @@ package configuration
 import (
 	"strconv"
 
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	"github.com/haproxytech/client-native/v6/models"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 type StructuredLoggersSection interface {

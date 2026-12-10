@@ -21,8 +21,8 @@ import (
 	"mime/multipart"
 	"time"
 
-	"github.com/haproxytech/client-native/v6/models"
-	"github.com/haproxytech/client-native/v6/runtime/options"
+	"github.com/haproxytech/client-native/v35/models"
+	"github.com/haproxytech/client-native/v35/runtime/options"
 )
 
 type Maps interface {

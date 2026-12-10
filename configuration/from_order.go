@@ -18,7 +18,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/haproxytech/client-native/v6/misc"
+	"github.com/haproxytech/client-native/v35/misc"
 )
 
 // getLocalFromTarget returns the server or default-server of this

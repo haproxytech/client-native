@@ -19,9 +19,9 @@ import (
 	"fmt"
 
 	strfmt "github.com/go-openapi/strfmt"
-	parser "github.com/haproxytech/client-native/v6/config-parser"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
 
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 type Backend interface {

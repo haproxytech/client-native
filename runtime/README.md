@@ -8,8 +8,8 @@ package main
 import (
 	"log"
 
-	"github.com/haproxytech/client-native/v6/runtime"
-	runtime_options "github.com/haproxytech/client-native/v6/runtime/options"
+	"github.com/haproxytech/client-native/v35/runtime"
+	runtime_options "github.com/haproxytech/client-native/v35/runtime/options"
 )
 
 func main() {

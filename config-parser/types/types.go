@@ -17,8 +17,8 @@ limitations under the License.
 package types
 
 import (
-	"github.com/haproxytech/client-native/v6/config-parser/common"
-	"github.com/haproxytech/client-native/v6/config-parser/params"
+	"github.com/haproxytech/client-native/v35/config-parser/common"
+	"github.com/haproxytech/client-native/v35/config-parser/params"
 )
 
 //sections:fcgi-app

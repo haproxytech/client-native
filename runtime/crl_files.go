@@ -7,8 +7,8 @@ import (
 
 	"github.com/go-openapi/strfmt"
 
-	native_errors "github.com/haproxytech/client-native/v6/errors"
-	"github.com/haproxytech/client-native/v6/models"
+	native_errors "github.com/haproxytech/client-native/v35/errors"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 // parseCrlEntries parses one or more CRL entries.

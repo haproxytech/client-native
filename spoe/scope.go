@@ -20,9 +20,9 @@ import (
 
 	"github.com/go-openapi/strfmt"
 
-	conf "github.com/haproxytech/client-native/v6/configuration"
-	"github.com/haproxytech/client-native/v6/misc"
-	"github.com/haproxytech/client-native/v6/models"
+	conf "github.com/haproxytech/client-native/v35/configuration"
+	"github.com/haproxytech/client-native/v35/misc"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 // GetScopes returns configuration version and an array of

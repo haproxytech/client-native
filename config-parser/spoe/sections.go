@@ -1,11 +1,11 @@
 package spoe
 
 import (
-	parser "github.com/haproxytech/client-native/v6/config-parser"
-	configparser "github.com/haproxytech/client-native/v6/config-parser/parsers"
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/extra"
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/simple"
-	"github.com/haproxytech/client-native/v6/config-parser/spoe/parsers"
+	parser "github.com/haproxytech/client-native/v35/config-parser"
+	configparser "github.com/haproxytech/client-native/v35/config-parser/parsers"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/extra"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/simple"
+	"github.com/haproxytech/client-native/v35/config-parser/spoe/parsers"
 )
 
 func addParser(psrs map[string]parser.ParserInterface, sequence *[]parser.Section, p parser.ParserInterface) {

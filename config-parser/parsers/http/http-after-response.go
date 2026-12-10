@@ -20,12 +20,12 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/haproxytech/client-native/v6/config-parser/common"
-	"github.com/haproxytech/client-native/v6/config-parser/errors"
-	parsersActions "github.com/haproxytech/client-native/v6/config-parser/parsers/actions"
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/http/actions"
-	httpActions "github.com/haproxytech/client-native/v6/config-parser/parsers/http/actions"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	"github.com/haproxytech/client-native/v35/config-parser/common"
+	"github.com/haproxytech/client-native/v35/config-parser/errors"
+	parsersActions "github.com/haproxytech/client-native/v35/config-parser/parsers/actions"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/http/actions"
+	httpActions "github.com/haproxytech/client-native/v35/config-parser/parsers/http/actions"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 )
 
 type AfterResponses struct {

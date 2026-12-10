@@ -13,7 +13,7 @@ import (
 	"text/template"
 
 	"github.com/go-openapi/swag/mangling"
-	"github.com/haproxytech/client-native/v6/configuration/parents"
+	"github.com/haproxytech/client-native/v35/configuration/parents"
 	"gopkg.in/yaml.v3"
 )
 

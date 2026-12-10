@@ -21,10 +21,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/haproxytech/client-native/v6/config-parser/common"
-	parsererrors "github.com/haproxytech/client-native/v6/config-parser/errors"
-	"github.com/haproxytech/client-native/v6/misc"
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/config-parser/common"
+	parsererrors "github.com/haproxytech/client-native/v35/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/misc"
+	"github.com/haproxytech/client-native/v35/models"
 )
 
 type FilterSequence struct {

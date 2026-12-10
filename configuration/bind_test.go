@@ -3,10 +3,10 @@ package configuration
 import (
 	"testing"
 
-	"github.com/haproxytech/client-native/v6/config-parser/params"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
-	"github.com/haproxytech/client-native/v6/configuration/options"
-	"github.com/haproxytech/client-native/v6/models"
+	"github.com/haproxytech/client-native/v35/config-parser/params"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
+	"github.com/haproxytech/client-native/v35/configuration/options"
+	"github.com/haproxytech/client-native/v35/models"
 
 	"github.com/stretchr/testify/require"
 )

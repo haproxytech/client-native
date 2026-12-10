@@ -16,11 +16,11 @@ limitations under the License.
 package quic
 
 import (
-	"github.com/haproxytech/client-native/v6/config-parser/common"
-	"github.com/haproxytech/client-native/v6/config-parser/errors"
-	"github.com/haproxytech/client-native/v6/config-parser/parsers/actions"
-	quic_actions "github.com/haproxytech/client-native/v6/config-parser/parsers/quic/actions"
-	"github.com/haproxytech/client-native/v6/config-parser/types"
+	"github.com/haproxytech/client-native/v35/config-parser/common"
+	"github.com/haproxytech/client-native/v35/config-parser/errors"
+	"github.com/haproxytech/client-native/v35/config-parser/parsers/actions"
+	quic_actions "github.com/haproxytech/client-native/v35/config-parser/parsers/quic/actions"
+	"github.com/haproxytech/client-native/v35/config-parser/types"
 )
 
 type Initial struct {

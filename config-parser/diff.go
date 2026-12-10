@@ -17,7 +17,7 @@ limitations under the License.
 package parser
 
 import (
-	"github.com/haproxytech/client-native/v6/config-parser/common"
+	"github.com/haproxytech/client-native/v35/config-parser/common"
 )
 
 // DiffSection reports which attributes of section (t, name) render differently
