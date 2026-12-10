@@ -76,6 +76,12 @@ gofumpt:
 	go install mvdan.cc/gofumpt@${GOFUMPT_VERSION}
 	gofumpt -l -w .
 
+# rewrites the module major in all files: make module-major V=36
+# after a cherry-pick from a branch on another major: make module-major V=35 FROM=36
+.PHONY: module-major
+module-major:
+	sh bin/set-module-major.sh $(V) $(FROM)
+
 .PHONY: go-licenses
 go-licenses:
 	go install github.com/google/go-licenses@v1.6.0
