@@ -2143,10 +2143,11 @@ func parseTuneSSLOptions(p parser.Parser) (*models.TuneSslOptions, error) {
 		options.Keylog = strOption
 	}
 
-	intPOption, err = parseTimeoutOption(p, "tune.ssl.lifetime")
+	strOption, err = parseStringOption(p, "tune.ssl.lifetime")
 	if err != nil {
 		return nil, err
 	}
+	intPOption = misc.ParseTimeoutDefaultSeconds(strOption)
 	if intPOption != nil {
 		isEmpty = false
 		options.Lifetime = intPOption
