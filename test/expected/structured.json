@@ -397,7 +397,7 @@
             "default_dh_param": 45,
             "force_private_cache": true,
             "keylog": "enabled",
-            "lifetime": 43,
+            "lifetime": 43000,
             "maxrecord": 44,
             "ocsp_update_max_delay": 48,
             "ocsp_update_min_delay": 49
