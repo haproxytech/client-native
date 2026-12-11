@@ -2516,7 +2516,11 @@ func serializeTuneOptions(p parser.Parser, options *models.GlobalTuneOptions) er
 	if err := serializeOnOffOption(p, "tune.ssl.keylog", options.SslKeylog); err != nil {
 		return err
 	}
-	if err := serializeTimeoutSizeOption(p, "tune.ssl.lifetime", options.SslLifetime); err != nil {
+	sslLifetime := ""
+	if options.SslLifetime != nil {
+		sslLifetime = strconv.FormatInt(*options.SslLifetime, 10) + "ms"
+	}
+	if err := serializeStringOption(p, "tune.ssl.lifetime", sslLifetime); err != nil {
 		return err
 	}
 	if err := serializeInt64POption(p, "tune.ssl.maxrecord", options.SslMaxrecord); err != nil {
@@ -3069,7 +3073,7 @@ func parseTuneOptions(p parser.Parser) (*models.GlobalTuneOptions, error) { //no
 	if err != nil {
 		return nil, err
 	}
-	options.SslLifetime = misc.ParseTimeout(strOption)
+	options.SslLifetime = misc.ParseTimeoutDefaultSeconds(strOption)
 
 	intPOption, err = parseInt64POption(p, "tune.ssl.maxrecord")
 	if err != nil {

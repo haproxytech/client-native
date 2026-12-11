@@ -426,8 +426,8 @@ func TestGetGlobal(t *testing.T) {
 	if global.TuneOptions.SslKeylog != "enabled" {
 		t.Errorf("SslKeylog is %v, expected enabled", global.TuneOptions.SslKeylog)
 	}
-	if *global.TuneOptions.SslLifetime != 43 {
-		t.Errorf("SslLifetime is %v, expected 43", global.TuneOptions.SslLifetime)
+	if *global.TuneOptions.SslLifetime != 43000 {
+		t.Errorf("SslLifetime is %v, expected 43000", global.TuneOptions.SslLifetime)
 	}
 	if *global.TuneOptions.SslMaxrecord != 44 {
 		t.Errorf("SslMaxrecord is %v, expected 44", global.TuneOptions.SslMaxrecord)
