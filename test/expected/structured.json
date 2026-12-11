@@ -516,7 +516,7 @@
             "keylog": "enabled",
             "keyupdate_rate_limit": 50,
             "ktls_unsafe": true,
-            "lifetime": 43,
+            "lifetime": 43000,
             "maxrecord": 44,
             "ocsp_update_max_delay": 48,
             "ocsp_update_min_delay": 49
