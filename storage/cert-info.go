@@ -16,6 +16,7 @@
 package storage
 
 import (
+	"crypto/ecdsa"
 	"crypto/sha1" //nolint:gosec
 	"crypto/sha256"
 	"crypto/x509"
@@ -30,6 +31,7 @@ import (
 
 // Information about stored certificates to be returned by the API.
 type CertificatesInfo struct {
+	KeyInventory            *CertificateKeyInventory `json:"-"`
 	NotAfter, NotBefore     *time.Time
 	DNS, IPs, Issuers       string
 	AuthorityKeyID          string
@@ -40,6 +42,53 @@ type CertificatesInfo struct {
 	Sha256FingerPrint       string
 	Subject                 string
 	SubjectAlternativeNames string
+}
+
+// CertificatePublicKey describes the subject key, not the issuer's signature.
+// The curve name and parameter OID are set only for recognized EC curves.
+type CertificatePublicKey struct {
+	PublicKeyAlgorithm string
+	PublicKeyCurve     string
+	PublicKeyCurveOID  string
+}
+
+// BundledCACertificate describes a CA supplied in the PEM bundle.
+type BundledCACertificate struct {
+	CertificatePublicKey
+
+	Subject            string
+	Sha256FingerPrint  string
+	SignatureAlgorithm string
+}
+
+// CertificateKeyInventory describes the selected end entity and distinct CAs
+// in PEM order. The CA list is not a verified chain. Without an end entity
+// the embedded public-key fields are empty.
+type CertificateKeyInventory struct {
+	CertificatePublicKey
+
+	BundledCACertificates []BundledCACertificate
+}
+
+func certificatePublicKey(cert *x509.Certificate) CertificatePublicKey {
+	key := CertificatePublicKey{PublicKeyAlgorithm: cert.PublicKeyAlgorithm.String()}
+	if ec, ok := cert.PublicKey.(*ecdsa.PublicKey); ok {
+		name := ec.Curve.Params().Name
+		switch name {
+		case "P-224":
+			key.PublicKeyCurveOID = "1.3.132.0.33"
+		case "P-256":
+			key.PublicKeyCurveOID = "1.2.840.10045.3.1.7"
+		case "P-384":
+			key.PublicKeyCurveOID = "1.3.132.0.34"
+		case "P-521":
+			key.PublicKeyCurveOID = "1.3.132.0.35"
+		}
+		if key.PublicKeyCurveOID != "" {
+			key.PublicKeyCurve = name
+		}
+	}
+	return key
 }
 
 // Private struct to store unique info about multiple certificates.
@@ -98,7 +147,29 @@ func ParseCertificatesInfo(bundle []byte) (*CertificatesInfo, error) {
 		ci.SubjectAlternativeNames = crt.DNSNames
 	}
 
-	return ci.toCertificatesInfo(), nil
+	info := ci.toCertificatesInfo()
+	info.KeyInventory = &CertificateKeyInventory{BundledCACertificates: []BundledCACertificate{}}
+	if crt != nil && !crt.IsCA {
+		info.KeyInventory.CertificatePublicKey = certificatePublicKey(crt)
+	}
+	seen := make(map[[sha256.Size]byte]bool)
+	for _, cert := range ci.Certs {
+		if !cert.IsCA {
+			continue
+		}
+		sum := sha256.Sum256(cert.Raw)
+		if seen[sum] {
+			continue
+		}
+		seen[sum] = true
+		info.KeyInventory.BundledCACertificates = append(info.KeyInventory.BundledCACertificates, BundledCACertificate{
+			CertificatePublicKey: certificatePublicKey(cert),
+			Subject:              cert.Subject.String(),
+			Sha256FingerPrint:    formatFingerprint(sum[:]),
+			SignatureAlgorithm:   cert.SignatureAlgorithm.String(),
+		})
+	}
+	return info, nil
 }
 
 // This function is called for each certificate found in a PEM file.
