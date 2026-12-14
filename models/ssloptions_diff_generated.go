@@ -124,6 +124,9 @@ func (rec SslOptions) Diff(obj SslOptions, opts ...eqdiff.GoMethodGenOptions) ma
 	if rec.SkipSelfIssuedCa != obj.SkipSelfIssuedCa {
 		diff["SkipSelfIssuedCa"] = []interface{}{rec.SkipSelfIssuedCa, obj.SkipSelfIssuedCa}
 	}
+	if rec.WorkaroundBogusKeylogfile != obj.WorkaroundBogusKeylogfile {
+		diff["WorkaroundBogusKeylogfile"] = []interface{}{rec.WorkaroundBogusKeylogfile, obj.WorkaroundBogusKeylogfile}
+	}
 	return diff
 }
 

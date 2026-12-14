@@ -52,7 +52,8 @@ func (rec SslOptions) Equal(obj SslOptions, opts ...eqdiff.GoMethodGenOptions) b
 		rec.ProviderPath == obj.ProviderPath &&
 		EqualPointerInt64(rec.SecurityLevel, obj.SecurityLevel, opts...) &&
 		rec.ServerVerify == obj.ServerVerify &&
-		rec.SkipSelfIssuedCa == obj.SkipSelfIssuedCa
+		rec.SkipSelfIssuedCa == obj.SkipSelfIssuedCa &&
+		rec.WorkaroundBogusKeylogfile == obj.WorkaroundBogusKeylogfile
 }
 
 func EqualPointerSslEngine(x, y *SslEngine, opts ...eqdiff.GoMethodGenOptions) bool {

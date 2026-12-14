@@ -947,6 +947,15 @@ func parseSSLOptions(p parser.Parser) (*models.SslOptions, error) { //nolint:goc
 		options.SecurityLevel = sslSecurityLevel
 	}
 
+	bogusKeylogfile, err := parseOnOffOption(p, "ssl-workaround-bogus-keylogfile")
+	if err != nil {
+		return nil, err
+	}
+	if bogusKeylogfile != "" {
+		isEmpty = false
+		options.WorkaroundBogusKeylogfile = bogusKeylogfile
+	}
+
 	if isEmpty {
 		return nil, nil //nolint:nilnil
 	}
@@ -3472,7 +3481,11 @@ func serializeSSLOptions(p parser.Parser, options *models.SslOptions) error { //
 		return err
 	}
 
-	return serializeInt64POption(p, "ssl-security-level", options.SecurityLevel)
+	if err := serializeInt64POption(p, "ssl-security-level", options.SecurityLevel); err != nil {
+		return err
+	}
+
+	return serializeOnOffOption(p, "ssl-workaround-bogus-keylogfile", options.WorkaroundBogusKeylogfile)
 }
 
 func serializePerformanceOptions(p parser.Parser, options *models.PerformanceOptions, configOptions *options.ConfigurationOptions) error {

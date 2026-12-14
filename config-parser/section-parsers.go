@@ -521,6 +521,7 @@ func (p *configParser) getGlobalParser() *Parsers { //nolint: maintidx
 	addParser(parser, &sequence, &simple.Enabled{Name: "expose-experimental-directives"})
 	// experimental, has to follow expose-experimental-directives
 	addParser(parser, &sequence, &simple.Word{Name: "tune.fd.tables"})
+	addParser(parser, &sequence, &simple.OnOff{Name: "ssl-workaround-bogus-keylogfile"})
 	addParser(parser, &sequence, &simple.String{Name: "grace"})
 	addParser(parser, &sequence, &simple.Enabled{Name: "insecure-fork-wanted"})
 	addParser(parser, &sequence, &simple.Enabled{Name: "insecure-setuid-wanted"})

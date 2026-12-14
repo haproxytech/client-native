@@ -1580,6 +1580,13 @@ definitions:
       skip_self_issued_ca:
         type: boolean
         x-display-name: Self issued CA, aka x509 root CA
+      workaround_bogus_keylogfile:
+        description: Keeps the SSLKEYLOGFILE environment variable, which HAProxy otherwise unsets at startup, so that the SSL library writes the TLS secrets to that file on every handshake. Discouraged, prefer keylog in tune_ssl_options. The keyword is experimental and needs expose_experimental_directives
+        enum:
+          - enabled
+          - disabled
+        type: string
+        x-display-name: SSL Workaround Bogus Keylogfile
     type: object
   tune_options:
     properties:

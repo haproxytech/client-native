@@ -87,7 +87,8 @@
             "maxsslconn": 7,
             "maxsslrate": 8,
             "security_level": 3,
-            "passphrase_cmd": "test.sh -haproxy"
+            "passphrase_cmd": "test.sh -haproxy",
+            "workaround_bogus_keylogfile": "enabled"
         },
         "environment_options": {
             "presetenv": [

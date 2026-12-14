@@ -138,6 +138,11 @@ type SslOptions struct {
 
 	// skip self issued ca
 	SkipSelfIssuedCa bool `json:"skip_self_issued_ca,omitempty"`
+
+	// Keeps the SSLKEYLOGFILE environment variable, which HAProxy otherwise unsets at startup, so that the SSL library writes the TLS secrets to that file on every handshake. Discouraged, prefer keylog in tune_ssl_options. The keyword is experimental and needs expose_experimental_directives
+	// Enum: ["enabled","disabled"]
+	// +kubebuilder:validation:Enum="enabled";"disabled";
+	WorkaroundBogusKeylogfile string `json:"workaround_bogus_keylogfile,omitempty"`
 }
 
 // Validate validates this ssl options
@@ -161,6 +166,10 @@ func (m *SslOptions) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateServerVerify(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateWorkaroundBogusKeylogfile(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -332,6 +341,48 @@ func (m *SslOptions) validateServerVerify(formats strfmt.Registry) error {
 
 	// value enum
 	if err := m.validateServerVerifyEnum("server_verify", "body", m.ServerVerify); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var sslOptionsTypeWorkaroundBogusKeylogfilePropEnum []interface{}
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["enabled","disabled"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		sslOptionsTypeWorkaroundBogusKeylogfilePropEnum = append(sslOptionsTypeWorkaroundBogusKeylogfilePropEnum, v)
+	}
+}
+
+const (
+
+	// SslOptionsWorkaroundBogusKeylogfileEnabled captures enum value "enabled"
+	SslOptionsWorkaroundBogusKeylogfileEnabled string = "enabled"
+
+	// SslOptionsWorkaroundBogusKeylogfileDisabled captures enum value "disabled"
+	SslOptionsWorkaroundBogusKeylogfileDisabled string = "disabled"
+)
+
+// prop value enum
+func (m *SslOptions) validateWorkaroundBogusKeylogfileEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, sslOptionsTypeWorkaroundBogusKeylogfilePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *SslOptions) validateWorkaroundBogusKeylogfile(formats strfmt.Registry) error {
+	if swag.IsZero(m.WorkaroundBogusKeylogfile) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := m.validateWorkaroundBogusKeylogfileEnum("workaround_bogus_keylogfile", "body", m.WorkaroundBogusKeylogfile); err != nil {
 		return err
 	}
 

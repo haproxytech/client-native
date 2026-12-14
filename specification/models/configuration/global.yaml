@@ -1393,6 +1393,14 @@ ssl_options:
       type: string
       enum: [none, required]
       x-display-name: Verify server certificates
+    workaround_bogus_keylogfile:
+      type: string
+      enum: [enabled, disabled]
+      x-display-name: SSL Workaround Bogus Keylogfile
+      description: >-
+        Keeps the SSLKEYLOGFILE environment variable, which HAProxy otherwise unsets at startup, so that
+        the SSL library writes the TLS secrets to that file on every handshake. Discouraged, prefer keylog
+        in tune_ssl_options. The keyword is experimental and needs expose_experimental_directives
     engines:
       type: array
       x-omitempty: true

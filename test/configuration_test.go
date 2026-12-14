@@ -218,6 +218,7 @@ global
   expose-deprecated-directives
   expose-experimental-directives
   tune.fd.tables per-thread-group
+  ssl-workaround-bogus-keylogfile on
   force-cfg-parser-pause 1s
   insecure-fork-wanted
   insecure-setuid-wanted

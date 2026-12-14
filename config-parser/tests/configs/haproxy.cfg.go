@@ -80,6 +80,8 @@ global
   ssl-load-extra-del-ext
   log 127.0.0.1:514 local0 notice
   no-memory-trimming
+  expose-experimental-directives
+  ssl-workaround-bogus-keylogfile on
   acceptable-http-request-violations none
   acceptable-http-request-violations +non-ascii-in-url
   acceptable-http-response-violations all,-nul-in-header-value
