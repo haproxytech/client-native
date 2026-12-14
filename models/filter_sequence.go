@@ -34,7 +34,7 @@ import (
 // FilterSequence Filter Sequence
 //
 // Ordered filter sequence rule line
-// Example: {"rules":[{"direction":"before","instance":"trace/A","target":"trace/B"}],"side":"request"}
+// Example: {"rules":[{"direction":"before","instance":{"class":"trace","id":"A"},"target":{"class":"trace","id":"B"}}],"side":"request"}
 //
 // swagger:model filter_sequence
 type FilterSequence struct {

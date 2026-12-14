@@ -190,7 +190,6 @@ definitions:
         type: object
     type: object
   bind_params:
-    additionalProperties: false
     properties:
       accept_netscaler_cip:
         type: integer
@@ -5326,8 +5325,7 @@ definitions:
   bind:
     allOf:
       - $ref: '#/definitions/bind_params'
-      - additionalProperties: false
-        properties:
+      - properties:
           address:
             example: 127.0.0.1
             pattern: ^[^\s]+$
@@ -5355,6 +5353,11 @@ definitions:
           - name
         type: object
     description: HAProxy frontend bind configuration
+    example:
+      address: 10.1.1.1
+      name: www
+      port: 8080
+      port-range-end: 8081
     title: Bind
   binds:
     title: Binds
@@ -5363,7 +5366,6 @@ definitions:
     items:
       $ref: '#/definitions/bind'
   server:
-    additionalProperties: false
     allOf:
       - $ref: '#/definitions/server_params'
       - properties:
@@ -5403,7 +5405,6 @@ definitions:
     items:
       $ref: '#/definitions/server'
   server_template:
-    additionalProperties: false
     allOf:
       - $ref: '#/definitions/server_params'
       - properties:
@@ -5505,7 +5506,6 @@ definitions:
       cond_test: '{ src 192.168.0.0/16 }'
       hdr_format: '%T'
       hdr_name: X-Haproxy-Current-Date
-      index: 0
       type: add-header
     properties:
       acl_file:
@@ -6299,7 +6299,6 @@ definitions:
       cond_test: '{ src 192.168.0.0/16 }'
       hdr_format: '%T'
       hdr_name: X-Haproxy-Current-Date
-      index: 0
       type: add-header
     properties:
       acl_file:
@@ -7242,7 +7241,6 @@ definitions:
     additionalProperties: false
     description: HAProxy HTTP error rule configuration (corresponds to http-error directives)
     example:
-      index: 0
       status: 425
       type: status
     properties:
@@ -7625,7 +7623,6 @@ definitions:
     example:
       cond: if
       cond_test: '{ src 192.168.0.0/16 }'
-      index: 0
       type: connection
     properties:
       action:
@@ -8195,7 +8192,6 @@ definitions:
     example:
       cond: if
       cond_test: '{ src 192.168.0.0/16 }'
-      index: 0
       type: content
     properties:
       action:
@@ -8859,7 +8855,6 @@ definitions:
     example:
       cond: if
       cond_test: '{ req.ssl_sni -i www.example.com }'
-      index: 0
       name: test_backend
     properties:
       cond:
@@ -9413,8 +9408,12 @@ definitions:
     example:
       rules:
         - direction: before
-          instance: trace/A
-          target: trace/B
+          instance:
+            class: trace
+            id: A
+          target:
+            class: trace
+            id: B
       side: request
     properties:
       metadata:
@@ -12075,7 +12074,6 @@ definitions:
     type: object
     x-display-name: Forwarded
   default_server:
-    additionalProperties: false
     allOf:
       - $ref: '#/definitions/server_params'
       - properties:

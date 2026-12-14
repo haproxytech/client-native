@@ -34,7 +34,7 @@ import (
 // HTTPResponseRule HTTP Response Rule
 //
 // HAProxy HTTP response rule configuration (corresponds to http-response directives)
-// Example: {"cond":"unless","cond_test":"{ src 192.168.0.0/16 }","hdr_format":"%T","hdr_name":"X-Haproxy-Current-Date","index":0,"type":"add-header"}
+// Example: {"cond":"unless","cond_test":"{ src 192.168.0.0/16 }","hdr_format":"%T","hdr_name":"X-Haproxy-Current-Date","type":"add-header"}
 //
 // swagger:model http_response_rule
 type HTTPResponseRule struct {

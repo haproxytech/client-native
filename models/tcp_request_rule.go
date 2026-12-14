@@ -34,7 +34,7 @@ import (
 // TCPRequestRule TCP Request Rule
 //
 // HAProxy TCP Request Rule configuration (corresponds to tcp-request)
-// Example: {"cond":"if","cond_test":"{ src 192.168.0.0/16 }","index":0,"type":"connection"}
+// Example: {"cond":"if","cond_test":"{ src 192.168.0.0/16 }","type":"connection"}
 //
 // swagger:model tcp_request_rule
 type TCPRequestRule struct {

@@ -299,7 +299,6 @@ tcp_response_rule:
         type: object
   additionalProperties: false
   example:
-    index: 0
     type: content
     cond: if
     cond_test: "{ src 192.168.0.0/16 }"

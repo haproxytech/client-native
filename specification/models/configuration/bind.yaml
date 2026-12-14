@@ -31,7 +31,11 @@ bind:
         metadata:
           additionalProperties:
             type: object
-      additionalProperties: false
+  example:
+    name: www
+    address: 10.1.1.1
+    port: 8080
+    port-range-end: 8081
 default_bind:
   title: Default Bind
   description: HAProxy default bind configuration

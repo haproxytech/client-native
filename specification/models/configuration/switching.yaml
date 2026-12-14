@@ -33,7 +33,6 @@ backend_switching_rule:
         type: object
   additionalProperties: false
   example:
-    index: 0
     name: test_backend
     cond: if
     cond_test: "{ req.ssl_sni -i www.example.com }"

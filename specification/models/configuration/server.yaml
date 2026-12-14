@@ -28,7 +28,6 @@ server:
         metadata:
           additionalProperties:
             type: object
-  additionalProperties: false
   example:
     name: www
     address: 10.1.1.1
@@ -65,7 +64,6 @@ server_template:
         metadata:
           additionalProperties:
             type: object
-  additionalProperties: false
   example:
     prefix: srv
     num_or_range: 1-3
@@ -84,6 +82,5 @@ default_server:
         metadata:
           additionalProperties:
             type: object
-  additionalProperties: false
   example:
     name: www

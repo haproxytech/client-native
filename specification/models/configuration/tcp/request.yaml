@@ -465,7 +465,6 @@ tcp_request_rule:
         type: object
   additionalProperties: false
   example:
-    index: 0
     type: connection
     cond: if
     cond_test: "{ src 192.168.0.0/16 }"

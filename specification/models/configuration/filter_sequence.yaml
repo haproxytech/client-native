@@ -26,9 +26,13 @@ filter_sequence:
   example:
     side: request
     rules:
-      - instance: trace/A
+      - instance:
+          class: trace
+          id: A
         direction: before
-        target: trace/B
+        target:
+          class: trace
+          id: B
 filter_sequence_rule:
   type: object
   required:

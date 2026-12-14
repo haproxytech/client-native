@@ -31,7 +31,8 @@ import (
 
 // Bind Bind
 //
-// # HAProxy frontend bind configuration
+// HAProxy frontend bind configuration
+// Example: {"address":"10.1.1.1","name":"www","port":8080,"port-range-end":8081}
 //
 // swagger:model bind
 type Bind struct {

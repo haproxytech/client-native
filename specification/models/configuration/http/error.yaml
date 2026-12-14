@@ -53,6 +53,5 @@ http_error_rule:
         type: object
   additionalProperties: false
   example:
-    index: 0
     type: status
     status: 425

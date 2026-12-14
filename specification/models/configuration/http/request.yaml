@@ -681,7 +681,6 @@ http_request_rule:
         type: object
   additionalProperties: false
   example:
-    index: 0
     type: add-header
     hdr_name: X-Haproxy-Current-Date
     hdr_format: "%T"

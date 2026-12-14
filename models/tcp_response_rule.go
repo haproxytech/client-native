@@ -34,7 +34,7 @@ import (
 // TCPResponseRule TCP Response Rule
 //
 // HAProxy TCP Response Rule configuration (corresponds to tcp-response)
-// Example: {"cond":"if","cond_test":"{ src 192.168.0.0/16 }","index":0,"type":"content"}
+// Example: {"cond":"if","cond_test":"{ src 192.168.0.0/16 }","type":"content"}
 //
 // swagger:model tcp_response_rule
 type TCPResponseRule struct {
