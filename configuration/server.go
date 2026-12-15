@@ -235,7 +235,7 @@ func ParseServers(parentType string, parentName string, p parser.Parser) (models
 }
 
 // ParseAddress splits an HAProxy address into its host part and its optional
-// port. The returned host is never bracketed.
+// port.
 //
 // Deprecated: use common.ParseAddress from config-parser/common.
 func ParseAddress(address string) (string, *int64) {
