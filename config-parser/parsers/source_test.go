@@ -61,6 +61,18 @@ func TestSourceRoundTrip(t *testing.T) {
 			want: "source quic6@[::1]:443",
 		},
 		{
+			line: "source tcp6@[::1]:80",
+			want: "source tcp6@[::1]:80",
+		},
+		{
+			line: "source stream+ipv6@[::1]",
+			want: "source stream+ipv6@[::1]",
+		},
+		{
+			line: `source "[${ip6-::1}]:8000"`,
+			want: `source "[${ip6-::1}]:8000"`,
+		},
+		{
 			// HAProxy expands the variable to a bare IPv6 address, which is
 			// only valid inside the brackets.
 			line: `source ["$ip6"]`,
