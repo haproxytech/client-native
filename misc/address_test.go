@@ -79,3 +79,28 @@ func TestParseBindAddress(t *testing.T) {
 		})
 	}
 }
+
+func TestSanitizeIPv6Address(t *testing.T) {
+	tests := map[string]string{
+		"10.0.0.1":           "10.0.0.1",
+		"example.com":        "example.com",
+		"::1":                "[::1]",
+		"[::1]":              "[::1]",
+		"ipv4@10.0.0.1":      "ipv4@10.0.0.1",
+		"ipv6@::1":           "ipv6@[::1]",
+		"ipv6@[::1]":         "ipv6@[::1]",
+		"ipv6@example.com":   "ipv6@[example.com]",
+		"tcp6@::1":           "tcp6@[::1]",
+		"tcp6@[::1]":         "tcp6@[::1]",
+		"mptcp6@::1":         "mptcp6@[::1]",
+		"stream+ipv6@::1":    "stream+ipv6@[::1]",
+		"unix@/run/h.sock":   "unix@/run/h.sock",
+		`"$ip"`:              `"$ip"`,
+		`"[${ip-::1}]:8000"`: `"[${ip-::1}]:8000"`,
+	}
+	for addr, want := range tests {
+		if got := SanitizeIPv6Address(addr); got != want {
+			t.Errorf("SanitizeIPv6Address(%q) = %q, want %q", addr, got, want)
+		}
+	}
+}
