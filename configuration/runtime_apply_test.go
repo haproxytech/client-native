@@ -97,6 +97,16 @@ func (l *stepLog) itemOp(op string) func(string, item) ([]step, bool) {
 	}
 }
 
+func (l *stepLog) itemsOp(op string) func(string, []item) ([]step, bool) {
+	return func(_ string, its []item) ([]step, bool) {
+		steps := make([]step, 0, len(its))
+		for _, it := range its {
+			steps = append(steps, l.step(op+" "+it.name))
+		}
+		return steps, true
+	}
+}
+
 func testRuntimeRegistry(t *testing.T, l *stepLog) runtimeRegistry {
 	t.Helper()
 	return runtimeRegistry{
@@ -112,7 +122,7 @@ func testRuntimeRegistry(t *testing.T, l *stepLog) runtimeRegistry {
 			"server": {object: &objectSpec{
 				items:  testServerItems,
 				fields: map[string]itemApplier{"weight": l.itemField("weight"), "check": l.itemField("check")},
-				add:    l.itemOp("add"),
+				add:    l.itemsOp("add"),
 				del:    l.itemOp("del"),
 			}},
 		},

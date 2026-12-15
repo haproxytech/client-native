@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -36,11 +37,17 @@ import (
 var errRecorded = errors.New("recorded runtime failure")
 
 // recordingRuntime records one line per runtime call; a call whose line
-// starts with failOn returns an error.
+// starts with failOn returns an error. GetServersState answers for the
+// servers AddServer created, the way HAProxy does for the keywords sent.
 type recordingRuntime struct {
 	runtime.Runtime
 	calls  []string
 	failOn string
+	added  map[string][][2]string // backend -> name and attributes of each added server
+	// origin is what the from origin of an added server configures:
+	// "backend/server" -> srv_check_state and srv_agent_state bits.
+	origin  map[string][2]int64
+	noState bool // GetServersState returns no server
 }
 
 func (r *recordingRuntime) record(format string, args ...any) error {
@@ -65,7 +72,37 @@ func (r *recordingRuntime) UnpublishBackend(name string) error {
 }
 
 func (r *recordingRuntime) AddServer(backend, name, attributes string) error {
+	if r.added == nil {
+		r.added = map[string][][2]string{}
+	}
+	r.added[backend] = append(r.added[backend], [2]string{name, attributes})
 	return r.record("AddServer %s %s %s", backend, name, attributes)
+}
+
+func (r *recordingRuntime) GetServersState(backend string) (models.RuntimeServers, error) {
+	if err := r.record("GetServersState %s", backend); err != nil {
+		return nil, err
+	}
+	states := models.RuntimeServers{}
+	if r.noState {
+		return states, nil
+	}
+	for _, srv := range r.added[backend] {
+		bits := r.origin[backend+"/"+srv[0]]
+		check, agent := bits[0], bits[1]
+		words := strings.Fields(srv[1])
+		if slices.Contains(words, "check") {
+			check |= checkConfigured
+		}
+		if slices.Contains(words, "agent-check") {
+			agent |= checkConfigured
+		}
+		if slices.Contains(words, "disabled") {
+			check |= checkPaused
+		}
+		states = append(states, &models.RuntimeServer{Name: srv[0], CheckState: &check, AgentState: &agent})
+	}
+	return states, nil
 }
 
 func (r *recordingRuntime) DeleteServer(backend, name string) error {
@@ -158,11 +195,16 @@ func registryCalls(t *testing.T, oldCfg, newCfg string) []string {
 // parserCalls is registryCalls on parsers.
 func parserCalls(t *testing.T, oldP, newP parser.Parser) []string {
 	t.Helper()
+	return runtimeCalls(t, oldP, newP, &recordingRuntime{})
+}
+
+// runtimeCalls is parserCalls on rt.
+func runtimeCalls(t *testing.T, oldP, newP parser.Parser, rt *recordingRuntime) []string {
+	t.Helper()
 	steps, ok := runtimeSteps(registry, oldP, newP, nil)
 	if !ok {
 		return nil
 	}
-	rt := &recordingRuntime{}
 	for _, s := range steps {
 		require.NoError(t, s(rt))
 	}
@@ -198,8 +240,13 @@ func TestRuntimeRegistry(t *testing.T) {
 	dsMaxconn := r("backend be from d\n", "backend be from d\n  default-server maxconn 20\n")
 	unpublished := r("backend be from d\n", "backend be from d\n  be-unpublished\n")
 	del := []string{
-		"SetServerState be s2 maint", "ShutdownSessionsServer be s2",
+		"DisableAgentCheck be s2", "SetServerState be s2 maint", "ShutdownSessionsServer be s2",
 		"WaitServerRemovable be s2 500ms", "DeleteServer be s2",
+	}
+	ready := "SetServerState be s3 ready"
+	// add is what adding s3 with attrs calls: the add, the read-back, then after.
+	add := func(attrs string, after ...string) []string {
+		return append([]string{"AddServer be s3 " + attrs, "GetServersState be"}, after...)
 	}
 	tests := []struct {
 		name, old, cur string
@@ -208,12 +255,12 @@ func TestRuntimeRegistry(t *testing.T) {
 		{"no change", registryBase, registryBase, []string{}},
 		{"weight changed", registryBase, r(s1, "server s1 10.0.0.1:80 weight 20"), []string{"SetServerWeight be s1 20"}},
 		{
-			"weight removed inherits default-server",
+			"weight removed with default-server",
 			r("backend be from d\n", "backend be from d\n  default-server weight 5\n"),
 			rep(r("backend be from d\n", "backend be from d\n  default-server weight 5\n"), s1, "server s1 10.0.0.1:80"),
-			[]string{"SetServerWeight be s1 5"},
+			reloads,
 		},
-		{"weight removed nothing inherited", registryBase, r(s1, "server s1 10.0.0.1:80"), reloads},
+		{"weight removed", registryBase, r(s1, "server s1 10.0.0.1:80"), reloads},
 		{"address changed", registryBase, r(s1, "server s1 10.0.0.9:80 weight 10"), []string{"SetServerAddr be s1 10.0.0.9 80"}},
 		{"port changed", registryBase, r(s1, "server s1 10.0.0.1:81 weight 10"), []string{"SetServerAddr be s1 10.0.0.1 81"}},
 		{"host name", registryBase, r(s1, "server s1 example.com:80 weight 10"), reloads},
@@ -234,7 +281,7 @@ func TestRuntimeRegistry(t *testing.T) {
 		{"server maxconn changed", withS2(s2 + " maxconn 10"), withS2(s2 + " maxconn 50"), []string{"SetServerMaxconn be s2 50"}},
 		{"server maxconn added", registryBase, withS2(s2 + " maxconn 10"), []string{"SetServerMaxconn be s2 10"}},
 		{"server maxconn removed", withS2(s2 + " maxconn 10"), registryBase, reloads},
-		{"server maxconn removed inherits default-server", rep(dsMaxconn, s2, s2+" maxconn 10"), dsMaxconn, []string{"SetServerMaxconn be s2 20"}},
+		{"server maxconn removed with default-server", rep(dsMaxconn, s2, s2+" maxconn 10"), dsMaxconn, reloads},
 		{"server agent-port", withS2(s2 + " agent-port 5000"), withS2(s2 + " agent-port 5001"), []string{"SetServerAgentPort be s2 5001"}},
 		{"server check addr", withS2(s2 + " check addr 10.0.0.5"), withS2(s2 + " check addr 10.0.0.6"), []string{"SetServerCheckAddr be s2 10.0.0.6 0"}},
 		{"server check addr host name", withS2(s2 + " check addr 10.0.0.5"), withS2(s2 + " check addr example.com"), reloads},
@@ -245,14 +292,14 @@ func TestRuntimeRegistry(t *testing.T) {
 			"server from kept, weight changed",
 			withS2(s2 + " from srv:s1"),
 			withS2("server s2 10.0.0.2:80 from srv:s1 weight 3"),
-			reloads,
+			[]string{"SetServerWeight be s2 3"},
 		},
-		{"add server with from", registryBase, registryBase + "  server s3 10.0.0.3:80 from srv:s1\n", reloads},
+		{"add server with from", registryBase, registryBase + "  server s3 10.0.0.3:80 from srv:s1\n", add("10.0.0.3:80 from srv:s1", ready)},
 		{
 			"weight changed, another section copies the server",
 			registryBase + "\nbackend b2 from d\n  server y 10.0.0.2:80 from srv:be/s1\n",
 			r(s1, "server s1 10.0.0.1:80 weight 20") + "\nbackend b2 from d\n  server y 10.0.0.2:80 from srv:be/s1\n",
-			reloads,
+			[]string{"SetServerWeight be s1 20"},
 		},
 		{
 			"weight changed, another section copies the default-server",
@@ -260,54 +307,51 @@ func TestRuntimeRegistry(t *testing.T) {
 			r(s1, "server s1 10.0.0.1:80 weight 20") + "\nbackend b2 from d\n  server y 10.0.0.2:80 from be:be\n",
 			[]string{"SetServerWeight be s1 20"},
 		},
-		{"delete server with from", withS2(s2 + " from srv:s1"), r(s2+"\n", ""), reloads},
+		{"delete server with from", withS2(s2 + " from srv:s1"), r(s2+"\n", ""), del},
 		{
-			"add server inherits default-server from",
-			r("backend be from d\n", "backend be from d\n  default-server from none weight 5\n"),
-			r("backend be from d\n", "backend be from d\n  default-server from none weight 5\n") + "  server s3 10.0.0.3:80\n",
-			reloads,
-		},
-		{
-			"add server skips named default-server",
+			"add server, default-servers are not merged",
 			r("backend be from d\n", "backend be from d\n  default-server weight 5\n  default-server name pool weight 7\n"),
 			r("backend be from d\n", "backend be from d\n  default-server weight 5\n  default-server name pool weight 7\n") + "  server s3 10.0.0.3:80\n",
-			[]string{"AddServer be s3 10.0.0.3:80 weight 5", "SetServerState be s3 ready"},
+			add("10.0.0.3:80 from be:", ready),
 		},
-		{"add plain", registryBase, registryBase + "  server s3 10.0.0.3:80\n", []string{"AddServer be s3 10.0.0.3:80", "SetServerState be s3 ready"}},
+		{"add plain", registryBase, registryBase + "  server s3 10.0.0.3:80\n", add("10.0.0.3:80 from be:", ready)},
 		{
 			"add with check", registryBase, registryBase + "  server s3 10.0.0.3:80 check\n",
-			[]string{"AddServer be s3 10.0.0.3:80 check", "EnableServerHealth be s3", "SetServerState be s3 ready"},
+			add("10.0.0.3:80 from be: check", "EnableServerHealth be s3", ready),
 		},
 		{
 			"add with agent-check", registryBase, registryBase + "  server s3 10.0.0.3:80 agent-check agent-port 5000\n",
-			[]string{"AddServer be s3 10.0.0.3:80 agent-check agent-port 5000", "EnableAgentCheck be s3", "SetServerState be s3 ready"},
+			add("10.0.0.3:80 from be: agent-check agent-port 5000", "EnableAgentCheck be s3", ready),
 		},
-		{"add disabled", registryBase, registryBase + "  server s3 10.0.0.3:80 disabled\n", []string{"AddServer be s3 10.0.0.3:80 disabled"}},
+		{"add disabled", registryBase, registryBase + "  server s3 10.0.0.3:80 disabled\n", add("10.0.0.3:80 from be: disabled")},
 		{
 			"add resolve options without resolvers", registryBase,
 			registryBase + "  server s3 10.0.0.3:80 check resolve-net 10.0.0.0/8 resolve-opts allow-dup-ip,ignore-weight weight 80\n",
-			[]string{"AddServer be s3 10.0.0.3:80 check weight 80", "EnableServerHealth be s3", "SetServerState be s3 ready"},
+			add("10.0.0.3:80 from be: check weight 80", "EnableServerHealth be s3", ready),
 		},
 		{
 			"add resolve options with resolvers", registryBase,
 			registryBase + "  server s3 10.0.0.3:80 resolvers mydns resolve-opts allow-dup-ip resolve-prefer ipv4\n",
-			[]string{"AddServer be s3 10.0.0.3:80 resolvers mydns resolve-opts allow-dup-ip resolve-prefer ipv4", "SetServerState be s3 ready"},
+			add("10.0.0.3:80 from be: resolvers mydns resolve-opts allow-dup-ip resolve-prefer ipv4", ready),
+		},
+		{
+			"add two, one read-back", registryBase, registryBase + "  server s3 10.0.0.3:80\n  server s4 10.0.0.4:80 check\n",
+			[]string{
+				"AddServer be s3 10.0.0.3:80 from be:", "AddServer be s4 10.0.0.4:80 from be: check", "GetServersState be",
+				ready, "EnableServerHealth be s4", "SetServerState be s4 ready",
+			},
 		},
 		{"add host name", registryBase, registryBase + "  server s3 example.com:80\n", reloads},
 		{"add quoted", registryBase, registryBase + "  server s3 10.0.0.3:80 agent-send \"a b\"\n", reloads},
 		{"add before existing", registryBase, r(s2, "server s3 10.0.0.3:80\n  "+s2), reloads},
 		{"delete", registryBase, r(s2+"\n", ""), del},
 		{
-			"delete with agent-check", withS2(s2 + " agent-check agent-port 5000"), r(s2+"\n", ""),
-			append([]string{"DisableAgentCheck be s2"}, del...),
-		},
-		{
 			"replace server", registryBase, r(s2, "server s3 10.0.0.3:80"),
-			append(append([]string{}, del...), "AddServer be s3 10.0.0.3:80", "SetServerState be s3 ready"),
+			slices.Concat(del, add("10.0.0.3:80 from be:", ready)),
 		},
 		{
 			"mixed", registryBase, rep(r(s2+"\n", ""), s1, "server s1 10.0.0.1:80 weight 20\n  server s3 10.0.0.3:80"),
-			append(append([]string{}, del...), "SetServerWeight be s1 20", "AddServer be s3 10.0.0.3:80", "SetServerState be s3 ready"),
+			slices.Concat(del, []string{"SetServerWeight be s1 20"}, add("10.0.0.3:80 from be:", ready)),
 		},
 		{"both servers", registryBase, both("server s1 10.0.0.1:80 weight 20", s2+" disabled"), []string{"SetServerWeight be s1 20", "SetServerState be s2 maint"}},
 		{"be-unpublished added", registryBase, unpublished, []string{"UnpublishBackend be"}},
@@ -360,117 +404,70 @@ func TestRuntimeRegistry(t *testing.T) {
 	}
 }
 
-func TestRuntimeRegistryAddServerInherited(t *testing.T) {
+// TestRuntimeRegistryAddServerOrigin: the from of the line is sent as written,
+// be: without one, and what the origin configures decides the calls after
+// the read-back.
+func TestRuntimeRegistryAddServerOrigin(t *testing.T) {
+	const paused, check, agent = checkPaused, checkConfigured, checkConfigured
+	health, agentOn, ready := "EnableServerHealth be s3", "EnableAgentCheck be s3", "SetServerState be s3 ready"
 	tests := []struct {
-		name, cfg, server, want string
-		after                   []string // calls after AddServer; nil = only the ready step
+		name, server, want string
+		origin             [2]int64 // srv_check_state, srv_agent_state from the origin
+		after              []string
 	}{
-		{
-			name:   "backend default-server",
-			cfg:    "defaults d\n  mode http\n\nbackend be from d\n  default-server inter 3s weight 5\n  server s1 10.0.0.1:80\n",
-			server: "server s3 10.0.0.3:80",
-			want:   "10.0.0.3:80 inter 3s weight 5",
-		},
-		{
-			name:   "defaults default-server",
-			cfg:    "defaults d\n  mode http\n  default-server inter 3s\n\nbackend be from d\n  server s1 10.0.0.1:80\n",
-			server: "server s3 10.0.0.3:80",
-			want:   "10.0.0.3:80 inter 3s",
-		},
-		{
-			name: "two-level chain",
-			cfg: "defaults a\n  default-server inter 1s\n\ndefaults b from a\n  default-server rise 3\n\n" +
-				"backend be from b\n  default-server fall 2\n  server s1 10.0.0.1:80\n",
-			server: "server s3 10.0.0.3:80 weight 7",
-			want:   "10.0.0.3:80 inter 1s rise 3 fall 2 weight 7",
-		},
-		{
-			name: "nearest wins",
-			cfg: "defaults a\n  default-server weight 1 inter 1s\n\ndefaults b from a\n  default-server weight 2\n\n" +
-				"backend be from b\n  default-server weight 3\n  server s1 10.0.0.1:80\n",
-			server: "server s3 10.0.0.3:80",
-			want:   "10.0.0.3:80 inter 1s weight 3",
-		},
-		{
-			name: "server wins",
-			cfg: "defaults a\n  default-server weight 1 inter 1s\n\ndefaults b from a\n  default-server weight 2\n\n" +
-				"backend be from b\n  default-server weight 3\n  server s1 10.0.0.1:80\n",
-			server: "server s3 10.0.0.3:80 weight 9",
-			want:   "10.0.0.3:80 inter 1s weight 9",
-		},
-		{
-			name:   "inherited check, no-check on server",
-			cfg:    "defaults d\n  mode http\n\nbackend be from d\n  default-server check\n  server s1 10.0.0.1:80\n",
-			server: "server s3 10.0.0.3:80 no-check",
-			want:   "10.0.0.3:80",
-		},
-		{
-			name:   "inherited no-check, check on server",
-			cfg:    "defaults d\n  mode http\n  default-server no-check\n\nbackend be from d\n  server s1 10.0.0.1:80\n",
-			server: "server s3 10.0.0.3:80 check",
-			want:   "10.0.0.3:80 check",
-			after:  []string{"EnableServerHealth be s3", "SetServerState be s3 ready"},
-		},
-		{
-			name:   "enabled on server",
-			cfg:    "defaults d\n  mode http\n\nbackend be from d\n  server s1 10.0.0.1:80\n",
-			server: "server s3 10.0.0.3:80 weight 5 enabled",
-			want:   "10.0.0.3:80 weight 5",
-		},
-		{
-			name:   "inherited disabled, enabled on server",
-			cfg:    "defaults d\n  mode http\n\nbackend be from d\n  default-server disabled\n  server s1 10.0.0.1:80\n",
-			server: "server s3 10.0.0.3:80 enabled",
-			want:   "10.0.0.3:80",
-		},
-		{
-			name:   "inherited enabled, disabled on server",
-			cfg:    "defaults d\n  mode http\n\nbackend be from d\n  default-server enabled\n  server s1 10.0.0.1:80\n",
-			server: "server s3 10.0.0.3:80 disabled",
-			want:   "10.0.0.3:80 disabled",
-			after:  []string{},
-		},
-		{
-			name:   "inherited agent-check, no-agent-check on server",
-			cfg:    "defaults d\n  mode http\n\nbackend be from d\n  default-server agent-check agent-port 5000\n  server s1 10.0.0.1:80\n",
-			server: "server s3 10.0.0.3:80 no-agent-check",
-			want:   "10.0.0.3:80 agent-port 5000",
-		},
-		{
-			name:   "other no- keyword passed through",
-			cfg:    "defaults d\n  mode http\n\nbackend be from d\n  server s1 10.0.0.1:80\n",
-			server: "server s3 10.0.0.3:80 no-ssl",
-			want:   "10.0.0.3:80 no-ssl",
-		},
-		{
-			name:   "inherited check",
-			cfg:    "defaults d\n  mode http\n\nbackend be from d\n  default-server check\n  server s1 10.0.0.1:80\n",
-			server: "server s3 10.0.0.3:80",
-			want:   "10.0.0.3:80 check",
-			after:  []string{"EnableServerHealth be s3", "SetServerState be s3 ready"},
-		},
-		{
-			name:   "inherited resolve options without resolvers",
-			cfg:    "defaults d\n  mode http\n  default-server resolve-net 10.0.0.0/8 resolve-opts allow-dup-ip\n\nbackend be from d\n  server s1 10.0.0.1:80\n",
-			server: "server s3 10.0.0.3:80 check",
-			want:   "10.0.0.3:80 check",
-			after:  []string{"EnableServerHealth be s3", "SetServerState be s3 ready"},
-		},
+		{name: "no from", server: "weight 7", want: "from be: weight 7", after: []string{ready}},
+		{name: "from none", server: "from none", want: "from none", after: []string{ready}},
+		{name: "from other backend", server: "from be:other", want: "from be:other", after: []string{ready}},
+		{name: "from named default-server", server: "from srv:pool weight 7", want: "from srv:pool weight 7", after: []string{ready}},
+		{name: "from server", server: "from srv:s1", want: "from srv:s1", after: []string{ready}},
+		{name: "from server of other backend", server: "from srv:other/s1", want: "from srv:other/s1", after: []string{ready}},
+		{name: "origin check", want: "from be:", origin: [2]int64{check}, after: []string{health, ready}},
+		{name: "origin check, no-check on line", server: "no-check", want: "from be:", origin: [2]int64{check}, after: []string{ready}},
+		{name: "origin agent", want: "from be:", origin: [2]int64{0, agent}, after: []string{agentOn, ready}},
+		{name: "origin agent, no-agent-check on line", server: "no-agent-check", want: "from be:", origin: [2]int64{0, agent}, after: []string{ready}},
+		{name: "origin disabled", want: "from be:", origin: [2]int64{paused}},
+		{name: "origin disabled, enabled on line", server: "enabled", want: "from be:", origin: [2]int64{paused}, after: []string{ready}},
+		{name: "origin check and agent and disabled", want: "from be:", origin: [2]int64{check | paused, agent}, after: []string{health, agentOn}},
+		{name: "enabled on line", server: "weight 5 enabled", want: "from be: weight 5", after: []string{ready}},
+		{name: "disabled then enabled on line", server: "disabled enabled", want: "from be:", after: []string{ready}},
+		{name: "check then no-check on line", server: "check no-check", want: "from be:", after: []string{ready}},
+		{name: "other no- keyword passed through", server: "no-ssl", want: "from be: no-ssl", after: []string{ready}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			after := tc.after
-			if after == nil {
-				after = []string{"SetServerState be s3 ready"}
-			}
-			want := append([]string{"AddServer be s3 " + tc.want}, after...)
-			require.Equal(t, want, registryCalls(t, tc.cfg, tc.cfg+"  "+tc.server+"\n"))
+			rt := &recordingRuntime{origin: map[string][2]int64{"be/s3": tc.origin}}
+			cur := registryBase + strings.TrimRight("  server s3 10.0.0.3:80 "+tc.server, " ") + "\n"
+			want := append([]string{"AddServer be s3 10.0.0.3:80 " + tc.want, "GetServersState be"}, tc.after...)
+			require.Equal(t, want, runtimeCalls(t, newRuntimeApplyParser(t, registryBase), newRuntimeApplyParser(t, cur), rt))
 		})
 	}
 }
 
-// implicitDefaultsCfg has a frontend and a backend without from; the backend
-// inherits its default-server options from the only defaults section.
+// TestRuntimeRegistryAddServerNoState: an added server HAProxy does not
+// report cannot be started, so the commit reloads.
+func TestRuntimeRegistryAddServerNoState(t *testing.T) {
+	tests := map[string]struct {
+		rt      *recordingRuntime
+		wantErr string
+	}{
+		"read-back fails":  {&recordingRuntime{failOn: "GetServersState"}, errRecorded.Error()},
+		"server not found": {&recordingRuntime{noState: true}, "no state for added server be/s3"},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			var rec commitRecorder
+			c := newApplyClient(t, registryBase, tc.rt, &rec)
+			postRaw(t, c, registryBase+"  server s3 10.0.0.3:80\n")
+			res := rec.one(t)
+			require.True(t, res.Reload)
+			require.ErrorContains(t, res.Err, tc.wantErr)
+			require.Equal(t, []string{"AddServer be s3 10.0.0.3:80 from be:", "GetServersState be"}, tc.rt.calls)
+		})
+	}
+}
+
+// implicitDefaultsCfg has a frontend and a backend without from: the startup
+// parser names the defaults section they inherit, transaction parsers do not.
 const implicitDefaultsCfg = `defaults d
   mode http
   default-server check weight 5
@@ -485,7 +482,7 @@ backend be
 
 var implicitWeightChanged = strings.Replace(implicitDefaultsCfg, "weight 10", "weight 20", 1) //nolint:gochecknoglobals
 
-var addImplicitS3 = []string{"AddServer be s3 10.0.0.3:80 check weight 5", "EnableServerHealth be s3", "SetServerState be s3 ready"} //nolint:gochecknoglobals
+var addImplicitS3 = []string{"AddServer be s3 10.0.0.3:80 from be:", "GetServersState be", "SetServerState be s3 ready"} //nolint:gochecknoglobals
 
 // newNoNamedParser builds a parser the way transaction parsers are built: a
 // section without from gets no defaults section name.
@@ -556,41 +553,30 @@ func TestRuntimeRegistryClientImplicitDefaults(t *testing.T) {
 	})
 }
 
+// TestServerItems: only the line counts, default-server lines are not merged.
 func TestServerItems(t *testing.T) {
 	cfg := `defaults a
   default-server check weight 1
 
-defaults b from a
-  default-server inter 2s
-
-backend be from b
-  default-server no-check
+backend be from a
   default-server inter 3s
-  server s1 10.0.0.1:80 check
-  server s2 10.0.0.2:80 weight 4
+  server s1 10.0.0.1:80 check weight 1 weight 2
+  server s2 10.0.0.2:80 from srv:s1 weight 4
 
-backend empty from b
+backend empty from a
   mode http
 `
 	p := newRuntimeApplyParser(t, cfg)
 	items, err := serverItems(p, parser.Backends, "be")
 	require.NoError(t, err)
 	require.Equal(t, []item{
-		{name: "s1", options: []option{{"weight", "1"}, {"no-check", ""}, {"inter", "3s"}, {"address", "10.0.0.1:80"}, {"check", ""}}},
-		{name: "s2", options: []option{{"check", ""}, {"no-check", ""}, {"inter", "3s"}, {"address", "10.0.0.2:80"}, {"weight", "4"}}},
+		{name: "s1", options: []option{{"address", "10.0.0.1:80"}, {"check", ""}, {"weight", "2"}}},
+		{name: "s2", options: []option{{"address", "10.0.0.2:80"}, {"from", "srv:s1"}, {"weight", "4"}}},
 	}, items)
 
 	items, err = serverItems(p, parser.Backends, "empty")
 	require.NoError(t, err)
 	require.Empty(t, items)
-}
-
-func TestServerItemsDefaultsCycle(t *testing.T) {
-	cfg := "defaults a from b\n  default-server weight 1\n\ndefaults b from a\n  default-server inter 1s\n\n" +
-		"backend be from b\n  server s1 10.0.0.1:80\n"
-	items, err := serverItems(newRuntimeApplyParser(t, cfg), parser.Backends, "be")
-	require.NoError(t, err)
-	require.Equal(t, []item{{name: "s1", options: []option{{"weight", "1"}, {"inter", "1s"}, {"address", "10.0.0.1:80"}}}}, items)
 }
 
 func TestHostPort(t *testing.T) {
@@ -636,7 +622,7 @@ func TestRuntimeRegistryCommitError(t *testing.T) {
 	res := rec.one(t)
 	require.True(t, res.Reload)
 	require.ErrorIs(t, res.Err, errRecorded)
-	require.Equal(t, []string{"SetServerState be s2 maint"}, rt.calls)
+	require.Equal(t, []string{"DisableAgentCheck be s2", "SetServerState be s2 maint"}, rt.calls)
 }
 
 func TestRuntimeRegistryGlobalCommitError(t *testing.T) {
@@ -674,7 +660,16 @@ func TestRuntimeRegistryClient(t *testing.T) {
 				srv := &models.Server{Name: "s3", Address: "10.0.0.3", Port: &port, ServerParams: models.ServerParams{Check: "enabled"}}
 				require.NoError(t, c.CreateServer(BackendParentName, "be", srv, "", currentVersion(t, c)))
 			},
-			want: []string{"AddServer be s3 10.0.0.3:80 check", "EnableServerHealth be s3", "SetServerState be s3 ready"},
+			want: []string{"AddServer be s3 10.0.0.3:80 from be: check", "GetServersState be", "EnableServerHealth be s3", "SetServerState be s3 ready"},
+		},
+		"create with from": {
+			do: func(t *testing.T, c *client) {
+				t.Helper()
+				port := int64(80)
+				srv := &models.Server{Name: "s3", Address: "10.0.0.3", Port: &port, ServerParams: models.ServerParams{From: "srv:s1", Check: "enabled"}}
+				require.NoError(t, c.CreateServer(BackendParentName, "be", srv, "", currentVersion(t, c)))
+			},
+			want: []string{"AddServer be s3 10.0.0.3:80 from srv:s1 check", "GetServersState be", "EnableServerHealth be s3", "SetServerState be s3 ready"},
 		},
 		"create maintenance disabled": {
 			do: func(t *testing.T, c *client) {
@@ -686,7 +681,7 @@ func TestRuntimeRegistryClient(t *testing.T) {
 				require.NoError(t, err)
 				require.Contains(t, string(data), "server s3 10.0.0.3:80 enabled")
 			},
-			want: []string{"AddServer be s3 10.0.0.3:80", "SetServerState be s3 ready"},
+			want: []string{"AddServer be s3 10.0.0.3:80 from be:", "GetServersState be", "SetServerState be s3 ready"},
 		},
 		"create resolve options without resolvers": {
 			do: func(t *testing.T, c *client) {
@@ -700,7 +695,7 @@ func TestRuntimeRegistryClient(t *testing.T) {
 				require.NoError(t, err)
 				require.Contains(t, string(data), "resolve-opts allow-dup-ip,ignore-weight")
 			},
-			want: []string{"AddServer be s3 10.1.0.1:8080 check weight 80", "EnableServerHealth be s3", "SetServerState be s3 ready"},
+			want: []string{"AddServer be s3 10.1.0.1:8080 from be: check weight 80", "GetServersState be", "EnableServerHealth be s3", "SetServerState be s3 ready"},
 		},
 		"delete": {
 			do: func(t *testing.T, c *client) {
@@ -708,7 +703,7 @@ func TestRuntimeRegistryClient(t *testing.T) {
 				require.NoError(t, c.DeleteServer("s2", BackendParentName, "be", "", currentVersion(t, c)))
 			},
 			want: []string{
-				"SetServerState be s2 maint", "ShutdownSessionsServer be s2",
+				"DisableAgentCheck be s2", "SetServerState be s2 maint", "ShutdownSessionsServer be s2",
 				"WaitServerRemovable be s2 500ms", "DeleteServer be s2",
 			},
 		},

@@ -42,9 +42,9 @@ import (
 // parser data into runtime calls.
 //
 // An object list (named lines such as servers) gets an object spec: items
-// lists the lines of a section with their effective options, fields maps an
-// option name to the applier run when that option changes on a kept line,
-// add and del handle added and removed lines (nil = reload).
+// lists the lines of a section with their options, fields maps an option name
+// to the applier run when that option changes on a kept line, add and del
+// handle added and removed lines (nil = reload).
 var registry = runtimeRegistry{ //nolint:gochecknoglobals
 	parser.Global: {
 		// maxconn 0 is automatic in the file but restores the startup value at runtime.
@@ -74,7 +74,7 @@ var registry = runtimeRegistry{ //nolint:gochecknoglobals
 				"maxconn":     serverMaxconn,
 				"addr":        serverCheckAddr,
 			},
-			add: addServer,
+			add: addServers,
 			del: delServer,
 		}},
 	},
@@ -122,11 +122,9 @@ func globalNumber(lowest int64, set func(rt runtime.Runtime, v int64) error) fie
 	}
 }
 
-// serverItems returns the server lines of a section with their effective
-// options: the default-server lines of the defaults chain (root first) and of
-// the section, then the address and the options of the server line, each
-// option keeping only its last occurrence. A server with `from` is not
-// runtime-applicable: planning cannot resolve what it re-bases on.
+// serverItems returns the server lines of a section: the address, then the
+// options of the line, each option keeping only its last occurrence. What a
+// server inherits is not resolved here: HAProxy does that, see addServers.
 func serverItems(p parser.Parser, t parser.Section, section string) ([]item, error) {
 	data, err := p.Get(t, section, "server")
 	if errors.Is(err, parser_errors.ErrFetch) {
@@ -139,100 +137,11 @@ func serverItems(p parser.Parser, t parser.Section, section string) ([]item, err
 	if !ok {
 		return nil, fmt.Errorf("unexpected server data %T", data)
 	}
-	var inherited []option
-	for _, d := range defaultsChain(p, t, section) {
-		if inherited, err = addDefaultServers(p, parser.Defaults, d, inherited); err != nil {
-			return nil, err
-		}
-	}
-	if inherited, err = addDefaultServers(p, t, section, inherited); err != nil {
-		return nil, err
-	}
 	items := make([]item, 0, len(servers))
 	for _, srv := range servers {
-		opts := addOption(slices.Clone(inherited), option{"address", srv.Address})
-		opts = addParams(opts, srv.Params)
-		items = append(items, item{name: srv.Name, options: opts})
-	}
-	for _, it := range items {
-		if _, from := it.get("from"); from {
-			return nil, fmt.Errorf("server %s uses from, which runtime apply cannot resolve", it.name)
-		}
+		items = append(items, item{name: srv.Name, options: addParams([]option{{"address", srv.Address}}, srv.Params)})
 	}
 	return items, nil
-}
-
-// serversCopiedFrom returns the backends whose servers another line copies
-// with from srv:<backend>/<server>. A runtime change to such a backend's
-// servers leaves the copies at their load-time values, so the commit reloads.
-func serversCopiedFrom(p parser.Parser) map[string]struct{} {
-	copied := map[string]struct{}{}
-	for _, t := range parser.SectionTypes(p) {
-		names, err := p.SectionsGet(t)
-		if err != nil {
-			continue
-		}
-		for _, name := range names {
-			for _, attribute := range []string{"server", "default-server", "server-template"} {
-				data, err := p.Get(t, name, attribute, false)
-				if err != nil {
-					continue
-				}
-				for _, from := range parser.ServerOrigins(data) {
-					origin, ok := strings.CutPrefix(from, "srv:")
-					if !ok {
-						continue
-					}
-					if backend, _, found := strings.Cut(origin, "/"); found {
-						copied[backend] = struct{}{}
-					}
-				}
-			}
-		}
-	}
-	return copied
-}
-
-// defaultsChain returns the defaults sections a section inherits from, root
-// first, including the implicit one of a section without `from`. It stops at a
-// cycle or a missing section.
-func defaultsChain(p parser.Parser, t parser.Section, section string) []string {
-	var chain []string
-	var err error
-	name := parser.EffectiveDefaults(p, t, section)
-	for err == nil && name != "" && !slices.Contains(chain, name) {
-		var next string
-		if next, err = p.SectionsDefaultsFromGet(parser.Defaults, name); err == nil {
-			chain = append(chain, name)
-			name = next
-		}
-	}
-	slices.Reverse(chain)
-	return chain
-}
-
-// addDefaultServers adds the options of every unnamed default-server line of
-// a section. Named sets apply only where a server selects them with from,
-// which serverItems already refuses to plan.
-func addDefaultServers(p parser.Parser, t parser.Section, section string, opts []option) ([]option, error) {
-	data, err := p.Get(t, section, "default-server")
-	if errors.Is(err, parser_errors.ErrFetch) {
-		return opts, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	lines, ok := data.([]types.DefaultServer)
-	if !ok {
-		return nil, fmt.Errorf("unexpected default-server data %T", data)
-	}
-	for _, line := range lines {
-		if line.Name != nil {
-			continue
-		}
-		opts = addParams(opts, line.Params)
-	}
-	return opts, nil
 }
 
 func addParams(opts []option, ps []params.ServerOption) []option {
@@ -398,26 +307,51 @@ func serverCheckAddr(section string, _, cur item) ([]step, bool) {
 	return []step{func(rt runtime.Runtime) error { return rt.SetServerCheckAddr(section, cur.name, addr, 0) }}, true
 }
 
-// dynamicServerDefaults maps keywords that only restate what a runtime-added
-// server starts with, and that add server refuses, to the opposite keyword
-// each one cancels when it comes later. Any other no-... keyword is sent as
-// written; HAProxy rejects it and the commit falls back to a reload.
+// dynamicServerDefaults maps the keywords add server refuses on its line to
+// the opposite keyword each one cancels when it comes later. They are not
+// sent: a runtime-added server starts in maintenance with its checks off, and
+// startServers leaves it so. Any other no-... keyword is sent as written;
+// HAProxy rejects it and the commit falls back to a reload.
 var dynamicServerDefaults = map[string]string{ //nolint:gochecknoglobals
 	"enabled":        "disabled",
 	"no-check":       "check",
 	"no-agent-check": "agent-check",
 }
 
-// addServer adds a server with all its effective options, since a server
-// added at runtime does not inherit default-server settings. Keywords of
-// dynamicServerDefaults are not sent and drop their earlier opposite. Without
-// a resolvers option the resolve-* options are not sent either: they only
-// affect DNS resolution, which such a server never does. The server starts
-// in maintenance with checks off, so those are turned on afterwards.
-func addServer(section string, it item) ([]step, bool) {
+// Bits of srv_check_state and srv_agent_state in show servers state.
+const (
+	checkConfigured = 0x02
+	checkPaused     = 0x08 // on a new server: disabled is in effect
+)
+
+// addServers adds the servers of a section, then starts them in one step.
+func addServers(section string, added []item) ([]step, bool) {
+	steps := make([]step, 0, len(added)+1)
+	for _, it := range added {
+		attributes, ok := serverAttributes(it)
+		if !ok {
+			return nil, false
+		}
+		steps = append(steps, func(rt runtime.Runtime) error { return rt.AddServer(section, it.name, attributes) })
+	}
+	return append(steps, func(rt runtime.Runtime) error { return startServers(rt, section, added) }), true
+}
+
+// serverAttributes returns what add server takes after the server name: the
+// address, from, then the options of the line. A line without from gets
+// from be:, the origin a server of the configuration file has, since add
+// server ignores default-server otherwise. Keywords of dynamicServerDefaults
+// are not sent and drop their earlier opposite. Without a resolvers option
+// the resolve-* options are not sent either: they only affect DNS
+// resolution, which such a server never does.
+func serverAttributes(it item) (string, bool) {
 	addr, _ := it.get("address")
 	if _, _, ok := hostPort(addr); !ok {
-		return nil, false
+		return "", false
+	}
+	attrs := []string{addr}
+	if _, from := it.get("from"); !from {
+		attrs = append(attrs, "from be:")
 	}
 	_, resolvers := it.get("resolvers")
 	var sent []option
@@ -426,7 +360,7 @@ func addServer(section string, it item) ([]step, bool) {
 			continue
 		}
 		if strings.ContainsAny(o.name+o.args, "\"'\\") {
-			return nil, false
+			return "", false
 		}
 		if !resolvers && strings.HasPrefix(o.name, "resolve-") {
 			continue
@@ -437,7 +371,6 @@ func addServer(section string, it item) ([]step, bool) {
 		}
 		sent = append(sent, o)
 	}
-	attrs := []string{addr}
 	for _, o := range sent {
 		if o.args == "" {
 			attrs = append(attrs, o.name)
@@ -445,33 +378,63 @@ func addServer(section string, it item) ([]step, bool) {
 			attrs = append(attrs, o.name+" "+o.args)
 		}
 	}
-	attributes := strings.Join(attrs, " ")
-	steps := []step{func(rt runtime.Runtime) error { return rt.AddServer(section, it.name, attributes) }}
-	if lastOf(it, "check", "no-check") == "check" {
-		steps = append(steps, func(rt runtime.Runtime) error { return rt.EnableServerHealth(section, it.name) })
+	return strings.Join(attrs, " "), true
+}
+
+// startServers turns on what add server leaves off: a new server is in
+// maintenance with its checks disabled. Which checks its origin configured,
+// and whether it is disabled, is read back from HAProxy. A configured check
+// or agent is enabled unless the line says no-check or no-agent-check, and
+// the server is set ready unless it is disabled and the line does not say
+// enabled.
+func startServers(rt runtime.Runtime, section string, added []item) error {
+	states, err := rt.GetServersState(section)
+	if err != nil {
+		return err
 	}
-	if lastOf(it, "agent-check", "no-agent-check") == "agent-check" {
-		steps = append(steps, func(rt runtime.Runtime) error { return rt.EnableAgentCheck(section, it.name) })
+	byName := make(map[string]int, len(states))
+	for i, state := range states {
+		if state != nil {
+			byName[state.Name] = i
+		}
 	}
-	if lastOf(it, "enabled", "disabled") != "disabled" {
-		steps = append(steps, func(rt runtime.Runtime) error { return rt.SetServerState(section, it.name, "ready") })
+	for _, it := range added {
+		i, found := byName[it.name]
+		if !found || states[i].CheckState == nil || states[i].AgentState == nil {
+			return fmt.Errorf("no state for added server %s/%s", section, it.name)
+		}
+		check, agent := *states[i].CheckState, *states[i].AgentState
+		if check&checkConfigured != 0 && lastOf(it, "check", "no-check") != "no-check" {
+			if err = rt.EnableServerHealth(section, it.name); err != nil {
+				return err
+			}
+		}
+		if agent&checkConfigured != 0 && lastOf(it, "agent-check", "no-agent-check") != "no-agent-check" {
+			if err = rt.EnableAgentCheck(section, it.name); err != nil {
+				return err
+			}
+		}
+		state := lastOf(it, "enabled", "disabled")
+		if state == "enabled" || (state == "" && check&checkPaused == 0) {
+			if err = rt.SetServerState(section, it.name, "ready"); err != nil {
+				return err
+			}
+		}
 	}
-	return steps, true
+	return nil
 }
 
 // delServer drains and deletes a server; del server needs it in maintenance
-// with no connection left.
+// with no connection left. The agent is disabled first, since it can bring
+// the server back up; that is harmless on a server without one.
 func delServer(section string, it item) ([]step, bool) {
-	var steps []step
-	if lastOf(it, "agent-check", "no-agent-check") == "agent-check" {
-		steps = append(steps, func(rt runtime.Runtime) error { return rt.DisableAgentCheck(section, it.name) })
-	}
-	return append(steps,
+	return []step{
+		func(rt runtime.Runtime) error { return rt.DisableAgentCheck(section, it.name) },
 		func(rt runtime.Runtime) error { return rt.SetServerState(section, it.name, "maint") },
 		func(rt runtime.Runtime) error { return rt.ShutdownSessionsServer(section, it.name) },
 		func(rt runtime.Runtime) error {
 			return rt.WaitServerRemovable(section, it.name, serverRemovableTimeout)
 		},
 		func(rt runtime.Runtime) error { return rt.DeleteServer(section, it.name) },
-	), true
+	}, true
 }
