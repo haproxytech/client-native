@@ -21,8 +21,9 @@ import (
 )
 
 // ParseAddress splits an HAProxy address into its host part and its optional
-// port. The returned host is never bracketed: callers that write the address
-// back must re-add the brackets, see misc.SanitizeIPv6Address.
+// port. The brackets are dropped from an IPv6 host: callers that write the
+// address back must re-add them, see misc.SanitizeIPv6Address. A bracketed host
+// without colons, such as ["$var"], keeps its brackets.
 //
 // HAProxy does not follow the IPv6 standard here. Without brackets the text
 // after the last colon is always the port, so "2001:db8::1:80" is the address
@@ -34,6 +35,11 @@ func ParseAddress(address string) (string, *int64) {
 	// [2001:db8::1] and [2001:db8::1]:80: brackets make the port explicit and
 	// are the only way to write an IPv6 address without a port.
 	if host, port, ok := parseBracketed(rest); ok {
+		if !strings.Contains(host, ":") {
+			// ["$var"]: the writer cannot tell this is an IPv6 address, so
+			// the brackets must stay.
+			host = "[" + host + "]"
+		}
 		return family + host, port
 	}
 

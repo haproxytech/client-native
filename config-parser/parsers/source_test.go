@@ -61,6 +61,28 @@ func TestSourceRoundTrip(t *testing.T) {
 			want: "source quic6@[::1]:443",
 		},
 		{
+			// HAProxy expands the variable to a bare IPv6 address, which is
+			// only valid inside the brackets.
+			line: `source ["$ip6"]`,
+			want: `source ["$ip6"]`,
+		},
+		{
+			line: `source ["$ip6"]:8000`,
+			want: `source ["$ip6"]:8000`,
+		},
+		{
+			line: `source "[$ip6]:8000"`,
+			want: `source "[$ip6]:8000"`,
+		},
+		{
+			line: `source "$ip4"`,
+			want: `source "$ip4"`,
+		},
+		{
+			line: `source 10.0.0.1 usesrc ["$ip6"]`,
+			want: `source 10.0.0.1 usesrc ["$ip6"]`,
+		},
+		{
 			line: "source 10.0.0.1 usesrc [2001:db8::1]:8000",
 			want: "source 10.0.0.1 usesrc [2001:db8::1]:8000",
 		},
@@ -75,10 +97,6 @@ func TestSourceRoundTrip(t *testing.T) {
 			s := &Source{}
 			if _, err := s.Parse(tt.line, strings.Fields(tt.line), ""); err != nil {
 				t.Fatalf("Parse(%q) error: %v", tt.line, err)
-			}
-			// The model never holds brackets, the writer adds them back.
-			if strings.Contains(s.data.Address, "[") {
-				t.Fatalf("Parse(%q) address %q keeps brackets", tt.line, s.data.Address)
 			}
 			lines, err := s.Result()
 			if err != nil {
