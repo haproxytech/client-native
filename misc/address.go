@@ -21,24 +21,27 @@ import (
 	"strings"
 )
 
+// SanitizeIPv6Address puts brackets around an IPv6 address, after the address
+// family prefix when there is one. An address that already has brackets is
+// returned as is.
 func SanitizeIPv6Address(addr string) string {
-	switch {
-	case strings.HasPrefix(addr, "ipv6@"),
-		strings.HasPrefix(addr, "udp6@"),
-		strings.HasPrefix(addr, "quic6@"):
-		addrSlice := strings.SplitN(addr, "@", 2)
-		if strings.HasPrefix(addrSlice[1], "[") {
-			return addr
-		}
-		return fmt.Sprintf("%s@[%s]", addrSlice[0], addrSlice[1])
-	case strings.Count(addr, ":") > 1:
-		if strings.HasPrefix(addr, "[") {
-			return addr
-		}
-		return fmt.Sprintf("[%s]", addr)
-	default:
+	if strings.Contains(addr, "[") {
 		return addr
 	}
+	family, host, found := strings.Cut(addr, "@")
+	if !found {
+		family, host = "", addr
+	} else {
+		family += "@"
+	}
+	switch family {
+	case "ipv6@", "udp6@", "quic6@":
+	default:
+		if strings.Count(host, ":") < 2 {
+			return addr
+		}
+	}
+	return family + "[" + host + "]"
 }
 
 func ParseBindAddress(path string) (string, string, error) {

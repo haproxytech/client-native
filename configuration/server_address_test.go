@@ -30,6 +30,7 @@ func TestServerAddressRoundTrip(t *testing.T) {
   server s4 [2001:db8::1]
   server s5 10.0.0.1:80
   server s6 fd00:6:48:c85:deb:f:62:4:44300
+  server s7 tcp6@[::1]:80
 `
 	tests := []struct {
 		name        string
@@ -75,6 +76,12 @@ func TestServerAddressRoundTrip(t *testing.T) {
 			wantAddress: "fd00:6:48:c85:deb:f:62:4",
 			wantPort:    44300,
 			wantWritten: "[fd00:6:48:c85:deb:f:62:4]:44300",
+		},
+		{
+			name:        "tcp6 family with port",
+			wantAddress: "tcp6@::1",
+			wantPort:    80,
+			wantWritten: "tcp6@[::1]:80",
 		},
 	}
 
