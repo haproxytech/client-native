@@ -119,6 +119,26 @@ func TestParseAddress(t *testing.T) {
 			wantPort: nil,
 		},
 		{
+			// The colons are hidden in the variable, so the writer would
+			// not add the brackets back.
+			name:     "variable with brackets and port",
+			input:    `["$ip6"]:8000`,
+			want:     `["$ip6"]`,
+			wantPort: int64Ptr(8000),
+		},
+		{
+			name:     "variable with brackets without port",
+			input:    `["$ip6"]`,
+			want:     `["$ip6"]`,
+			wantPort: nil,
+		},
+		{
+			name:     "family prefix and variable with brackets",
+			input:    `ipv6@["$ip6"]`,
+			want:     `ipv6@["$ip6"]`,
+			wantPort: nil,
+		},
+		{
 			name:     "ipv6 without port",
 			input:    "fd00:6:48:c85:deb:f:62:a123",
 			want:     "fd00:6:48:c85:deb:f:62:a123",
