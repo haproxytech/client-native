@@ -23,7 +23,7 @@ import (
 // DiffSection reports which attributes of section (t, name) render differently
 // in a and b. fn is called once per differing attribute, in ParserSequence
 // order, and stops the walk by returning false. A different defaults section
-// (see EffectiveDefaults) is reported first, as attribute "from". Comments are
+// (see effectiveDefaults) is reported first, as attribute "from". Comments are
 // ignored.
 // It returns false when a or b was not created by this package, the section is
 // missing in either, or the two sections do not have the same parser sequence;
@@ -72,22 +72,11 @@ func DiffSection(a, b Parser, t Section, name string, fn func(attribute string) 
 	return true
 }
 
-// EffectiveDefaults returns the name of the defaults section that section
+// effectiveDefaults returns the name of the defaults section that section
 // (t, name) of p inherits from once p is written out: the one named by its
 // `from` or, for a frontend, backend or listen section without one, the
-// defaults section written last. It returns "" when there is none or p was
-// not created by this package.
-func EffectiveDefaults(p Parser, t Section, name string) string {
-	cp, ok := p.(*configParser)
-	if !ok {
-		return ""
-	}
-	cp.lock()
-	defer cp.unLock()
-	return cp.effectiveDefaults(t, name)
-}
-
-// effectiveDefaults is EffectiveDefaults with p locked.
+// defaults section written last before it. It returns "" when there is none.
+// p must be locked.
 func (p *configParser) effectiveDefaults(t Section, name string) string {
 	s, ok := p.Parsers[t][name]
 	if !ok {
