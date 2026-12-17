@@ -133,6 +133,14 @@ func TestEscapeRuntimeArg(t *testing.T) {
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("escapeRuntimeArg(%q) error = %v, wantErr %v", tt.in, err, tt.wantErr)
 			}
+			if tt.wantErr {
+				// The API answers 400 for a client error, which it can only do if the
+				// error also carries native_errors.ErrGeneral.
+				if !errors.Is(err, ErrRuntimeInvalidChar) || !errors.Is(err, native_errors.ErrGeneral) {
+					t.Errorf("escapeRuntimeArg(%q) error = %v, want ErrRuntimeInvalidChar and ErrGeneral", tt.in, err)
+				}
+				return
+			}
 			if got != tt.want {
 				t.Errorf("escapeRuntimeArg(%q) = %q, want %q", tt.in, got, tt.want)
 			}

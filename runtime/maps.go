@@ -224,10 +224,12 @@ var runtimeArgEscaper = strings.NewReplacer( //nolint:gochecknoglobals // immuta
 
 // escapeRuntimeArg escapes an argument so that HAProxy's runtime CLI consumes it
 // as a single token. Newlines terminate the command and cannot be represented
-// inside one argument, so they are rejected.
+// inside one argument, so they are rejected as a client error: without
+// native_errors.ErrGeneral the caller cannot tell bad input from a broken
+// runtime socket and the API answers 500 instead of 400.
 func escapeRuntimeArg(arg string) (string, error) {
 	if strings.ContainsAny(arg, "\r\n") {
-		return "", ErrRuntimeInvalidChar
+		return "", fmt.Errorf("%w: %w", ErrRuntimeInvalidChar, native_errors.ErrGeneral)
 	}
 	return runtimeArgEscaper.Replace(arg), nil
 }
