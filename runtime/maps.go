@@ -207,25 +207,29 @@ func parseMapEntriesFromFile(inputFile io.Reader, hasID bool) models.MapEntries 
 	return me
 }
 
+// runtimeArgEscaper escapes the characters the HAProxy runtime CLI treats
+// specially. The CLI splits arguments on unescaped spaces and tabs and only
+// understands backslash escapes (there is no quoting), and it strips the
+// backslash again before handing the argument to the command, so any character
+// may be escaped. '<' is escaped as well: a last word starting with "<<"
+// switches the CLI into payload (heredoc) mode, so a value such as "a <<" would
+// otherwise make HAProxy wait for a payload that never comes and the command
+// would be dropped at timeout while looking successful.
+var runtimeArgEscaper = strings.NewReplacer( //nolint:gochecknoglobals // immutable, allocation-free replacer
+	`\`, `\\`,
+	" ", `\ `,
+	"\t", "\\\t",
+	"<", `\<`,
+)
+
 // escapeRuntimeArg escapes an argument so that HAProxy's runtime CLI consumes it
-// as a single token. The runtime CLI splits arguments on unescaped spaces and
-// tabs and only understands backslash escapes (there is no quoting), so spaces,
-// tabs and backslashes must be escaped. Newlines terminate the command and
-// cannot be represented inside one argument, so they are rejected.
+// as a single token. Newlines terminate the command and cannot be represented
+// inside one argument, so they are rejected.
 func escapeRuntimeArg(arg string) (string, error) {
 	if strings.ContainsAny(arg, "\r\n") {
 		return "", ErrRuntimeInvalidChar
 	}
-	var b strings.Builder
-	b.Grow(len(arg))
-	for i := range len(arg) {
-		switch arg[i] {
-		case '\\', ' ', '\t':
-			b.WriteByte('\\')
-		}
-		b.WriteByte(arg[i])
-	}
-	return b.String(), nil
+	return runtimeArgEscaper.Replace(arg), nil
 }
 
 // AddMapEntry adds an entry into the map file
