@@ -163,29 +163,32 @@ func ParseMapEntries(output string, hasID bool) models.MapEntries {
 	return me
 }
 
-// parseMapEntry parses one entry in one map file/runtime and returns it structured
+// parseMapEntry parses one entry in one map file/runtime and returns it
+// structured. HAProxy splits the line into a key and the rest of the line, so
+// everything after the first word is the value: it may be empty (a key-only
+// line is a valid entry with an empty value) and it may contain any number of
+// spaces or tabs, which must be preserved verbatim.
 func parseMapEntry(line string, hasID bool) *models.MapEntry {
 	line = strings.TrimSpace(line)
 	if line == "" || strings.HasPrefix(line, "#") {
 		return nil
 	}
 
-	parts := strings.Fields(line)
 	m := &models.MapEntry{}
-
 	if hasID {
-		if len(parts) < 3 {
+		i := strings.IndexAny(line, " \t")
+		if i < 0 {
 			return nil
 		}
-		m.ID = parts[0]
-		m.Key = parts[1]
-		m.Value = strings.Join(parts[2:], " ")
-	} else {
-		if len(parts) < 2 {
-			return nil
-		}
-		m.Key = parts[0]
-		m.Value = strings.Join(parts[1:], " ")
+		m.ID, line = line[:i], strings.TrimLeft(line[i:], " \t")
+	}
+	if line == "" {
+		return nil
+	}
+
+	m.Key = line
+	if i := strings.IndexAny(line, " \t"); i >= 0 {
+		m.Key, m.Value = line[:i], strings.TrimLeft(line[i:], " \t")
 	}
 
 	return m
