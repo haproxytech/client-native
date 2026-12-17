@@ -119,6 +119,8 @@ func TestEscapeRuntimeArg(t *testing.T) {
 		{name: "spaces", in: "value with spaces", want: `value\ with\ spaces`},
 		{name: "tab", in: "a\tb", want: "a\\\tb"},
 		{name: "backslash", in: `back\slash`, want: `back\\slash`},
+		{name: "heredoc marker", in: "a <<", want: `a\ \<\<`},
+		{name: "angle brackets", in: "<<x>>", want: `\<\<x>>`},
 		{name: "newline rejected", in: "a\nb", wantErr: true},
 		{name: "carriage return rejected", in: "a\rb", wantErr: true},
 	}
@@ -237,6 +239,39 @@ func TestSingleWordMapEntryCommandsUnchanged(t *testing.T) {
 		"add map " + name + " key1 value1\n",
 		"set map " + name + " key1 value2\n",
 		"del map " + name + " key1\n",
+	}
+	if got := mapCommands(haProxy.Commands()); !reflect.DeepEqual(got, want) {
+		t.Errorf("commands = %q, want %q", got, want)
+	}
+}
+
+// A last word starting with "<<" switches HAProxy's runtime CLI into payload
+// (heredoc) mode: it waits for a payload that never comes and drops the command
+// at timeout, which Execute then reports as success because the answer is empty.
+// '<' must therefore be escaped so such values reach the map as plain tokens.
+func TestAddMapEntryEscapesHeredocMarker(t *testing.T) {
+	haProxy := NewHAProxyMock(t)
+	haProxy.Start()
+	defer haProxy.Stop()
+
+	const name = "/etc/haproxy/maps/hosts.map"
+	haProxy.SetResponses(&map[string]string{
+		// not found -> no existing entry, AddMapEntry proceeds
+		"get map " + name + " k\\<\\<\n": "type=str, case=sensitive, found=no\n",
+	})
+
+	s := &SingleRuntime{}
+	if err := s.Init(haProxy.Addr().String(), -1, -1); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := s.AddMapEntry(name, "k<<", "a <<"); err != nil {
+		t.Fatalf("AddMapEntry() error = %v", err)
+	}
+
+	want := []string{
+		"get map " + name + " k\\<\\<\n",
+		"add map " + name + " k\\<\\< a\\ \\<\\<\n",
 	}
 	if got := mapCommands(haProxy.Commands()); !reflect.DeepEqual(got, want) {
 		t.Errorf("commands = %q, want %q", got, want)
