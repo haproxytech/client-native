@@ -337,26 +337,51 @@ func (s *SingleRuntime) GetMapEntry(name, id string) (*models.MapEntry, error) {
 		return nil, fmt.Errorf("%s %w", err.Error(), native_errors.ErrNotFound)
 	}
 
-	m := &models.MapEntry{}
-	parts := strings.SplitSeq(response, ",")
-	for p := range parts {
-		kv := strings.Split(p, "=")
-		switch key := strings.TrimSpace(kv[0]); key {
-		case "key":
-			m.Key = strings.TrimPrefix(strings.TrimSuffix(kv[1], "\""), "\"")
-		case "value":
-			m.Value = strings.TrimPrefix(strings.TrimSuffix(kv[1], "\""), "\"")
-		}
-	}
+	m, ok := parseMapEntryResponse(response)
 	// safe guard m.Key != id:
 	// when id doesn't exist in runtime maps,
 	// but any existing key is substring of id
 	// get map command returns wrong result(BUG in HAProxy)
 	// so we need to check it
-	if m.Key == "" || m.Value == "" || m.Key != id {
+	if !ok || m.Key != id {
 		return nil, fmt.Errorf("%s %w", id, native_errors.ErrNotFound)
 	}
 	return m, nil
+}
+
+// parseMapEntryResponse extracts the key and value from HAProxy's `get map`
+// reply, which looks like:
+//
+//	type=str, case=sensitive, found=yes, idx=list, key="k2", value="hello, world", type="str"
+//
+// Both fields are quoted but not escaped, and they may contain ',' and '=', so
+// they are delimited by the surrounding labels rather than split on those
+// characters. The value runs up to the last `", type="` label so that quotes
+// inside it survive. A key added without a value reports `value=none`, and an
+// entry without a matched value reports nothing after `found=no`.
+func parseMapEntryResponse(response string) (*models.MapEntry, bool) {
+	_, rest, ok := strings.Cut(response, `key="`)
+	if !ok {
+		return nil, false
+	}
+
+	key, rest, ok := strings.Cut(rest, `", value="`)
+	if !ok {
+		// `add map <file> <key>` without a value: `key="k", value=none`
+		key, _, ok = strings.Cut(rest, `"`)
+		if !ok {
+			return nil, false
+		}
+		return &models.MapEntry{Key: key}, true
+	}
+
+	value := rest
+	if i := strings.LastIndex(rest, `", type="`); i >= 0 {
+		value = rest[:i]
+	} else if i := strings.LastIndex(rest, `"`); i >= 0 {
+		value = rest[:i]
+	}
+	return &models.MapEntry{Key: key, Value: value}, true
 }
 
 // SetMapEntry replaces the value corresponding to each id in a map
