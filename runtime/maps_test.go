@@ -33,18 +33,21 @@ func TestParseMapEntriesFromFileLongLine(t *testing.T) {
 
 // Regression test for values containing spaces.
 // Runtime `show map <file>` output lines are: "<id> <key> <value...>".
-// The value is everything after the key and must keep its internal spaces.
+// The value is everything after the key and must keep its internal spaces,
+// and a key-only entry must be kept with an empty value.
 func TestParseMapEntriesKeepsSpacesInValue(t *testing.T) {
 	output := strings.Join([]string{
 		"# id (file) description",
 		"0x56310b5da3a0 /mykey value with spaces",
 		"0x56310b5da3b0 example.com web-farm",
+		"0x56310b5da3c0 /padded a  b",
+		"0x56310b5da3d0 keyonly ",
 		"",
 	}, "\n")
 
 	entries := ParseMapEntries(output, true)
-	if len(entries) != 2 {
-		t.Fatalf("expected 2 entries, got %d: %#v", len(entries), entries)
+	if len(entries) != 4 {
+		t.Fatalf("expected 4 entries, got %d: %#v", len(entries), entries)
 	}
 
 	if entries[0].ID != "0x56310b5da3a0" {
@@ -59,19 +62,34 @@ func TestParseMapEntriesKeepsSpacesInValue(t *testing.T) {
 	if entries[1].Value != "web-farm" {
 		t.Errorf("Value = %q, want %q", entries[1].Value, "web-farm")
 	}
+	// HAProxy keeps the value verbatim, including runs of spaces.
+	if entries[2].Key != "/padded" || entries[2].Value != "a  b" {
+		t.Errorf("entry = %#v, want /padded -> %q", entries[2], "a  b")
+	}
+	// A key-only line is a valid entry with an empty value; dropping it would
+	// delete it from the file on the next sync.
+	if entries[3].Key != "keyonly" || entries[3].Value != "" {
+		t.Errorf("entry = %#v, want keyonly -> %q", entries[3], "")
+	}
 }
 
 // Same for on-disk map files, whose lines are "<key> <value...>".
 func TestParseMapEntriesFromFileKeepsSpacesInValue(t *testing.T) {
-	entries := parseMapEntriesFromFile(strings.NewReader("# comment\n/mykey value with spaces\n\nexample.com web-farm\n"), false)
-	if len(entries) != 2 {
-		t.Fatalf("expected 2 entries, got %d: %#v", len(entries), entries)
+	entries := parseMapEntriesFromFile(strings.NewReader("# comment\n/mykey value with spaces\n\n/padded a  b\nkeyonly\nexample.com web-farm\n"), false)
+	if len(entries) != 4 {
+		t.Fatalf("expected 4 entries, got %d: %#v", len(entries), entries)
 	}
 	if entries[0].Key != "/mykey" || entries[0].Value != "value with spaces" {
 		t.Errorf("first entry = %#v, want /mykey -> %q", entries[0], "value with spaces")
 	}
-	if entries[1].Key != "example.com" || entries[1].Value != "web-farm" {
-		t.Errorf("second entry = %#v, want example.com -> web-farm", entries[1])
+	if entries[1].Key != "/padded" || entries[1].Value != "a  b" {
+		t.Errorf("second entry = %#v, want /padded -> %q", entries[1], "a  b")
+	}
+	if entries[2].Key != "keyonly" || entries[2].Value != "" {
+		t.Errorf("third entry = %#v, want keyonly -> %q", entries[2], "")
+	}
+	if entries[3].Key != "example.com" || entries[3].Value != "web-farm" {
+		t.Errorf("fourth entry = %#v, want example.com -> web-farm", entries[3])
 	}
 }
 
