@@ -15,12 +15,15 @@
 package runtime
 
 import (
+	"errors"
 	"reflect"
 	"strings"
 	"testing"
 
 	"github.com/haproxytech/client-native/v6/models"
 	"github.com/stretchr/testify/require"
+
+	native_errors "github.com/haproxytech/client-native/v6/errors"
 )
 
 func TestParseMapEntriesFromFileLongLine(t *testing.T) {
@@ -147,7 +150,7 @@ func TestAddMapEntryEscapesKeyAndValue(t *testing.T) {
 	const name = "/etc/haproxy/maps/hosts.map"
 	haProxy.SetResponses(&map[string]string{
 		// not found -> no existing entry, AddMapEntry proceeds
-		"get map " + name + " my\\ key\n": "",
+		"get map " + name + " my\\ key\n": "type=str, case=sensitive, found=no\n",
 	})
 
 	s := &SingleRuntime{}
@@ -175,7 +178,7 @@ func TestSetDeleteGetMapEntryEscapeKeyAndValue(t *testing.T) {
 
 	const name = "/etc/haproxy/maps/hosts.map"
 	haProxy.SetResponses(&map[string]string{
-		"get map " + name + " my\\ key\n": "key=my key, value=old\n",
+		"get map " + name + " my\\ key\n": `type=str, case=sensitive, found=yes, idx=list, key="my key", value="old", type="str"` + "\n",
 	})
 
 	s := &SingleRuntime{}
@@ -216,7 +219,7 @@ func TestSingleWordMapEntryCommandsUnchanged(t *testing.T) {
 
 	const name = "/etc/haproxy/maps/hosts.map"
 	haProxy.SetResponses(&map[string]string{
-		"get map " + name + " key1\n": "",
+		"get map " + name + " key1\n": "type=str, case=sensitive, found=no\n",
 	})
 
 	s := &SingleRuntime{}
@@ -275,5 +278,62 @@ func TestAddMapEntryEscapesHeredocMarker(t *testing.T) {
 	}
 	if got := mapCommands(haProxy.Commands()); !reflect.DeepEqual(got, want) {
 		t.Errorf("commands = %q, want %q", got, want)
+	}
+}
+
+// HAProxy's `get map` reply is a single line such as:
+//
+//	type=str, case=sensitive, found=yes, idx=list, key="k2", value="hello, world", type="str"
+//
+// Key and value are quoted but not escaped, so splitting on ',' and '=' cuts
+// ordinary sentences short and makes keys containing '=' impossible to find.
+func TestGetMapEntryParsesQuotedResponse(t *testing.T) {
+	haProxy := NewHAProxyMock(t)
+	haProxy.Start()
+	defer haProxy.Stop()
+
+	const name = "/etc/haproxy/maps/hosts.map"
+	prefix := "type=str, case=sensitive, found=yes, idx=list, "
+	haProxy.SetResponses(&map[string]string{
+		"get map " + name + " dGVzdA==\n": prefix + `key="dGVzdA==", value="hello, world", type="str"` + "\n",
+		"get map " + name + " k1\n":       prefix + `key="k1", value="a=b, c", type="str"` + "\n",
+		"get map " + name + " k2\n":       prefix + `key="k2", value="say "hi"", type="str"` + "\n",
+		"get map " + name + " keyonly\n":  prefix + `key="keyonly", value="", type="str"` + "\n",
+		"get map " + name + " missing\n":  "type=str, case=sensitive, found=no\n",
+	})
+
+	s := &SingleRuntime{}
+	if err := s.Init(haProxy.Addr().String(), false); err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		id    string
+		key   string
+		value string
+		found bool
+	}{
+		{id: "dGVzdA==", key: "dGVzdA==", value: "hello, world", found: true},
+		{id: "k1", key: "k1", value: "a=b, c", found: true},
+		{id: "k2", key: "k2", value: `say "hi"`, found: true},
+		{id: "keyonly", key: "keyonly", value: "", found: true},
+		{id: "missing", found: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.id, func(t *testing.T) {
+			e, err := s.GetMapEntry(name, tt.id)
+			if !tt.found {
+				if !errors.Is(err, native_errors.ErrNotFound) {
+					t.Fatalf("GetMapEntry(%q) error = %v, want ErrNotFound", tt.id, err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("GetMapEntry(%q) error = %v", tt.id, err)
+			}
+			if e.Key != tt.key || e.Value != tt.value {
+				t.Errorf("GetMapEntry(%q) = %#v, want %q -> %q", tt.id, e, tt.key, tt.value)
+			}
+		})
 	}
 }
