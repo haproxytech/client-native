@@ -18,11 +18,13 @@ package runtime
 import (
 	"bufio"
 	"errors"
+	"io"
 	"net"
 	"os"
 	"strings"
 	"sync"
 	"testing"
+	"testing/iotest"
 	"time"
 
 	"github.com/Masterminds/semver/v3"
@@ -31,6 +33,17 @@ import (
 	"github.com/haproxytech/client-native/v35/runtime/options"
 	"github.com/stretchr/testify/assert"
 )
+
+func TestReadRuntimeResponse(t *testing.T) {
+	partial := io.MultiReader(strings.NewReader("partial"), iotest.ErrReader(os.ErrDeadlineExceeded))
+	reply, err := readRuntimeResponse(partial)
+	assert.ErrorIs(t, err, os.ErrDeadlineExceeded)
+	assert.Empty(t, reply)
+
+	reply, err = readRuntimeResponse(iotest.DataErrReader(strings.NewReader("complete\n> ")))
+	assert.NoError(t, err)
+	assert.Equal(t, "complete", reply)
+}
 
 type mapCommandSocket struct {
 	net.Listener
