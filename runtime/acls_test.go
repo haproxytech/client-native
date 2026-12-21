@@ -1,9 +1,12 @@
 package runtime
 
 import (
+	"errors"
 	"reflect"
+	"strings"
 	"testing"
 
+	native_errors "github.com/haproxytech/client-native/v5/errors"
 	"github.com/haproxytech/client-native/v5/models"
 )
 
@@ -524,5 +527,121 @@ func TestSingleRuntime_DeleteACLFileEntry(t *testing.T) {
 				t.Errorf("SingleRuntime.DeleteACLFileEntry() error = %v, wantErr %v", err, tt.wantErr)
 			}
 		})
+	}
+}
+
+// An ACL entry is one whole pattern and may contain spaces: everything after
+// the id belongs to it, in the runtime listing as well as in the file.
+func TestParseACLFileEntriesKeepsSpaces(t *testing.T) {
+	runtimeEntries, err := ParseACLFileEntries(strings.Join([]string{
+		"0x55c476034560 bad bot",
+		"0x55c475f602f0 googlebot/2.1 (+http://www.google.com/bot.html)",
+	}, "\n"), true)
+	if err != nil {
+		t.Fatalf("ParseACLFileEntries() error = %v", err)
+	}
+	if len(runtimeEntries) != 2 {
+		t.Fatalf("expected 2 entries, got %d: %#v", len(runtimeEntries), runtimeEntries)
+	}
+	if runtimeEntries[0].ID != "0x55c476034560" || runtimeEntries[0].Value != "bad bot" {
+		t.Errorf("first entry = %#v, want 0x55c476034560 -> %q", runtimeEntries[0], "bad bot")
+	}
+	if want := "googlebot/2.1 (+http://www.google.com/bot.html)"; runtimeEntries[1].Value != want {
+		t.Errorf("second entry = %#v, want %q", runtimeEntries[1], want)
+	}
+
+	fileEntries, err := ParseACLFileEntries("# comment\nbad bot\nkong/2.8\n", false)
+	if err != nil {
+		t.Fatalf("ParseACLFileEntries() error = %v", err)
+	}
+	if len(fileEntries) != 2 {
+		t.Fatalf("expected 2 entries, got %d: %#v", len(fileEntries), fileEntries)
+	}
+	if fileEntries[0].Value != "bad bot" || fileEntries[1].Value != "kong/2.8" {
+		t.Errorf("file entries = %#v, want bad bot and kong/2.8", fileEntries)
+	}
+}
+
+// The pattern is quoted in the get acl reply but not escaped, so it may contain
+// ',' and '=', which a split on those characters cannot survive.
+func TestGetACLFileEntryParsesQuotedPattern(t *testing.T) {
+	haProxy := NewHAProxyMock(t)
+	haProxy.Start()
+	defer haProxy.Stop()
+
+	haProxy.SetResponses(&map[string]string{
+		"get acl #0 bad,\\ bot=x\n": `type=str, case=sensitive, match=yes, idx=tree, pattern="bad, bot=x"` + "\n",
+		"get acl #0 absent\n":       "type=str, case=sensitive, match=no\n",
+	})
+
+	s := &SingleRuntime{}
+	if err := s.Init(haProxy.Addr().String(), -1, -1); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := s.GetACLFileEntry("0", "bad, bot=x")
+	if err != nil {
+		t.Fatalf("GetACLFileEntry() error = %v", err)
+	}
+	if got.Value != "bad, bot=x" {
+		t.Errorf("GetACLFileEntry() = %#v, want %q", got, "bad, bot=x")
+	}
+
+	if _, err := s.GetACLFileEntry("0", "absent"); !errors.Is(err, native_errors.ErrNotFound) {
+		t.Errorf("GetACLFileEntry(absent) error = %v, want ErrNotFound", err)
+	}
+}
+
+// ACL patterns go through the same escaping as map entries: without it HAProxy
+// stores only the first word, and a pattern ending in "<<" stalls the socket.
+func TestACLFileEntryEscapesPattern(t *testing.T) {
+	haProxy := NewHAProxyMock(t)
+	haProxy.Start()
+	defer haProxy.Stop()
+
+	haProxy.SetResponses(&map[string]string{
+		"get acl #0 bad\\ bot\n":       "type=str, case=sensitive, match=no\n",
+		"add acl #0 bad\\ bot\n":       "",
+		"del acl #0 bad\\ bot\n":       "",
+		"get acl #0 a\\ \\<\\<\n":      "type=str, case=sensitive, match=no\n",
+		"add acl #0 a\\ \\<\\<\n":      "",
+		"add acl @5 0 versioned bot\n": "",
+	})
+
+	s := &SingleRuntime{}
+	if err := s.Init(haProxy.Addr().String(), -1, -1); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := s.AddACLFileEntry("0", "bad bot"); err != nil {
+		t.Fatalf("AddACLFileEntry() error = %v", err)
+	}
+	if err := s.DeleteACLFileEntry("0", "bad bot"); err != nil {
+		t.Fatalf("DeleteACLFileEntry() error = %v", err)
+	}
+	if err := s.AddACLFileEntry("0", "a <<"); err != nil {
+		t.Fatalf("AddACLFileEntry(a <<) error = %v", err)
+	}
+	// the atomic path goes through AddACLVersioned
+	if err := s.AddACLVersioned("5", "0", "versioned bot"); err != nil {
+		t.Fatalf("AddACLVersioned() error = %v", err)
+	}
+
+	want := []string{
+		"get acl #0 bad\\ bot\n",
+		"add acl #0 bad\\ bot\n",
+		"del acl #0 bad\\ bot\n",
+		"get acl #0 a\\ \\<\\<\n",
+		"add acl #0 a\\ \\<\\<\n",
+		"add acl @5 0 versioned\\ bot\n",
+	}
+	var got []string
+	for _, c := range haProxy.Commands() {
+		if strings.HasPrefix(c, "get acl ") || strings.HasPrefix(c, "add acl ") || strings.HasPrefix(c, "del acl ") {
+			got = append(got, c)
+		}
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("commands = %q, want %q", got, want)
 	}
 }
