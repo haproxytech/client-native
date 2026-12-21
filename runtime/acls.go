@@ -125,24 +125,28 @@ func ParseACLFileEntries(output string, hasID bool) (models.ACLFilesEntries, err
 	return me, nil
 }
 
-// parseACLFileEntry parses one entry in one Acl file/runtime and returns it structured
+// parseACLFileEntry parses one entry in one Acl file/runtime and returns it
+// structured. An ACL entry is one whole pattern and may contain spaces, so
+// everything after the id is the value and must be kept verbatim.
 func parseACLFileEntry(line string, hasID bool) *models.ACLFileEntry {
-	if line == "" || strings.HasPrefix(strings.TrimSpace(line), "#") {
-		return nil
-	}
-
-	parts := strings.Fields(line)
-	if len(parts) < 2 {
+	line = strings.TrimSpace(line)
+	if line == "" || strings.HasPrefix(line, "#") {
 		return nil
 	}
 
 	m := &models.ACLFileEntry{}
 	if hasID {
-		m.ID = parts[0] // acl entries from runtime have ID
-		m.Value = parts[1]
-	} else {
-		m.Value = parts[0]
+		i := strings.IndexAny(line, " \t")
+		if i < 0 {
+			return nil
+		}
+		m.ID, line = line[:i], strings.TrimLeft(line[i:], " \t")
 	}
+	if line == "" {
+		return nil
+	}
+
+	m.Value = line
 	return m
 }
 
@@ -151,11 +155,15 @@ func (s *SingleRuntime) AddACLFileEntry(aclID, value string) error {
 	if aclID == "" || value == "" {
 		return fmt.Errorf("%s %w", "One or more Arguments empty", native_errors.ErrGeneral)
 	}
+	eValue, err := escapeRuntimeArg(value)
+	if err != nil {
+		return err
+	}
 	m, _ := s.GetACLFileEntry(aclID, value)
 	if m != nil {
 		return fmt.Errorf("%w", native_errors.ErrAlreadyExists)
 	}
-	cmd := fmt.Sprintf("add acl #%s %s", aclID, value)
+	cmd := fmt.Sprintf("add acl #%s %s", aclID, eValue)
 	response, err := s.ExecuteWithResponse(cmd)
 	if err != nil {
 		return fmt.Errorf("%s %w", err.Error(), native_errors.ErrGeneral)
@@ -184,7 +192,11 @@ func (s *SingleRuntime) PrepareACL(aclID string) (string, error) {
 }
 
 func (s *SingleRuntime) AddACLVersioned(version, aclID, value string) error {
-	cmd := fmt.Sprintf("add acl @%s %s %s", version, aclID, value)
+	eValue, err := escapeRuntimeArg(value)
+	if err != nil {
+		return err
+	}
+	cmd := fmt.Sprintf("add acl @%s %s %s", version, aclID, eValue)
 	if err := s.Execute(cmd); err != nil {
 		return fmt.Errorf("%s %w", err.Error(), native_errors.ErrGeneral)
 	}
@@ -201,29 +213,44 @@ func (s *SingleRuntime) CommitACL(version, aclID string) error {
 
 // GetACLFileEntry returns one Acl runtime setting
 func (s *SingleRuntime) GetACLFileEntry(aclID, value string) (*models.ACLFileEntry, error) {
-	cmd := fmt.Sprintf("get acl #%s %s", aclID, value)
+	eValue, err := escapeRuntimeArg(value)
+	if err != nil {
+		return nil, err
+	}
+	cmd := fmt.Sprintf("get acl #%s %s", aclID, eValue)
 	response, err := s.ExecuteWithResponse(cmd)
 	if err != nil {
 		return nil, fmt.Errorf("%s %w", err.Error(), native_errors.ErrNotFound)
 	}
 
-	matched := false
-	m := &models.ACLFileEntry{}
-	parts := strings.SplitSeq(response, ",")
-	for p := range parts {
-		kv := strings.Split(p, "=")
-		switch key := strings.TrimSpace(kv[0]); key {
-		case "pattern":
-			m.Value = strings.Trim(strings.TrimSpace(kv[1]), "\"")
-		case "match":
-			matched = true
-		}
-	}
-
-	if m.Value == "" || !matched {
+	m, ok := parseACLFileEntryResponse(response)
+	if !ok {
 		return nil, fmt.Errorf("%s %w", value, native_errors.ErrNotFound)
 	}
 	return m, nil
+}
+
+// parseACLFileEntryResponse extracts the pattern from HAProxy's `get acl` reply,
+// which looks like:
+//
+//	type=str, case=sensitive, match=yes, idx=tree, pattern="bad bot"
+//
+// The pattern is quoted but not escaped and may contain ',' and '=', so it is
+// delimited by its label and closes at the last quote of the line. There is no
+// pattern at all when the sample does not match.
+func parseACLFileEntryResponse(response string) (*models.ACLFileEntry, bool) {
+	if !strings.Contains(response, "match=yes") {
+		return nil, false
+	}
+	_, rest, ok := strings.Cut(response, `pattern="`)
+	if !ok {
+		return nil, false
+	}
+	value, _, ok := strings.CutLast(rest, `"`)
+	if !ok {
+		return nil, false
+	}
+	return &models.ACLFileEntry{Value: value}, true
 }
 
 // DeleteACLFileEntry deletes all the Acl entries from the Acl by its value
@@ -231,7 +258,11 @@ func (s *SingleRuntime) DeleteACLFileEntry(aclID, value string) error {
 	if aclID == "" || value == "" {
 		return fmt.Errorf("%s %w", "One or more Arguments empty", native_errors.ErrGeneral)
 	}
-	cmd := fmt.Sprintf("del acl #%s %s", aclID, value)
+	eValue, err := escapeRuntimeArg(value)
+	if err != nil {
+		return err
+	}
+	cmd := fmt.Sprintf("del acl #%s %s", aclID, eValue)
 	response, err := s.ExecuteWithResponse(cmd)
 	if err != nil {
 		return fmt.Errorf("%s %w", err.Error(), native_errors.ErrNotFound)
