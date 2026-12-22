@@ -21,6 +21,7 @@ const configFull = `# _version=10
 
 # some random global comment
 global
+  expose-experimental-directives
   daemon
   master-worker
   nbproc 5
