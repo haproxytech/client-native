@@ -423,11 +423,14 @@ func getServerOption(option string) ServerOption {
 		return factoryMethod()
 	}
 
-	option = strings.Split(option, "(")[0]
-
-	if factoryMethod, found := serverParamOptionFactoryMethods[option]; found {
+	opt, _, foundParen := strings.Cut(option, "(")
+	if !foundParen {
+		return nil
+	}
+	if factoryMethod, found := serverParamOptionFactoryMethods[opt]; found {
 		return factoryMethod()
 	}
+
 	return nil
 }
 
