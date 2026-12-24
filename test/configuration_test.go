@@ -950,7 +950,7 @@ peers mycluster
   table t9 type string len 1000 size 200k expire 5m write-to t2 nopurge store gpc0,conn_rate(30s)
 
 resolvers test
-  nameserver dns1 10.0.0.1:53
+  nameserver dns1 10.0.0.1:53 interface lo
   accepted_payload_size 8192
   resolve_retries       3
   timeout resolve       1s
