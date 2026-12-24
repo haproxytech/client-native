@@ -169,6 +169,10 @@ func (s ServerParams) Equal(t ServerParams, opts ...Options) bool {
 		return false
 	}
 
+	if s.Interface != t.Interface {
+		return false
+	}
+
 	if !equalPointers(s.LogBufsize, t.LogBufsize) {
 		return false
 	}
@@ -565,6 +569,10 @@ func (s ServerParams) Diff(t ServerParams, opts ...Options) map[string][]interfa
 
 	if !equalPointers(s.Inter, t.Inter) {
 		diff["Inter"] = []interface{}{ValueOrNil(s.Inter), ValueOrNil(t.Inter)}
+	}
+
+	if s.Interface != t.Interface {
+		diff["Interface"] = []interface{}{s.Interface, t.Interface}
 	}
 
 	if !equalPointers(s.LogBufsize, t.LogBufsize) {

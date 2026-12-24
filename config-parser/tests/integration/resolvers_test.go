@@ -32,6 +32,7 @@ func TestWholeConfigsSectionsResolvers(t *testing.T) {
 	}{
 		{"resolvers_nameserverdns11000153", resolvers_nameserverdns11000153},
 		{"resolvers_nameserverdns11000153comment", resolvers_nameserverdns11000153comment},
+		{"resolvers_nameserverdns11000153interfacelo", resolvers_nameserverdns11000153interfacelo},
 	}
 	for _, config := range tests {
 		t.Run(config.Name, func(t *testing.T) {

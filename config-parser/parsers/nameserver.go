@@ -21,6 +21,7 @@ import (
 
 	"github.com/haproxytech/client-native/v5/config-parser/common"
 	"github.com/haproxytech/client-native/v5/config-parser/errors"
+	"github.com/haproxytech/client-native/v5/config-parser/params"
 	"github.com/haproxytech/client-native/v5/config-parser/types"
 )
 
@@ -30,14 +31,23 @@ type Nameserver struct {
 }
 
 func (l *Nameserver) parse(line string, parts []string, comment string) (*types.Nameserver, error) {
-	if len(parts) >= 3 {
-		return &types.Nameserver{
-			Name:    parts[1],
-			Address: parts[2],
-			Comment: comment,
-		}, nil
+	if len(parts) < 3 {
+		return nil, &errors.ParseError{Parser: l.GetParserName(), Line: line}
 	}
-	return nil, &errors.ParseError{Parser: "Nameserver", Line: line}
+
+	ns := &types.Nameserver{
+		Name:    parts[1],
+		Address: parts[2],
+		Comment: comment,
+	}
+
+	if len(parts) == 3 {
+		return ns, nil
+	}
+
+	ns.Params = params.ParseServerOptions(parts[3:])
+
+	return ns, nil
 }
 
 func (l *Nameserver) Result() ([]common.ReturnResultLine, error) {
@@ -45,10 +55,14 @@ func (l *Nameserver) Result() ([]common.ReturnResultLine, error) {
 		return nil, errors.ErrFetch
 	}
 	result := make([]common.ReturnResultLine, len(l.data))
-	for index, nameserver := range l.data {
-		result[index] = common.ReturnResultLine{
-			Data:    fmt.Sprintf("nameserver %s %s", nameserver.Name, nameserver.Address),
-			Comment: nameserver.Comment,
+	for i, ns := range l.data {
+		line := fmt.Sprintf("%s %s %s", l.GetParserName(), ns.Name, ns.Address)
+		if param := params.ServerOptionsString(ns.Params); param != "" {
+			line += " " + param
+		}
+		result[i] = common.ReturnResultLine{
+			Data:    line,
+			Comment: ns.Comment,
 		}
 	}
 	return result, nil

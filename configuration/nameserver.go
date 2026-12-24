@@ -18,11 +18,10 @@ package configuration
 import (
 	"errors"
 	"fmt"
-	"strconv"
-	"strings"
 
 	strfmt "github.com/go-openapi/strfmt"
 	parser "github.com/haproxytech/client-native/v5/config-parser"
+	"github.com/haproxytech/client-native/v5/config-parser/common"
 	parser_errors "github.com/haproxytech/client-native/v5/config-parser/errors"
 	"github.com/haproxytech/client-native/v5/config-parser/types"
 
@@ -39,7 +38,7 @@ type Nameserver interface {
 }
 
 // GetNameservers returns configuration version and an array of
-// configured namservers in the specified resolvers section. Returns error on fail.
+// configured nameservers in the specified resolvers section. Returns error on fail.
 func (c *client) GetNameservers(resolverSection string, transactionID string) (int64, models.Nameservers, error) {
 	p, err := c.GetParser(transactionID)
 	if err != nil {
@@ -171,7 +170,7 @@ func ParseNameservers(resolverSection string, p parser.Parser) (models.Nameserve
 		return nil, misc.CreateTypeAssertError("nameserver")
 	}
 	for _, e := range nameservers {
-		pe := ParseNameserver(e)
+		pe := ParseNameserver(e, resolverSection)
 		if pe != nil {
 			nameserver = append(nameserver, pe)
 		}
@@ -179,28 +178,15 @@ func ParseNameservers(resolverSection string, p parser.Parser) (models.Nameserve
 	return nameserver, nil
 }
 
-func ParseNameserver(p types.Nameserver) *models.Nameserver {
-	parts := strings.Split(p.Address, ":")
-	if len(parts) < 1 {
-		return nil
-	}
-	ip := parts[0]
-	if len(parts) > 1 {
-		port, err := strconv.ParseInt(parts[1], 10, 64)
-		if err != nil {
-			return nil
-		}
-		return &models.Nameserver{
-			Address: &ip,
-			Port:    &port,
-			Name:    p.Name,
-		}
-	}
-	return &models.Nameserver{
-		Address: &ip,
-		Port:    nil,
+func ParseNameserver(p types.Nameserver, resolverSection string) *models.Nameserver {
+	ip, port := common.ParseAddress(p.Address)
+	ns := &models.Nameserver{
 		Name:    p.Name,
+		Address: &ip,
+		Port:    port,
 	}
+	parseServerParams(p.Params, &ns.ServerParams)
+	return ns
 }
 
 func SerializeNameserver(pe models.Nameserver) types.Nameserver {
@@ -214,6 +200,7 @@ func SerializeNameserver(pe models.Nameserver) types.Nameserver {
 	return types.Nameserver{
 		Address: addr,
 		Name:    pe.Name,
+		Params:  SerializeServerParams(pe.ServerParams),
 	}
 }
 
