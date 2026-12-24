@@ -27,11 +27,12 @@ import (
 
 func TestNameserver(t *testing.T) {
 	tests := map[string]bool{
-		"nameserver dns1 10.0.0.1:53":           true,
-		"nameserver dns1 10.0.0.1:53 # comment": true,
-		"nameserver":                            false,
-		"---":                                   false,
-		"--- ---":                               false,
+		"nameserver dns1 10.0.0.1:53":              true,
+		"nameserver dns1 10.0.0.1:53 # comment":    true,
+		"nameserver dns1 10.0.0.1:53 interface lo": true,
+		"nameserver": false,
+		"---":        false,
+		"--- ---":    false,
 	}
 	parser := &parsers.Nameserver{}
 	for command, shouldPass := range tests {
