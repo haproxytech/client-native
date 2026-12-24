@@ -1186,10 +1186,12 @@ type Stick struct {
 //is:multiple
 //test:ok:nameserver dns1 10.0.0.1:53
 //test:ok:nameserver dns1 10.0.0.1:53 # comment
+//test:ok:nameserver dns1 10.0.0.1:53 interface lo
 //test:fail:nameserver
 type Nameserver struct {
 	Name    string
 	Address string
+	Params  []params.ServerOption
 	Comment string
 }
 

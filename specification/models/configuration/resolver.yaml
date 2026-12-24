@@ -81,23 +81,25 @@ resolver_base:
 nameserver:
   title: Nameserver
   description: Nameserver used in Runtime DNS configuration
-  type: object
-  required:
-    - name
-    - address
-  properties:
-    name:
-      type: string
-      pattern: '^[A-Za-z0-9-_.:${}"]+$'
-      x-nullable: false
-    address:
-      type: string
-      pattern: '^[^\s]+$'
-    port:
-      type: integer
-      x-nullable: true
-      minimum: 1
-      maximum: 65535
+  allOf:
+    - $ref: '#/definitions/server_params'
+    - type: object
+      required:
+        - name
+        - address
+      properties:
+        name:
+          type: string
+          pattern: '^[A-Za-z0-9-_.:${}"]+$'
+          x-nullable: false
+        address:
+          type: string
+          pattern: '^[^\s]+$'
+        port:
+          type: integer
+          x-nullable: true
+          minimum: 1
+          maximum: 65535
   example:
     name: ns1
     address: 10.0.0.1

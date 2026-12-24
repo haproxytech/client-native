@@ -671,6 +671,10 @@ definitions:
         x-default-unit: ms
         x-duration: true
         x-nullable: true
+      interface:
+        description: Restricts the socket to a specific network interface.
+        pattern: ^[^\s]+$
+        type: string
       log-bufsize:
         type: integer
         x-nullable: true
@@ -10148,29 +10152,31 @@ definitions:
     items:
       $ref: '#/definitions/resolver'
   nameserver:
+    allOf:
+      - $ref: '#/definitions/server_params'
+      - properties:
+          address:
+            pattern: ^[^\s]+$
+            type: string
+          name:
+            pattern: ^[A-Za-z0-9-_.:${}"]+$
+            type: string
+            x-nullable: false
+          port:
+            maximum: 65535
+            minimum: 1
+            type: integer
+            x-nullable: true
+        required:
+          - name
+          - address
+        type: object
     description: Nameserver used in Runtime DNS configuration
     example:
       address: 10.0.0.1
       name: ns1
       port: 53
-    properties:
-      address:
-        pattern: ^[^\s]+$
-        type: string
-      name:
-        pattern: ^[A-Za-z0-9-_.:${}"]+$
-        type: string
-        x-nullable: false
-      port:
-        maximum: 65535
-        minimum: 1
-        type: integer
-        x-nullable: true
-    required:
-      - name
-      - address
     title: Nameserver
-    type: object
   nameservers:
     title: Nameservers
     description: Nameservers array

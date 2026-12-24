@@ -155,6 +155,9 @@ func (rec ServerParams) Diff(obj ServerParams, opts ...eqdiff.GoMethodGenOptions
 		}
 		diff["Inter"+diffKey] = diffValue
 	}
+	if rec.Interface != obj.Interface {
+		diff["Interface"] = []interface{}{rec.Interface, obj.Interface}
+	}
 	for diffKey, diffValue := range DiffPointerInt64(rec.LogBufsize, obj.LogBufsize, opts...) {
 		if diffKey != "" && diffKey[0] != '.' && diffKey[0] != '[' {
 			diffKey = "." + diffKey

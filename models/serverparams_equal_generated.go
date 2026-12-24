@@ -58,6 +58,7 @@ func (rec ServerParams) Equal(obj ServerParams, opts ...eqdiff.GoMethodGenOption
 		EqualPointerInt64(rec.HealthCheckPort, obj.HealthCheckPort, opts...) &&
 		EqualPointerString(rec.InitAddr, obj.InitAddr, opts...) &&
 		EqualPointerInt64(rec.Inter, obj.Inter, opts...) &&
+		rec.Interface == obj.Interface &&
 		EqualPointerInt64(rec.LogBufsize, obj.LogBufsize, opts...) &&
 		rec.LogProto == obj.LogProto &&
 		rec.Maintenance == obj.Maintenance &&
