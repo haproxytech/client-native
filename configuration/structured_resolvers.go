@@ -183,7 +183,7 @@ func serializeResolverSection(a StructuredToParserArgs, r *models.Resolver) erro
 		return err
 	}
 	for _, ns := range misc.SortedByKey(r.Nameservers) {
-		if err = p.Insert(parser.Resolvers, r.Name, "nameserver", SerializeNameserver(ns), -1); err != nil {
+		if err = p.Insert(parser.Resolvers, r.Name, "nameserver", SerializeNameserver(ns, a.Options), -1); err != nil {
 			return a.HandleError(ns.Name, ResolverParentName, r.Name, a.TID, a.TID == "", err)
 		}
 	}
