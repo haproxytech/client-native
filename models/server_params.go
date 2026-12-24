@@ -221,6 +221,11 @@ type ServerParams struct {
 	// +kubebuilder:validation:Minimum=0
 	Inter *int64 `json:"inter,omitempty"`
 
+	// Restricts the socket to a specific network interface.
+	// Pattern: ^[^\s]+$
+	// +kubebuilder:validation:Pattern=`^[^\s]+$`
+	Interface string `json:"interface,omitempty"`
+
 	// log bufsize
 	LogBufsize *int64 `json:"log-bufsize,omitempty"`
 
@@ -622,6 +627,10 @@ func (m *ServerParams) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateInter(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateInterface(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -1581,6 +1590,18 @@ func (m *ServerParams) validateInter(formats strfmt.Registry) error {
 	}
 
 	if err := validate.MinimumInt("inter", "body", *m.Inter, 0, false); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *ServerParams) validateInterface(formats strfmt.Registry) error {
+	if swag.IsZero(m.Interface) { // not required
+		return nil
+	}
+
+	if err := validate.Pattern("interface", "body", m.Interface, `^[^\s]+$`); err != nil {
 		return err
 	}
 

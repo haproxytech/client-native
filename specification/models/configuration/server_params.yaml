@@ -211,6 +211,10 @@ server_params:
       x-nullable: true
       x-duration: true
       x-default-unit: ms
+    interface:
+      type: string
+      pattern: ^[^\s]+$
+      description: Restricts the socket to a specific network interface.
     fastinter:
       type: integer
       minimum: 0

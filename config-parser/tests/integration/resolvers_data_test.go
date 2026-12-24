@@ -25,3 +25,7 @@ const resolvers_nameserverdns11000153comment = `
 resolvers test
   nameserver dns1 10.0.0.1:53 # comment
 `
+const resolvers_nameserverdns11000153interfacelo = `
+resolvers test
+  nameserver dns1 10.0.0.1:53 interface lo
+`

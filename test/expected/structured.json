@@ -3621,7 +3621,8 @@
                 "dns1": {
                     "address": "10.0.0.1",
                     "name": "dns1",
-                    "port": 53
+                    "port": 53,
+                    "interface": "lo"
                 }
             }
         }

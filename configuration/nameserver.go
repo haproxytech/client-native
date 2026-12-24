@@ -18,13 +18,13 @@ package configuration
 import (
 	"errors"
 	"fmt"
-	"strconv"
-	"strings"
 
 	strfmt "github.com/go-openapi/strfmt"
 	parser "github.com/haproxytech/client-native/v6/config-parser"
+	"github.com/haproxytech/client-native/v6/config-parser/common"
 	parser_errors "github.com/haproxytech/client-native/v6/config-parser/errors"
 	"github.com/haproxytech/client-native/v6/config-parser/types"
+	"github.com/haproxytech/client-native/v6/configuration/options"
 
 	"github.com/haproxytech/client-native/v6/misc"
 	"github.com/haproxytech/client-native/v6/models"
@@ -39,7 +39,7 @@ type Nameserver interface {
 }
 
 // GetNameservers returns configuration version and an array of
-// configured namservers in the specified resolvers section. Returns error on fail.
+// configured nameservers in the specified resolvers section. Returns error on fail.
 func (c *client) GetNameservers(resolverSection string, transactionID string) (int64, models.Nameservers, error) {
 	p, err := c.GetParser(transactionID)
 	if err != nil {
@@ -121,7 +121,7 @@ func (c *client) CreateNameserver(resolverSection string, data *models.Nameserve
 		return c.HandleError(data.Name, ResolverParentName, resolverSection, t, transactionID == "", e)
 	}
 
-	if err := p.Insert(parser.Resolvers, resolverSection, "nameserver", SerializeNameserver(*data), -1); err != nil {
+	if err := p.Insert(parser.Resolvers, resolverSection, "nameserver", SerializeNameserver(*data, &c.ConfigurationOptions), -1); err != nil {
 		return c.HandleError(data.Name, ResolverParentName, resolverSection, t, transactionID == "", err)
 	}
 
@@ -148,7 +148,7 @@ func (c *client) EditNameserver(name string, resolverSection string, data *model
 		return c.HandleError(data.Name, ResolverParentName, resolverSection, t, transactionID == "", e)
 	}
 
-	if err := p.Set(parser.Resolvers, resolverSection, "nameserver", SerializeNameserver(*data), i); err != nil {
+	if err := p.Set(parser.Resolvers, resolverSection, "nameserver", SerializeNameserver(*data, &c.ConfigurationOptions), i); err != nil {
 		return c.HandleError(data.Name, ResolverParentName, resolverSection, t, transactionID == "", err)
 	}
 
@@ -171,7 +171,7 @@ func ParseNameservers(resolverSection string, p parser.Parser) (models.Nameserve
 		return nil, misc.CreateTypeAssertError("nameserver")
 	}
 	for _, e := range nameservers {
-		pe := ParseNameserver(e)
+		pe := ParseNameserver(e, resolverSection)
 		if pe != nil {
 			nameserver = append(nameserver, pe)
 		}
@@ -179,33 +179,19 @@ func ParseNameservers(resolverSection string, p parser.Parser) (models.Nameserve
 	return nameserver, nil
 }
 
-func ParseNameserver(p types.Nameserver) *models.Nameserver {
-	parts := strings.Split(p.Address, ":")
-	if len(parts) < 1 {
-		return nil
-	}
-	ip := parts[0]
-	if len(parts) > 1 {
-		port, err := strconv.ParseInt(parts[1], 10, 64)
-		if err != nil {
-			return nil
-		}
-		return &models.Nameserver{
-			Address:  &ip,
-			Port:     &port,
-			Name:     p.Name,
-			Metadata: parseMetadata(p.Comment),
-		}
-	}
-	return &models.Nameserver{
-		Address:  &ip,
-		Port:     nil,
+func ParseNameserver(p types.Nameserver, resolverSection string) *models.Nameserver {
+	ip, port := common.ParseAddress(p.Address)
+	ns := &models.Nameserver{
 		Name:     p.Name,
-		Metadata: parseMetadata(p.Comment),
+		Address:  &ip,
+		Port:     port,
+		Metadata: misc.ParseMetadata(p.Comment),
 	}
+	parseServerParams(p.Params, &ns.ServerParams)
+	return ns
 }
 
-func SerializeNameserver(pe models.Nameserver) types.Nameserver {
+func SerializeNameserver(pe models.Nameserver, opt *options.ConfigurationOptions) types.Nameserver {
 	addr := ""
 	if pe.Address != nil {
 		addr = *pe.Address
@@ -220,6 +206,7 @@ func SerializeNameserver(pe models.Nameserver) types.Nameserver {
 	return types.Nameserver{
 		Address: addr,
 		Name:    pe.Name,
+		Params:  SerializeServerParams(pe.ServerParams, opt),
 		Comment: comment,
 	}
 }
