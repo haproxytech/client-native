@@ -17,10 +17,9 @@ limitations under the License.
 package parsers
 
 import (
-	"fmt"
-
 	"github.com/haproxytech/client-native/v6/config-parser/common"
 	"github.com/haproxytech/client-native/v6/config-parser/errors"
+	"github.com/haproxytech/client-native/v6/config-parser/params"
 	"github.com/haproxytech/client-native/v6/config-parser/types"
 )
 
@@ -30,14 +29,27 @@ type Nameserver struct {
 }
 
 func (l *Nameserver) parse(line string, parts []string, comment string) (*types.Nameserver, error) {
-	if len(parts) >= 3 {
-		return &types.Nameserver{
-			Name:    parts[1],
-			Address: parts[2],
-			Comment: comment,
-		}, nil
+	if len(parts) < 3 {
+		return nil, &errors.ParseError{Parser: l.GetParserName(), Line: line}
 	}
-	return nil, &errors.ParseError{Parser: "Nameserver", Line: line}
+
+	ns := &types.Nameserver{
+		Name:    parts[1],
+		Address: parts[2],
+		Comment: comment,
+	}
+
+	if len(parts) == 3 {
+		return ns, nil
+	}
+
+	sp, err := params.ParseServerOptions(parts[3:])
+	if err != nil {
+		return nil, &errors.ParseError{Parser: l.GetParserName(), Line: line, Message: err.Error()}
+	}
+	ns.Params = sp
+
+	return ns, nil
 }
 
 func (l *Nameserver) Result() ([]common.ReturnResultLine, error) {
@@ -45,10 +57,10 @@ func (l *Nameserver) Result() ([]common.ReturnResultLine, error) {
 		return nil, errors.ErrFetch
 	}
 	result := make([]common.ReturnResultLine, len(l.data))
-	for index, nameserver := range l.data {
-		result[index] = common.ReturnResultLine{
-			Data:    fmt.Sprintf("nameserver %s %s", nameserver.Name, nameserver.Address),
-			Comment: nameserver.Comment,
+	for i, ns := range l.data {
+		result[i] = common.ReturnResultLine{
+			Data:    common.SmartJoin(l.GetParserName(), ns.Name, ns.Address, params.ServerOptionsString(ns.Params)),
+			Comment: ns.Comment,
 		}
 	}
 	return result, nil

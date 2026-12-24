@@ -923,7 +923,7 @@ program test_2
   no option start-on-reload
 
 resolvers test
-  nameserver dns1 10.0.0.1:53
+  nameserver dns1 10.0.0.1:53 interface lo
   accepted_payload_size 8192
   resolve_retries       3
   timeout resolve       1s

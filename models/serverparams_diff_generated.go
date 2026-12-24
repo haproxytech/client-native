@@ -176,6 +176,9 @@ func (rec ServerParams) Diff(obj ServerParams, opts ...eqdiff.GoMethodGenOptions
 		}
 		diff["Inter"+diffKey] = diffValue
 	}
+	if rec.Interface != obj.Interface {
+		diff["Interface"] = []interface{}{rec.Interface, obj.Interface}
+	}
 	if rec.Ktls != obj.Ktls {
 		diff["Ktls"] = []interface{}{rec.Ktls, obj.Ktls}
 	}

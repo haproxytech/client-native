@@ -407,6 +407,8 @@ func parseServerParams(serverOptions []params.ServerOption, serverParams *models
 				serverParams.InitState = v.Value
 			case "inter":
 				serverParams.Inter = misc.ParseTimeout(v.Value)
+			case "interface":
+				serverParams.Interface = v.Value
 			case "fastinter":
 				serverParams.Fastinter = misc.ParseTimeout(v.Value)
 			case "downinter":
@@ -503,7 +505,7 @@ func parseServerParams(serverOptions []params.ServerOption, serverParams *models
 				serverParams.Sni = v.Value
 			case "source":
 				serverParams.Source = v.Value
-			case "usesrc", "interface":
+			case "usesrc":
 				sourceArgs = append(sourceArgs, v.Name+" "+v.Value)
 			case "ssl-max-ver":
 				serverParams.SslMaxVer = v.Value
@@ -812,6 +814,9 @@ func SerializeServerParams(s models.ServerParams, opt *options.ConfigurationOpti
 	}
 	if s.Inter != nil {
 		options = append(options, &params.ServerOptionValue{Name: "inter", Value: misc.SerializeTime(*s.Inter, opt.PreferredTimeSuffix)})
+	}
+	if s.Interface != "" {
+		options = append(options, &params.ServerOptionValue{Name: "interface", Value: s.Interface})
 	}
 	if s.Fastinter != nil {
 		options = append(options, &params.ServerOptionValue{Name: "fastinter", Value: misc.SerializeTime(*s.Fastinter, opt.PreferredTimeSuffix)})
