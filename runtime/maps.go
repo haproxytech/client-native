@@ -1,7 +1,6 @@
 package runtime
 
 import (
-	"bufio"
 	"bytes"
 	"fmt"
 	"io"
@@ -13,6 +12,7 @@ import (
 	"github.com/google/renameio"
 
 	native_errors "github.com/haproxytech/client-native/v5/errors"
+	"github.com/haproxytech/client-native/v5/misc"
 	"github.com/haproxytech/client-native/v5/models"
 )
 
@@ -189,7 +189,7 @@ func parseMapEntry(line string, hasID bool) *models.MapEntry {
 func parseMapEntriesFromFile(inputFile io.Reader, hasID bool) models.MapEntries {
 	me := models.MapEntries{}
 
-	scanner := bufio.NewScanner(inputFile)
+	scanner := misc.NewLineScanner(inputFile)
 	for scanner.Scan() {
 		e := parseMapEntry(scanner.Text(), hasID)
 		if e != nil {
