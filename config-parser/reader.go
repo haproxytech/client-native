@@ -30,6 +30,10 @@ import (
 	"github.com/haproxytech/client-native/v6/config-parser/types"
 )
 
+// maxLineWords is the number of words HAProxy allows on a line, so no keyword
+// has more. Trying every start of a longer line as a keyword can take minutes.
+const maxLineWords = 64
+
 func (p *configParser) LoadData(path string) error {
 	if p.Options.Log {
 		p.Options.Logger.Debugf("%sreading data from %s", p.Options.LogPrefix, path)
@@ -127,7 +131,7 @@ func (p *configParser) ProcessLine(line string, parts []string, comment string, 
 		parsers = append(parsers, config.Active.Parsers[string(config.Active.ParserSequence[0])])
 	}
 	// We add iteratively the different parts to form a potential parser name
-	for i := 1; i <= len(parts) && !config.HasDefaultParser; i++ {
+	for i := 1; i <= min(len(parts), maxLineWords) && !config.HasDefaultParser; i++ {
 		parserName := strings.Join(parts[:i], " ")
 		if parserName == "" {
 			continue
@@ -143,7 +147,7 @@ func (p *configParser) ProcessLine(line string, parts []string, comment string, 
 		}
 	}
 	if (len(parsers) < 2) && len(parts) > 0 && parts[0] == "no" {
-		for i := 2; i <= len(parts) && !config.HasDefaultParser; i++ {
+		for i := 2; i <= min(len(parts), maxLineWords) && !config.HasDefaultParser; i++ {
 			if parserFound, ok := config.Active.Parsers[strings.Join(parts[1:i], " ")]; ok {
 				parsers = append(parsers, parserFound)
 				break
