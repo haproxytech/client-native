@@ -58,8 +58,17 @@ func (c *client) InitTransactionParsers() error {
 
 // GetParserTransactions returns parser transactions
 func (c *client) GetParserTransactions() models.Transactions {
-	transactions := models.Transactions{}
+	// GetVersion takes clientMu itself, so only the IDs are read under it. A
+	// transaction that ends meanwhile has no version anymore and is left out.
+	c.clientMu.Lock()
+	ids := make([]string, 0, len(c.parsers))
 	for tID := range c.parsers {
+		ids = append(ids, tID)
+	}
+	c.clientMu.Unlock()
+
+	transactions := models.Transactions{}
+	for _, tID := range ids {
 		v, err := c.GetVersion(tID)
 		if err == nil {
 			t := &models.Transaction{
