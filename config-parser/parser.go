@@ -121,6 +121,7 @@ type configParser struct {
 
 func New(opt ...options.ParserOption) (Parser, error) {
 	p := &configParser{
+		mutex:                   &sync.Mutex{},
 		Options:                 options.Parser{},
 		lastDefaultsSectionName: "",
 		defaultSectionName:      "",
