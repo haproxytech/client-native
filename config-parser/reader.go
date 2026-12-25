@@ -17,7 +17,6 @@ limitations under the License.
 package parser
 
 import (
-	"bufio"
 	"bytes"
 	"io"
 	"os"
@@ -28,6 +27,7 @@ import (
 	"github.com/haproxytech/client-native/v6/config-parser/common"
 	"github.com/haproxytech/client-native/v6/config-parser/parsers/extra"
 	"github.com/haproxytech/client-native/v6/config-parser/types"
+	"github.com/haproxytech/client-native/v6/misc"
 )
 
 // maxLineWords is the number of words HAProxy allows on a line, so no keyword
@@ -57,7 +57,7 @@ func (p *configParser) Process(reader io.Reader) error {
 		Global:         p.Parsers[Global][GlobalSectionName],
 	}
 
-	bufferedScanner := bufio.NewScanner(reader)
+	bufferedScanner := misc.NewLineScanner(reader)
 
 	var line string
 
@@ -106,7 +106,7 @@ func (p *configParser) Process(reader io.Reader) error {
 	if p.Options.Log {
 		p.Options.Logger.Debugf("%sprocessing of data ended", p.Options.LogPrefix)
 	}
-	return nil
+	return bufferedScanner.Err()
 }
 
 // ProcessLine parses line plus determines if we need to change state

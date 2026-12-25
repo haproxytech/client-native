@@ -22,6 +22,8 @@ import (
 	"os"
 	"strconv"
 	"strings"
+
+	"github.com/haproxytech/client-native/v6/misc"
 )
 
 type Raw interface {
@@ -84,7 +86,7 @@ func (c *client) getConfigurationMetaData(config string) (int64, int64, string, 
 	ondiskV := int64(0)
 	ondiskClusterV := int64(0)
 	ondiskMD5Hash := ""
-	scanner := bufio.NewScanner(file)
+	scanner := misc.NewLineScanner(file)
 	// parse out version
 	for scanner.Scan() {
 		switch line := scanner.Text(); {
@@ -202,7 +204,7 @@ func (c *client) PostRawConfiguration(config *string, version int64, skipVersion
 // dropVersionFromRaw is used when force pushing a raw configuration with version check:
 // if the provided user input has already a version metadata it must be withdrawn.
 func (c *client) dropVersionFromRaw(input string) string {
-	scanner := bufio.NewScanner(strings.NewReader(input))
+	scanner := misc.NewLineScanner(strings.NewReader(input))
 
 	var sanitized strings.Builder
 
