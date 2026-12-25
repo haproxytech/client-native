@@ -37,7 +37,7 @@ func (c *SingleSpoe) GetScopes(transactionID string) (int64, models.SpoeScopes, 
 		return 0, nil, err
 	}
 
-	sNames := p.Parsers
+	sNames := p.ScopesGet()
 
 	scopes := models.SpoeScopes{}
 	for name := range misc.SortedByKey(sNames) {
