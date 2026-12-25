@@ -170,14 +170,12 @@ func (c *client) DeleteParser(transactionID string) error {
 		return NewConfError(ErrValidationError, "Not a valid transaction")
 	}
 	c.clientMu.Lock()
+	defer c.clientMu.Unlock()
 	_, ok := c.parsers[transactionID]
-	c.clientMu.Unlock()
 	if !ok {
 		return NewConfError(ErrTransactionDoesNotExist, transactionID)
 	}
-	c.clientMu.Lock()
 	delete(c.parsers, transactionID)
-	c.clientMu.Unlock()
 	return nil
 }
 
@@ -187,8 +185,8 @@ func (c *client) CommitParser(transactionID string) error {
 		return NewConfError(ErrValidationError, "Not a valid transaction")
 	}
 	c.clientMu.Lock()
+	defer c.clientMu.Unlock()
 	p, ok := c.parsers[transactionID]
-	c.clientMu.Unlock()
 	if !ok {
 		return NewConfError(ErrTransactionDoesNotExist, transactionID)
 	}
