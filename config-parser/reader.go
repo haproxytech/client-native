@@ -38,15 +38,36 @@ func (p *configParser) LoadData(path string) error {
 	if p.Options.Log {
 		p.Options.Logger.Debugf("%sreading data from %s", p.Options.LogPrefix, path)
 	}
+	p.lock()
 	p.Options.Path = path
-	dat, err := os.ReadFile(p.Options.Path)
+	p.unLock()
+	dat, err := os.ReadFile(path)
 	if err != nil {
 		return err
 	}
 	return p.Process(bytes.NewReader(dat))
 }
 
+// Process replaces the content of p with the configuration read from reader.
 func (p *configParser) Process(reader io.Reader) error {
+	// Others can use p meanwhile, so the content is prepared in a copy.
+	p.lock()
+	loaded := *p
+	p.unLock()
+	if err := loaded.process(reader); err != nil {
+		return err
+	}
+
+	p.lock()
+	defer p.unLock()
+	p.Parsers = loaded.Parsers
+	p.lastDefaultsSectionName = loaded.lastDefaultsSectionName
+	p.defaultSectionName = loaded.defaultSectionName
+	p.invalidateProxySort()
+	return nil
+}
+
+func (p *configParser) process(reader io.Reader) error {
 	p.Init()
 
 	parsers := ConfiguredParsers{
