@@ -215,5 +215,7 @@ func (c *spoeclient) addClient(file string, params Params) error {
 
 func (c *spoeclient) removeClient(name string) {
 	name = c.getFileName(name)
+	c.mu.Lock()
 	delete(c.clients, name)
+	c.mu.Unlock()
 }
