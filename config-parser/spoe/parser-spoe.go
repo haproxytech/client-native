@@ -51,7 +51,7 @@ const (
 // Parser reads and writes configuration on given file
 type Parser struct {
 	Parsers map[string]map[parser.Section]map[string]*parser.Parsers
-	mutex   *sync.Mutex
+	mutex   sync.Mutex
 }
 
 func (p *Parser) lock() {
@@ -452,9 +452,19 @@ func (p *Parser) LoadData(filename string) error {
 	return p.ParseData(string(dat))
 }
 
+// ParseData replaces the content of p with the configuration in dat.
 func (p *Parser) ParseData(dat string) error {
-	p.mutex = &sync.Mutex{}
+	// Others can use p meanwhile, so the content is prepared aside.
+	loaded := &Parser{}
+	loaded.parseData(dat)
 
+	p.lock()
+	defer p.unLock()
+	p.Parsers = loaded.Parsers
+	return nil
+}
+
+func (p *Parser) parseData(dat string) {
 	p.Parsers = map[string]map[parser.Section]map[string]*parser.Parsers{}
 	par := map[parser.Section]map[string]*parser.Parsers{}
 	p.Parsers[""] = par
@@ -488,5 +498,4 @@ func (p *Parser) ParseData(dat string) error {
 		// this is the difference, no previous line is sent to parsers
 		parsers, scope = p.ProcessLine(line, parts, comment, parsers, scope)
 	}
-	return nil
 }
