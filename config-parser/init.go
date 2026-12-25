@@ -16,10 +16,6 @@ limitations under the License.
 
 package parser
 
-import (
-	"sync"
-)
-
 type ConfiguredParsers struct {
 	_                     [0]int
 	State                 string
@@ -65,7 +61,6 @@ func (p *configParser) Init() {
 }
 
 func (p *configParser) initParserMaps() {
-	p.mutex = &sync.Mutex{}
 	p.lastDefaultsSectionName = ""
 	p.defaultSectionName = ""
 
