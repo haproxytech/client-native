@@ -114,8 +114,17 @@ func (c *SingleSpoe) HasParser(transactionID string) bool {
 
 // GetParserTransactions returns parser transactions
 func (c *SingleSpoe) GetParserTransactions() models.Transactions {
-	transactions := models.Transactions{}
+	// GetVersion takes mu itself, so only the IDs are read under it. A
+	// transaction that ends meanwhile has no version anymore and is left out.
+	c.mu.Lock()
+	ids := make([]string, 0, len(c.parsers))
 	for tID := range c.parsers {
+		ids = append(ids, tID)
+	}
+	c.mu.Unlock()
+
+	transactions := models.Transactions{}
+	for _, tID := range ids {
 		v, err := c.GetVersion(tID)
 		if err == nil {
 			t := &models.Transaction{
@@ -181,8 +190,8 @@ func (c *SingleSpoe) DeleteParser(transactionID string) error {
 		return conf.NewConfError(conf.ErrValidationError, "not a valid transaction")
 	}
 	c.mu.Lock()
+	defer c.mu.Unlock()
 	_, ok := c.parsers[transactionID]
-	c.mu.Unlock()
 	if !ok {
 		return conf.NewConfError(conf.ErrTransactionDoesNotExist, fmt.Sprintf("transaction %s does not exist", transactionID))
 	}
@@ -196,8 +205,8 @@ func (c *SingleSpoe) CommitParser(transactionID string) error {
 		return conf.NewConfError(conf.ErrValidationError, "not a valid transaction")
 	}
 	c.mu.Lock()
+	defer c.mu.Unlock()
 	p, ok := c.parsers[transactionID]
-	c.mu.Unlock()
 	if !ok {
 		return conf.NewConfError(conf.ErrTransactionDoesNotExist, fmt.Sprintf("transaction %s does not exist", transactionID))
 	}

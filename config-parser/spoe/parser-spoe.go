@@ -129,6 +129,17 @@ func (p *Parser) SectionsGet(scope string, sectionType parser.Section) ([]string
 	return result, nil
 }
 
+// ScopesGet returns the names of all scopes.
+func (p *Parser) ScopesGet() map[string]struct{} {
+	p.lock()
+	defer p.unLock()
+	names := make(map[string]struct{}, len(p.Parsers))
+	for name := range p.Parsers {
+		names[name] = struct{}{}
+	}
+	return names
+}
+
 // ScopeDelete deletes one section of sectionType
 func (p *Parser) ScopeDelete(scope string) error {
 	p.lock()
