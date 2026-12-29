@@ -18,7 +18,9 @@ package runtime
 import (
 	"errors"
 	"fmt"
+	"io"
 	"net"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -124,8 +126,11 @@ func (s *SingleRuntime) readFromSocket(command string, socket socketType) (strin
 	var data strings.Builder
 	for {
 		n, readErr := api.Read(buf)
-		if readErr != nil {
+		if errors.Is(readErr, io.EOF) {
 			break
+		}
+		if readErr != nil {
+			return "", fmt.Errorf("reading from runtime socket %s: %w", s.socketPath, readErr)
 		}
 		data.Write(buf[0:n])
 	}
@@ -190,7 +195,7 @@ func (s *SingleRuntime) ExecuteMaster(command string) (string, error) {
 
 func (s *SingleRuntime) executeRaw(command string, retry int, socket socketType) (string, error) {
 	result, err := s.readFromSocket(command, socket)
-	if err != nil && retry > 0 {
+	if err != nil && retry > 0 && !errors.Is(err, os.ErrDeadlineExceeded) {
 		retry--
 		return s.executeRaw(command, retry, socket)
 	}
