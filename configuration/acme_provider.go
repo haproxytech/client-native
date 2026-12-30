@@ -267,12 +267,12 @@ func SerializeAcmeProvider(p parser.Parser, acme *models.AcmeProvider, opt *opti
 
 	var dnsDelay string
 	if acme.DNSDelay != nil {
-		dnsDelay = misc.SerializeTime(*acme.DNSDelay, opt.PreferredTimeSuffix)
+		dnsDelay = misc.SerializeTimeDefaultSeconds(*acme.DNSDelay, opt.PreferredTimeSuffix)
 	}
 
 	var dnsTimeout string
 	if acme.DNSTimeout != nil {
-		dnsTimeout = misc.SerializeTime(*acme.DNSTimeout, opt.PreferredTimeSuffix)
+		dnsTimeout = misc.SerializeTimeDefaultSeconds(*acme.DNSTimeout, opt.PreferredTimeSuffix)
 	}
 
 	stringAttr := map[string]string{
