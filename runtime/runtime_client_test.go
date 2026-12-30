@@ -18,11 +18,15 @@ package runtime
 import (
 	"bufio"
 	"errors"
+	"io"
 	"net"
 	"os"
+	"runtime"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
+	"testing/iotest"
 	"time"
 
 	"github.com/Masterminds/semver/v3"
@@ -31,6 +35,31 @@ import (
 	"github.com/haproxytech/client-native/v35/runtime/options"
 	"github.com/stretchr/testify/assert"
 )
+
+func TestReadRuntimeResponse(t *testing.T) {
+	partial := io.MultiReader(strings.NewReader("partial"), iotest.ErrReader(os.ErrDeadlineExceeded))
+	reply, err := readRuntimeResponse(partial)
+	assert.ErrorIs(t, err, os.ErrDeadlineExceeded)
+	assert.Empty(t, reply)
+
+	reply, err = readRuntimeResponse(iotest.DataErrReader(strings.NewReader("complete\n> ")))
+	assert.NoError(t, err)
+	assert.Equal(t, "complete", reply)
+}
+
+func TestRuntimeReadErrorDoesNotRetry(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("This test relies on Linux resetting Unix sockets closed with unread data")
+	}
+	socket := newMapCommandSocket(t, func(string) string { return "partial" })
+	client := SingleRuntime{socketPath: socket.Addr().String()}
+
+	// Leave data beyond the first line and the socket reader's buffer.
+	reply, err := client.ExecuteRaw("show info\n" + strings.Repeat(" ", 8192))
+	assert.ErrorIs(t, err, syscall.ECONNRESET)
+	assert.Empty(t, reply)
+	assert.Equal(t, []string{"show info"}, socket.Commands())
+}
 
 type mapCommandSocket struct {
 	net.Listener

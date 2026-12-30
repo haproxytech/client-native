@@ -83,7 +83,7 @@ func (s *SingleRuntime) Init(socketPath string, masterWorkerMode bool, opt ...op
 }
 
 //nolint:noctx
-func (s *SingleRuntime) readFromSocket(command string, socket socketType) (string, error) {
+func (s *SingleRuntime) readFromSocket(command string, socket socketType) (string, bool, error) {
 	// While HAProxy's stat socket supports concurrent connections,
 	// we use a mutex here for the following reasons:
 	// - some commands must not be run in parallel, e.g., "set ssl cert" which creates a transaction
@@ -96,13 +96,13 @@ func (s *SingleRuntime) readFromSocket(command string, socket socketType) (strin
 	var err error
 
 	if api, err = net.DialTimeout("unix", s.socketPath, taskTimeout); err != nil {
-		return "", err
+		return "", true, err
 	}
 	defer func() {
 		_ = api.Close()
 	}()
 	if err = api.SetDeadline(time.Now().Add(taskTimeout)); err != nil {
-		return "", err
+		return "", true, err
 	}
 
 	var fullCommand string
@@ -119,25 +119,21 @@ func (s *SingleRuntime) readFromSocket(command string, socket socketType) (strin
 
 	_, err = api.Write([]byte(fullCommand))
 	if err != nil {
-		return "", err
+		return "", true, err
 	}
-	// return "", nil
 
-	if api == nil {
-		return "", errors.New("no connection")
+	// HAProxy may have applied the command even if we cannot read the reply.
+	reply, err := readRuntimeResponse(api)
+	if err != nil {
+		return "", false, fmt.Errorf("reading from runtime socket %s: %w", s.socketPath, err)
 	}
-	bufferSize := 1024
-	buf := make([]byte, bufferSize)
+	return reply, false, nil
+}
+
+func readRuntimeResponse(api io.Reader) (string, error) {
 	var data strings.Builder
-	for {
-		n, readErr := api.Read(buf)
-		if errors.Is(readErr, io.EOF) {
-			break
-		}
-		if readErr != nil {
-			return "", fmt.Errorf("reading from runtime socket %s: %w", s.socketPath, readErr)
-		}
-		data.Write(buf[0:n])
+	if _, err := io.CopyBuffer(&data, api, make([]byte, 1024)); err != nil && !errors.Is(err, io.EOF) {
+		return "", err
 	}
 
 	result := strings.TrimSuffix(data.String(), "\n> ")
@@ -215,8 +211,8 @@ func (s *SingleRuntime) ExecuteMaster(command string) (string, error) {
 }
 
 func (s *SingleRuntime) executeRaw(command string, retry int, socket socketType) (string, error) {
-	result, err := s.readFromSocket(command, socket)
-	if err != nil && retry > 0 && !errors.Is(err, os.ErrDeadlineExceeded) {
+	result, retryable, err := s.readFromSocket(command, socket)
+	if retryable && retry > 0 && !errors.Is(err, os.ErrDeadlineExceeded) {
 		retry--
 		return s.executeRaw(command, retry, socket)
 	}
