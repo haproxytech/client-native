@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -123,12 +124,15 @@ func (s *SingleRuntime) readFromSocket(command string, socket socketType) (strin
 
 	// HAProxy may have applied the command even if we cannot read the reply.
 	reply, err := readRuntimeResponse(api)
-	return reply, false, err
+	if err != nil {
+		return "", false, fmt.Errorf("reading from runtime socket %s: %w", s.socketPath, err)
+	}
+	return reply, false, nil
 }
 
 func readRuntimeResponse(api io.Reader) (string, error) {
 	var data strings.Builder
-	if _, err := io.CopyBuffer(&data, api, make([]byte, 1024)); err != nil {
+	if _, err := io.CopyBuffer(&data, api, make([]byte, 1024)); err != nil && !errors.Is(err, io.EOF) {
 		return "", err
 	}
 
@@ -208,7 +212,7 @@ func (s *SingleRuntime) ExecuteMaster(command string) (string, error) {
 
 func (s *SingleRuntime) executeRaw(command string, retry int, socket socketType) (string, error) {
 	result, retryable, err := s.readFromSocket(command, socket)
-	if retryable && retry > 0 {
+	if retryable && retry > 0 && !errors.Is(err, os.ErrDeadlineExceeded) {
 		retry--
 		return s.executeRaw(command, retry, socket)
 	}

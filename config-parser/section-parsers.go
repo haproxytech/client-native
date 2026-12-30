@@ -251,6 +251,8 @@ func (p *configParser) getDefaultParser() *Parsers {
 func (p *configParser) getGlobalParser() *Parsers { //nolint: maintidx
 	parser := map[string]ParserInterface{}
 	sequence := []Section{}
+	// HAProxy requires this before parsing any experimental directive.
+	addParser(parser, &sequence, &simple.Enabled{Name: "expose-experimental-directives"})
 	// environment directives are placed before the rest,
 	// because HAProxy can use the environment vars in subsequent config
 	addParser(parser, &sequence, &parsers.SetVar{})
@@ -518,8 +520,6 @@ func (p *configParser) getGlobalParser() *Parsers { //nolint: maintidx
 	addParser(parser, &sequence, &simple.String{Name: "wurfl-patch-file"})
 	addParser(parser, &sequence, &simple.Number{Name: "wurfl-cache-size"})
 	addParser(parser, &sequence, &simple.String{Name: "description"})
-	addParser(parser, &sequence, &simple.Enabled{Name: "expose-experimental-directives"})
-	// experimental, has to follow expose-experimental-directives
 	addParser(parser, &sequence, &simple.Word{Name: "tune.fd.tables"})
 	addParser(parser, &sequence, &simple.OnOff{Name: "ssl-workaround-bogus-keylogfile"})
 	addParser(parser, &sequence, &simple.String{Name: "grace"})

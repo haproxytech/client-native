@@ -21,8 +21,10 @@ import (
 	"io"
 	"net"
 	"os"
+	"runtime"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"testing/iotest"
 	"time"
@@ -43,6 +45,20 @@ func TestReadRuntimeResponse(t *testing.T) {
 	reply, err = readRuntimeResponse(iotest.DataErrReader(strings.NewReader("complete\n> ")))
 	assert.NoError(t, err)
 	assert.Equal(t, "complete", reply)
+}
+
+func TestRuntimeReadErrorDoesNotRetry(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("This test relies on Linux resetting Unix sockets closed with unread data")
+	}
+	socket := newMapCommandSocket(t, func(string) string { return "partial" })
+	client := SingleRuntime{socketPath: socket.Addr().String()}
+
+	// Leave data beyond the first line and the socket reader's buffer.
+	reply, err := client.ExecuteRaw("show info\n" + strings.Repeat(" ", 8192))
+	assert.ErrorIs(t, err, syscall.ECONNRESET)
+	assert.Empty(t, reply)
+	assert.Equal(t, []string{"show info"}, socket.Commands())
 }
 
 type mapCommandSocket struct {

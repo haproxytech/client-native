@@ -1,7 +1,6 @@
 package runtime
 
 import (
-	"bufio"
 	"bytes"
 	"fmt"
 	"io"
@@ -13,6 +12,7 @@ import (
 	"github.com/google/renameio"
 
 	native_errors "github.com/haproxytech/client-native/v35/errors"
+	"github.com/haproxytech/client-native/v35/misc"
 	"github.com/haproxytech/client-native/v35/models"
 )
 
@@ -163,33 +163,41 @@ func ParseMapEntries(output string, hasID bool) models.MapEntries {
 	return me
 }
 
-// parseMapEntry parses one entry in one map file/runtime and returns it structured
+// parseMapEntry parses one entry in one map file/runtime and returns it
+// structured. HAProxy splits the line into a key and the rest of the line, so
+// everything after the first word is the value: it may be empty (a key-only
+// line is a valid entry with an empty value) and it may contain any number of
+// spaces or tabs, which must be preserved verbatim.
 func parseMapEntry(line string, hasID bool) *models.MapEntry {
-	if line == "" || strings.HasPrefix(strings.TrimSpace(line), "#") {
-		return nil
-	}
-
-	parts := strings.Fields(line)
-	if len(parts) < 2 {
+	line = strings.TrimSpace(line)
+	if line == "" || strings.HasPrefix(line, "#") {
 		return nil
 	}
 
 	m := &models.MapEntry{}
 	if hasID {
-		m.ID = parts[0] // map entries from runtime have ID
-		m.Key = parts[1]
-		m.Value = parts[2]
-	} else {
-		m.Key = parts[0] // map entries from file
-		m.Value = parts[1]
+		i := strings.IndexAny(line, " \t")
+		if i < 0 {
+			return nil
+		}
+		m.ID, line = line[:i], strings.TrimLeft(line[i:], " \t")
 	}
+	if line == "" {
+		return nil
+	}
+
+	m.Key = line
+	if i := strings.IndexAny(line, " \t"); i >= 0 {
+		m.Key, m.Value = line[:i], strings.TrimLeft(line[i:], " \t")
+	}
+
 	return m
 }
 
 func parseMapEntriesFromFile(inputFile io.Reader, hasID bool) models.MapEntries {
 	me := models.MapEntries{}
 
-	scanner := bufio.NewScanner(inputFile)
+	scanner := misc.NewLineScanner(inputFile)
 	for scanner.Scan() {
 		e := parseMapEntry(scanner.Text(), hasID)
 		if e != nil {
@@ -199,13 +207,48 @@ func parseMapEntriesFromFile(inputFile io.Reader, hasID bool) models.MapEntries 
 	return me
 }
 
+// runtimeArgEscaper escapes the characters the HAProxy runtime CLI treats
+// specially. The CLI splits arguments on unescaped spaces and tabs and only
+// understands backslash escapes (there is no quoting), and it strips the
+// backslash again before handing the argument to the command, so any character
+// may be escaped. '<' is escaped as well: a last word starting with "<<"
+// switches the CLI into payload (heredoc) mode, so a value such as "a <<" would
+// otherwise make HAProxy wait for a payload that never comes and the command
+// would be dropped at timeout while looking successful.
+var runtimeArgEscaper = strings.NewReplacer( //nolint:gochecknoglobals // immutable, allocation-free replacer
+	`\`, `\\`,
+	" ", `\ `,
+	"\t", "\\\t",
+	"<", `\<`,
+)
+
+// escapeRuntimeArg escapes an argument so that HAProxy's runtime CLI consumes it
+// as a single token. Newlines terminate the command and cannot be represented
+// inside one argument, so they are rejected as a client error: without
+// native_errors.ErrGeneral the caller cannot tell bad input from a broken
+// runtime socket and the API answers 500 instead of 400.
+func escapeRuntimeArg(arg string) (string, error) {
+	if strings.ContainsAny(arg, "\r\n") {
+		return "", fmt.Errorf("%w: %w", ErrRuntimeInvalidChar, native_errors.ErrGeneral)
+	}
+	return runtimeArgEscaper.Replace(arg), nil
+}
+
 // AddMapEntry adds an entry into the map file
 func (s *SingleRuntime) AddMapEntry(name, key, value string) error {
 	m, _ := s.GetMapEntry(name, key)
 	if m != nil {
 		return fmt.Errorf("%w", native_errors.ErrAlreadyExists)
 	}
-	cmd := fmt.Sprintf("add map %s %s %s", name, key, value)
+	eKey, err := escapeRuntimeArg(key)
+	if err != nil {
+		return err
+	}
+	eValue, err := escapeRuntimeArg(value)
+	if err != nil {
+		return err
+	}
+	cmd := fmt.Sprintf("add map %s %s %s", name, eKey, eValue)
 	if err := s.Execute(cmd); err != nil {
 		return fmt.Errorf("%s %w", err.Error(), native_errors.ErrGeneral)
 	}
@@ -218,7 +261,15 @@ func (s *SingleRuntime) AddMapEntryVersioned(version, name, key, value string) e
 	if m != nil {
 		return fmt.Errorf("%w", native_errors.ErrAlreadyExists)
 	}
-	cmd := fmt.Sprintf("add map @%s %s %s %s", version, name, key, value)
+	eKey, err := escapeRuntimeArg(key)
+	if err != nil {
+		return err
+	}
+	eValue, err := escapeRuntimeArg(value)
+	if err != nil {
+		return err
+	}
+	cmd := fmt.Sprintf("add map @%s %s %s %s", version, name, eKey, eValue)
 	if err := s.Execute(cmd); err != nil {
 		return fmt.Errorf("%s %w", err.Error(), native_errors.ErrGeneral)
 	}
@@ -278,37 +329,74 @@ func (s *SingleRuntime) CommitMap(version, name string) error {
 
 // GetMapEntry returns one map runtime setting
 func (s *SingleRuntime) GetMapEntry(name, id string) (*models.MapEntry, error) {
-	cmd := fmt.Sprintf("get map %s %s", name, id)
+	eKey, err := escapeRuntimeArg(id)
+	if err != nil {
+		return nil, err
+	}
+	cmd := fmt.Sprintf("get map %s %s", name, eKey)
 	response, err := s.ExecuteWithResponse(cmd)
 	if err != nil {
 		return nil, fmt.Errorf("%s %w", err.Error(), native_errors.ErrNotFound)
 	}
 
-	m := &models.MapEntry{}
-	parts := strings.SplitSeq(response, ",")
-	for p := range parts {
-		kv := strings.Split(p, "=")
-		switch key := strings.TrimSpace(kv[0]); key {
-		case "key":
-			m.Key = strings.TrimPrefix(strings.TrimSuffix(kv[1], "\""), "\"")
-		case "value":
-			m.Value = strings.TrimPrefix(strings.TrimSuffix(kv[1], "\""), "\"")
-		}
-	}
+	m, ok := parseMapEntryResponse(response)
 	// safe guard m.Key != id:
 	// when id doesn't exist in runtime maps,
 	// but any existing key is substring of id
 	// get map command returns wrong result(BUG in HAProxy)
 	// so we need to check it
-	if m.Key == "" || m.Value == "" || m.Key != id {
+	if !ok || m.Key != id {
 		return nil, fmt.Errorf("%s %w", id, native_errors.ErrNotFound)
 	}
 	return m, nil
 }
 
+// parseMapEntryResponse extracts the key and value from HAProxy's `get map`
+// reply, which looks like:
+//
+//	type=str, case=sensitive, found=yes, idx=list, key="k2", value="hello, world", type="str"
+//
+// Both fields are quoted but not escaped, and they may contain ',' and '=', so
+// they are delimited by the surrounding labels rather than split on those
+// characters. The value runs up to the last `", type="` label so that quotes
+// inside it survive. A key added without a value reports `value=none`, and an
+// entry without a matched value reports nothing after `found=no`.
+func parseMapEntryResponse(response string) (*models.MapEntry, bool) {
+	_, rest, ok := strings.Cut(response, `key="`)
+	if !ok {
+		return nil, false
+	}
+
+	key, rest, ok := strings.Cut(rest, `", value="`)
+	if !ok {
+		// `add map <file> <key>` without a value: `key="k", value=none`
+		key, _, ok = strings.Cut(rest, `"`)
+		if !ok {
+			return nil, false
+		}
+		return &models.MapEntry{Key: key}, true
+	}
+
+	value := rest
+	if i := strings.LastIndex(rest, `", type="`); i >= 0 {
+		value = rest[:i]
+	} else if i := strings.LastIndex(rest, `"`); i >= 0 {
+		value = rest[:i]
+	}
+	return &models.MapEntry{Key: key, Value: value}, true
+}
+
 // SetMapEntry replaces the value corresponding to each id in a map
 func (s *SingleRuntime) SetMapEntry(name, id, value string) error {
-	cmd := fmt.Sprintf("set map %s %s %s", name, id, value)
+	eKey, err := escapeRuntimeArg(id)
+	if err != nil {
+		return err
+	}
+	eValue, err := escapeRuntimeArg(value)
+	if err != nil {
+		return err
+	}
+	cmd := fmt.Sprintf("set map %s %s %s", name, eKey, eValue)
 	if err := s.Execute(cmd); err != nil {
 		return fmt.Errorf("%s %w", err.Error(), native_errors.ErrNotFound)
 	}
@@ -317,7 +405,11 @@ func (s *SingleRuntime) SetMapEntry(name, id, value string) error {
 
 // DeleteMapEntry deletes all the map entries from the map by its id
 func (s *SingleRuntime) DeleteMapEntry(name, id string) error {
-	cmd := fmt.Sprintf("del map %s %s", name, id)
+	eKey, err := escapeRuntimeArg(id)
+	if err != nil {
+		return err
+	}
+	cmd := fmt.Sprintf("del map %s %s", name, eKey)
 	if err := s.Execute(cmd); err != nil {
 		return fmt.Errorf("%s %w", err.Error(), native_errors.ErrNotFound)
 	}

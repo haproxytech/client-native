@@ -27,6 +27,7 @@ import (
 	parser "github.com/haproxytech/client-native/v35/config-parser"
 	parser_options "github.com/haproxytech/client-native/v35/config-parser/options"
 	"github.com/haproxytech/client-native/v35/config-parser/types"
+	"github.com/haproxytech/client-native/v35/configuration/options"
 	"github.com/haproxytech/client-native/v35/runtime"
 )
 
@@ -139,18 +140,19 @@ func runSteps(t *testing.T, steps []step) {
 func TestRuntimeStepsPackageRegistry(t *testing.T) {
 	r := strings.Replace
 	for name, tc := range map[string]struct {
-		cfg   string
-		ok    bool
-		steps int
+		cfg     string
+		blocker *options.ReloadBlocker
+		steps   int
 	}{
-		"identical":      {runtimeApplyBase, true, 0},
-		"comment only":   {r(runtimeApplyBase, "# comment", "# other comment", 1), true, 0},
-		"weight changed": {r(runtimeApplyBase, "weight 10 check", "weight 20 check", 1), true, 1},
-		"no entry":       {r(runtimeApplyBase, "balance roundrobin", "balance leastconn", 1), false, 0},
+		"identical":      {runtimeApplyBase, nil, 0},
+		"comment only":   {r(runtimeApplyBase, "# comment", "# other comment", 1), nil, 0},
+		"weight changed": {r(runtimeApplyBase, "weight 10 check", "weight 20 check", 1), nil, 1},
+		"no entry":       {r(runtimeApplyBase, "balance roundrobin", "balance leastconn", 1), &options.ReloadBlocker{Reason: options.BlockerUnsupportedKeyword, Section: "backend", Keyword: "balance"}, 0},
+		"server option":  {r(runtimeApplyBase, "weight 10 check", "weight 10", 1), &options.ReloadBlocker{Reason: options.BlockerUnsupportedKeyword, Section: "backend", Keyword: "server:check"}, 0},
 	} {
 		t.Run(name, func(t *testing.T) {
-			steps, ok := runtimeSteps(registry, newRuntimeApplyParser(t, runtimeApplyBase), newRuntimeApplyParser(t, tc.cfg), nil)
-			require.Equal(t, tc.ok, ok)
+			steps, blocker := runtimeSteps(registry, newRuntimeApplyParser(t, runtimeApplyBase), newRuntimeApplyParser(t, tc.cfg), nil)
+			require.Equal(t, tc.blocker, blocker)
 			require.Len(t, steps, tc.steps)
 		})
 	}
@@ -164,23 +166,24 @@ func TestRuntimeSteps(t *testing.T) {
 		mutate func(*objectSpec)
 		wantOK bool
 		want   []string
+		block  *options.ReloadBlocker
 	}{
 		{name: "identical", cfg: runtimeApplyBase, wantOK: true},
-		{name: "no registry entry", cfg: r(runtimeApplyBase, "balance roundrobin", "balance leastconn", 1)},
-		{name: "backend added", cfg: runtimeApplyBase + "\nbackend be2\n  balance roundrobin\n"},
-		{name: "backend removed", cfg: r(runtimeApplyBase, "backend be from d", "backend other from d", 1)},
+		{name: "no registry entry", cfg: r(runtimeApplyBase, "balance roundrobin", "balance leastconn", 1), block: &options.ReloadBlocker{Reason: options.BlockerUnsupportedKeyword, Section: "backend", Keyword: "balance"}},
+		{name: "backend added", cfg: runtimeApplyBase + "\nbackend be2\n  balance roundrobin\n", block: &options.ReloadBlocker{Reason: options.BlockerSectionsChanged, Section: "backend"}},
+		{name: "backend removed", cfg: r(runtimeApplyBase, "backend be from d", "backend other from d", 1), block: &options.ReloadBlocker{Reason: options.BlockerSectionsChanged, Section: "backend"}},
 		{name: "frontend maxconn", cfg: r(runtimeApplyBase, "maxconn 50", "maxconn 60", 1), wantOK: true, want: []string{"maxconn fe"}},
 		{name: "server added", cfg: runtimeApplyBase + "  server s3 10.0.0.3:80\n", wantOK: true, want: []string{"add s3"}},
 		{name: "server removed", cfg: r(runtimeApplyBase, "  server s2 10.0.0.2:80 weight 10\n", "", 1), wantOK: true, want: []string{"del s2"}},
 		{name: "weight changed", cfg: r(runtimeApplyBase, "weight 10 check", "weight 20 check", 1), wantOK: true, want: []string{"weight s1"}},
-		{name: "address changed", cfg: r(runtimeApplyBase, "10.0.0.1:80", "10.0.0.9:80", 1)},
+		{name: "address changed", cfg: r(runtimeApplyBase, "10.0.0.1:80", "10.0.0.9:80", 1), block: &options.ReloadBlocker{Reason: options.BlockerUnsupportedKeyword, Section: "backend", Keyword: "server:address"}},
 		{name: "two options changed", cfg: r(runtimeApplyBase, "weight 10 check", "weight 20", 1), wantOK: true, want: []string{"weight s1", "check s1"}},
-		{name: "servers reordered", cfg: r(runtimeApplyBase, "  server s1 10.0.0.1:80 weight 10 check\n  server s2 10.0.0.2:80 weight 10\n", "  server s2 10.0.0.2:80 weight 10\n  server s1 10.0.0.1:80 weight 10 check\n", 1)},
-		{name: "server inserted before kept", cfg: r(runtimeApplyBase, "  server s1", "  server s0 10.0.0.5:80\n  server s1", 1)},
-		{name: "duplicate server names", cfg: runtimeApplyBase + "  server s2 10.0.0.2:80 weight 10\n"},
-		{name: "nil add", cfg: runtimeApplyBase + "  server s3 10.0.0.3:80\n", mutate: func(s *objectSpec) { s.add = nil }},
-		{name: "nil del", cfg: r(runtimeApplyBase, "  server s2 10.0.0.2:80 weight 10\n", "", 1), mutate: func(s *objectSpec) { s.del = nil }},
-		{name: "options reordered", cfg: r(runtimeApplyBase, "weight 10 check", "check weight 10", 1)},
+		{name: "servers reordered", cfg: r(runtimeApplyBase, "  server s1 10.0.0.1:80 weight 10 check\n  server s2 10.0.0.2:80 weight 10\n", "  server s2 10.0.0.2:80 weight 10\n  server s1 10.0.0.1:80 weight 10 check\n", 1), block: &options.ReloadBlocker{Reason: options.BlockerUnsupportedChange, Section: "backend", Keyword: "server"}},
+		{name: "server inserted before kept", cfg: r(runtimeApplyBase, "  server s1", "  server s0 10.0.0.5:80\n  server s1", 1), block: &options.ReloadBlocker{Reason: options.BlockerUnsupportedChange, Section: "backend", Keyword: "server"}},
+		{name: "duplicate server names", cfg: runtimeApplyBase + "  server s2 10.0.0.2:80 weight 10\n", block: &options.ReloadBlocker{Reason: options.BlockerStructure, Section: "backend", Keyword: "server"}},
+		{name: "nil add", cfg: runtimeApplyBase + "  server s3 10.0.0.3:80\n", mutate: func(s *objectSpec) { s.add = nil }, block: &options.ReloadBlocker{Reason: options.BlockerUnsupportedChange, Section: "backend", Keyword: "server"}},
+		{name: "nil del", cfg: r(runtimeApplyBase, "  server s2 10.0.0.2:80 weight 10\n", "", 1), mutate: func(s *objectSpec) { s.del = nil }, block: &options.ReloadBlocker{Reason: options.BlockerUnsupportedChange, Section: "backend", Keyword: "server"}},
+		{name: "options reordered", cfg: r(runtimeApplyBase, "weight 10 check", "check weight 10", 1), block: &options.ReloadBlocker{Reason: options.BlockerUnsupportedChange, Section: "backend", Keyword: "server"}},
 		{
 			name:   "mixed change order",
 			cfg:    r(r(runtimeApplyBase, "  server s2 10.0.0.2:80 weight 10\n", "  server s3 10.0.0.3:80\n", 1), "weight 10 check", "weight 20 check", 1),
@@ -194,9 +197,10 @@ func TestRuntimeSteps(t *testing.T) {
 			if tt.mutate != nil {
 				tt.mutate(reg[parser.Backends]["server"].object)
 			}
-			steps, ok := runtimeSteps(reg, newRuntimeApplyParser(t, runtimeApplyBase), newRuntimeApplyParser(t, tt.cfg), nil)
-			require.Equal(t, tt.wantOK, ok)
-			if !ok {
+			steps, blocker := runtimeSteps(reg, newRuntimeApplyParser(t, runtimeApplyBase), newRuntimeApplyParser(t, tt.cfg), nil)
+			require.Equal(t, tt.block, blocker)
+			if !tt.wantOK {
+				require.NotNil(t, blocker)
 				require.Nil(t, steps)
 				return
 			}
@@ -216,8 +220,8 @@ func TestRuntimeStepsGlobalBeforeBackends(t *testing.T) {
 		}}},
 	}
 	cfg := strings.NewReplacer("maxconn 100", "maxconn 200", "weight 10 check", "weight 20 check").Replace(runtimeApplyBase)
-	_, ok := runtimeSteps(reg, newRuntimeApplyParser(t, runtimeApplyBase), newRuntimeApplyParser(t, cfg), nil)
-	require.False(t, ok)
+	_, blocker := runtimeSteps(reg, newRuntimeApplyParser(t, runtimeApplyBase), newRuntimeApplyParser(t, cfg), nil)
+	require.NotNil(t, blocker)
 }
 
 func TestDiffObjectItemGet(t *testing.T) {
@@ -366,9 +370,9 @@ func TestRuntimeStepsPrefilterEquivalence(t *testing.T) {
 			newP := newRuntimeApplyParser(t, tt.cfg)
 			run := func(same func() map[string]struct{}) (stepLog, bool) {
 				var l stepLog
-				steps, ok := runtimeSteps(testRuntimeRegistry(t, &l), oldP, newP, same)
+				steps, blocker := runtimeSteps(testRuntimeRegistry(t, &l), oldP, newP, same)
 				runSteps(t, steps)
-				return l, ok
+				return l, blocker == nil
 			}
 			wantLog, wantOK := run(nil)
 			called := 0
@@ -389,8 +393,8 @@ func TestRuntimeStepsPrefilterNotCalledOnEarlyExit(t *testing.T) {
 	base := prefilterBase(20)
 	cfg := strings.Replace(base, "maxconn 1000", "maxconn 2000", 1)
 	var l stepLog
-	_, ok := runtimeSteps(testRuntimeRegistry(t, &l), newRuntimeApplyParser(t, base), newRuntimeApplyParser(t, cfg), failSame(t))
-	require.False(t, ok)
+	_, blocker := runtimeSteps(testRuntimeRegistry(t, &l), newRuntimeApplyParser(t, base), newRuntimeApplyParser(t, cfg), failSame(t))
+	require.NotNil(t, blocker)
 }
 
 func TestRuntimeStepsPrefilterNotCalledForSmallTypes(t *testing.T) {
@@ -398,9 +402,9 @@ func TestRuntimeStepsPrefilterNotCalledForSmallTypes(t *testing.T) {
 	cfg := strings.Replace(base, "10.0.1.0:8080 check weight 10", "10.0.1.0:8080 check weight 20", 1)
 	run := func(same func() map[string]struct{}) (stepLog, bool) {
 		var l stepLog
-		steps, ok := runtimeSteps(testRuntimeRegistry(t, &l), newRuntimeApplyParser(t, base), newRuntimeApplyParser(t, cfg), same)
+		steps, blocker := runtimeSteps(testRuntimeRegistry(t, &l), newRuntimeApplyParser(t, base), newRuntimeApplyParser(t, cfg), same)
 		runSteps(t, steps)
-		return l, ok
+		return l, blocker == nil
 	}
 	wantLog, wantOK := run(nil)
 	gotLog, gotOK := run(failSame(t))
@@ -421,11 +425,11 @@ func TestRuntimeStepsPrefilterCalledOnce(t *testing.T) {
 	oldP, newP := newRuntimeApplyParser(t, base), newRuntimeApplyParser(t, cfg)
 	called := 0
 	var l stepLog
-	steps, ok := runtimeSteps(testRuntimeRegistry(t, &l), oldP, newP, func() map[string]struct{} {
+	steps, blocker := runtimeSteps(testRuntimeRegistry(t, &l), oldP, newP, func() map[string]struct{} {
 		called++
 		return sameSections(oldP.String(), newP.String())
 	})
-	require.True(t, ok)
+	require.Nil(t, blocker)
 	runSteps(t, steps)
 	require.Equal(t, 1, called)
 	require.Equal(t, stepLog{"weight s1"}, l)
@@ -443,7 +447,7 @@ func TestRuntimeStepsSameIsTrusted(t *testing.T) {
 	base := genConfig(prefilterMinSections+1, 2)
 	cfg := strings.Replace(base, "10.0.1.0:8080 check weight 10", "10.0.1.0:8080 check weight 20", 1)
 	same := func() map[string]struct{} { return map[string]struct{}{"backend be1": {}} }
-	steps, ok := runtimeSteps(reg, newRuntimeApplyParser(t, base), newRuntimeApplyParser(t, cfg), same)
-	require.True(t, ok)
+	steps, blocker := runtimeSteps(reg, newRuntimeApplyParser(t, base), newRuntimeApplyParser(t, cfg), same)
+	require.Nil(t, blocker)
 	require.Empty(t, steps)
 }

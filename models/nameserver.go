@@ -36,6 +36,8 @@ import (
 //
 // swagger:model nameserver
 type Nameserver struct {
+	ServerParams `json:",inline"`
+
 	// address
 	// Required: true
 	// Pattern: ^[^\s]+$
@@ -60,9 +62,83 @@ type Nameserver struct {
 	Port *int64 `json:"port,omitempty"`
 }
 
+// UnmarshalJSON unmarshals this object from a JSON structure
+func (m *Nameserver) UnmarshalJSON(raw []byte) error {
+	// AO0
+	var aO0 ServerParams
+	if err := swag.ReadJSON(raw, &aO0); err != nil {
+		return err
+	}
+	m.ServerParams = aO0
+
+	// AO1
+	var dataAO1 struct {
+		Address *string `json:"address"`
+
+		Metadata map[string]interface{} `json:"metadata,omitempty"`
+
+		Name string `json:"name"`
+
+		Port *int64 `json:"port,omitempty"`
+	}
+	if err := swag.ReadJSON(raw, &dataAO1); err != nil {
+		return err
+	}
+
+	m.Address = dataAO1.Address
+
+	m.Metadata = dataAO1.Metadata
+
+	m.Name = dataAO1.Name
+
+	m.Port = dataAO1.Port
+
+	return nil
+}
+
+// MarshalJSON marshals this object to a JSON structure
+func (m Nameserver) MarshalJSON() ([]byte, error) {
+	_parts := make([][]byte, 0, 2)
+
+	aO0, err := swag.WriteJSON(m.ServerParams)
+	if err != nil {
+		return nil, err
+	}
+	_parts = append(_parts, aO0)
+	var dataAO1 struct {
+		Address *string `json:"address"`
+
+		Metadata map[string]interface{} `json:"metadata,omitempty"`
+
+		Name string `json:"name"`
+
+		Port *int64 `json:"port,omitempty"`
+	}
+
+	dataAO1.Address = m.Address
+
+	dataAO1.Metadata = m.Metadata
+
+	dataAO1.Name = m.Name
+
+	dataAO1.Port = m.Port
+
+	jsonDataAO1, errAO1 := swag.WriteJSON(dataAO1)
+	if errAO1 != nil {
+		return nil, errAO1
+	}
+	_parts = append(_parts, jsonDataAO1)
+	return swag.ConcatJSON(_parts...), nil
+}
+
 // Validate validates this nameserver
 func (m *Nameserver) Validate(formats strfmt.Registry) error {
 	var res []error
+
+	// validation for a type composition with ServerParams
+	if err := m.ServerParams.Validate(formats); err != nil {
+		res = append(res, err)
+	}
 
 	if err := m.validateAddress(formats); err != nil {
 		res = append(res, err)
@@ -109,6 +185,7 @@ func (m *Nameserver) validateName(formats strfmt.Registry) error {
 }
 
 func (m *Nameserver) validatePort(formats strfmt.Registry) error {
+
 	if swag.IsZero(m.Port) { // not required
 		return nil
 	}
@@ -124,8 +201,18 @@ func (m *Nameserver) validatePort(formats strfmt.Registry) error {
 	return nil
 }
 
-// ContextValidate validates this nameserver based on context it is used
+// ContextValidate validate this nameserver based on the context it is used
 func (m *Nameserver) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
+	var res []error
+
+	// validation for a type composition with ServerParams
+	if err := m.ServerParams.ContextValidate(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
+	if len(res) > 0 {
+		return errors.CompositeValidationError(res...)
+	}
 	return nil
 }
 

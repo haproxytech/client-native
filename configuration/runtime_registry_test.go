@@ -201,8 +201,8 @@ func parserCalls(t *testing.T, oldP, newP parser.Parser) []string {
 // runtimeCalls is parserCalls on rt.
 func runtimeCalls(t *testing.T, oldP, newP parser.Parser, rt *recordingRuntime) []string {
 	t.Helper()
-	steps, ok := runtimeSteps(registry, oldP, newP, nil)
-	if !ok {
+	steps, blocker := runtimeSteps(registry, oldP, newP, nil)
+	if blocker != nil {
 		return nil
 	}
 	for _, s := range steps {

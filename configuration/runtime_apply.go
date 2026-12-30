@@ -104,7 +104,10 @@ func (c *client) planRuntimeApply(transactionID, transactionFile string, version
 	if c.RuntimeApply == nil && c.OnCommit == nil {
 		return nil
 	}
-	res := options.CommitResult{TransactionID: transactionID, Version: version, Reload: true}
+	res := options.CommitResult{
+		TransactionID: transactionID, Version: version, Reload: true,
+		Blocker: &options.ReloadBlocker{Reason: options.BlockerNotAttempted},
+	}
 	var rt runtime.Runtime
 	var steps []step
 	func() {
@@ -117,13 +120,12 @@ func (c *client) planRuntimeApply(transactionID, transactionFile string, version
 		}
 		newP, err := c.GetParser(transactionID)
 		if err != nil {
-			res.Err = err
+			res.Err, res.Blocker = err, &options.ReloadBlocker{Reason: options.BlockerApplyFailed}
 			return
 		}
 		same := func() map[string]struct{} { return sameSectionsInFiles(c.ConfigurationFile, transactionFile) }
-		var ok bool
-		steps, ok = runtimeSteps(registry, c.parser, newP, same)
-		res.Reload = !ok
+		steps, res.Blocker = runtimeSteps(registry, c.parser, newP, same)
+		res.Reload = res.Blocker != nil
 	}()
 	return func() {
 		if !res.Reload {
@@ -132,6 +134,7 @@ func (c *client) planRuntimeApply(transactionID, transactionFile string, version
 				for _, s := range steps {
 					if err := s(rt); err != nil {
 						res.Reload, res.Err = true, err
+						res.Blocker = &options.ReloadBlocker{Reason: options.BlockerApplyFailed}
 						return
 					}
 				}
@@ -148,6 +151,7 @@ func (c *client) planRuntimeApply(transactionID, transactionFile string, version
 func recoverInto(res *options.CommitResult, stage string) {
 	if r := recover(); r != nil {
 		res.Reload, res.Err = true, fmt.Errorf("runtime apply %s panicked: %v", stage, r)
+		res.Blocker = &options.ReloadBlocker{Reason: options.BlockerApplyFailed}
 	}
 }
 
@@ -166,22 +170,22 @@ func sameSectionsInFiles(oldPath, newPath string) map[string]struct{} {
 }
 
 // runtimeSteps returns the runtime calls that turn a HAProxy running oldP into
-// one running newP. It returns false at the first difference reg has no entry
-// for; the caller must then reload. same, when not nil, is called at most once,
-// on reaching the first section type with more than prefilterMinSections
-// sections; the sections whose "type name" key it returns are known to be
-// textually identical and are not compared from then on.
-func runtimeSteps(reg runtimeRegistry, oldP, newP parser.Parser, same func() map[string]struct{}) ([]step, bool) {
+// one running newP. It returns a blocker at the first difference reg has no
+// entry for; the caller must then reload. same, when not nil, is called at
+// most once, on reaching the first section type with more than
+// prefilterMinSections sections; the sections whose "type name" key it returns
+// are known to be textually identical and are not compared from then on.
+func runtimeSteps(reg runtimeRegistry, oldP, newP parser.Parser, same func() map[string]struct{}) ([]step, *options.ReloadBlocker) {
 	types, ok := sectionTypes(oldP, newP)
 	if !ok {
-		return nil, false
+		return nil, &options.ReloadBlocker{Reason: options.BlockerStructure}
 	}
 	var steps []step
 	var skip map[string]struct{}
 	for _, t := range types {
 		names := sectionNames(oldP, t)
 		if !slices.Equal(names, sectionNames(newP, t)) {
-			return nil, false
+			return nil, &options.ReloadBlocker{Reason: options.BlockerSectionsChanged, Section: string(t)}
 		}
 		if same != nil && len(names) > prefilterMinSections {
 			skip, same = same(), nil
@@ -192,32 +196,38 @@ func runtimeSteps(reg runtimeRegistry, oldP, newP parser.Parser, same func() map
 					continue
 				}
 			}
-			more, ok := sectionSteps(reg, oldP, newP, t, name)
-			if !ok {
-				return nil, false
+			more, blocker := sectionSteps(reg, oldP, newP, t, name)
+			if blocker != nil {
+				return nil, blocker
 			}
 			steps = append(steps, more...)
 		}
 	}
-	return steps, true
+	return steps, nil
 }
 
 // sectionSteps returns the runtime calls for the differences of one section;
-// false means reload.
-func sectionSteps(reg runtimeRegistry, oldP, newP parser.Parser, t parser.Section, name string) ([]step, bool) {
+// a blocker means reload.
+func sectionSteps(reg runtimeRegistry, oldP, newP parser.Parser, t parser.Section, name string) ([]step, *options.ReloadBlocker) {
+	blocked := func(reason, keyword string) ([]step, *options.ReloadBlocker) {
+		return nil, &options.ReloadBlocker{Reason: reason, Section: string(t), Keyword: keyword}
+	}
 	// fn runs under both parser locks: it must not call the parsers.
 	var attrs []string
-	missing := false
+	var missing *string
 	ok := parser.DiffSection(oldP, newP, t, name, func(attr string) bool {
 		if _, found := reg[t][attr]; !found {
-			missing = true
+			missing = &attr
 			return false
 		}
 		attrs = append(attrs, attr)
 		return true
 	})
-	if !ok || missing {
-		return nil, false
+	if missing != nil {
+		return blocked(options.BlockerUnsupportedKeyword, *missing)
+	}
+	if !ok {
+		return blocked(options.BlockerStructure, "")
 	}
 	var steps []step
 	for _, attr := range attrs {
@@ -225,18 +235,23 @@ func sectionSteps(reg runtimeRegistry, oldP, newP parser.Parser, t parser.Sectio
 		e := reg[t][attr]
 		switch {
 		case e.object != nil:
-			more, ok = diffObject(e.object, oldP, newP, t, name)
+			var b *options.ReloadBlocker
+			if more, b = diffObject(e.object, oldP, newP, t, name); b != nil {
+				if b.Keyword != "" {
+					attr += ":" + b.Keyword
+				}
+				return blocked(b.Reason, attr)
+			}
 		case e.apply != nil:
-			more, ok = e.apply(change{section: name, old: getData(oldP, t, name, attr), new: getData(newP, t, name, attr)})
+			if more, ok = e.apply(change{section: name, old: getData(oldP, t, name, attr), new: getData(newP, t, name, attr)}); !ok {
+				return blocked(options.BlockerUnsupportedChange, attr)
+			}
 		default:
-			ok = false
-		}
-		if !ok {
-			return nil, false
+			return blocked(options.BlockerUnsupportedKeyword, attr)
 		}
 		steps = append(steps, more...)
 	}
-	return steps, true
+	return steps, nil
 }
 
 // sameSections returns the keys ("backend be1") of the sections whose text is
@@ -338,24 +353,30 @@ func getData(p parser.Parser, t parser.Section, section, attr string) common.Par
 }
 
 // diffObject returns the runtime steps that turn the object list of section
-// in oldP into the one in newP: removals, then changes, then additions.
-func diffObject(spec *objectSpec, oldP, newP parser.Parser, t parser.Section, section string) ([]step, bool) {
+// in oldP into the one in newP: removals, then changes, then additions. A
+// blocker means reload; its Keyword is the item option that needs it, if it is
+// a single one, and its Section is left to the caller.
+func diffObject(spec *objectSpec, oldP, newP parser.Parser, t parser.Section, section string) ([]step, *options.ReloadBlocker) {
+	blocked := func(reason, option string) ([]step, *options.ReloadBlocker) {
+		return nil, &options.ReloadBlocker{Reason: reason, Keyword: option}
+	}
+	const unsupported = options.BlockerUnsupportedChange
 	olds, err := spec.items(oldP, t, section)
 	if err != nil {
-		return nil, false
+		return blocked(options.BlockerStructure, "")
 	}
 	curs, err := spec.items(newP, t, section)
 	if err != nil {
-		return nil, false
+		return blocked(options.BlockerStructure, "")
 	}
 	oldIdx, okOld := indexItems(olds)
 	curIdx, okCur := indexItems(curs)
 	if !okOld || !okCur {
-		return nil, false
+		return blocked(options.BlockerStructure, "")
 	}
 
 	if !keptInOrder(curs, oldIdx) {
-		return nil, false
+		return blocked(unsupported, "")
 	}
 
 	var steps []step
@@ -365,7 +386,7 @@ func diffObject(spec *objectSpec, oldP, newP parser.Parser, t parser.Section, se
 	}
 	for _, old := range olds {
 		if _, kept := curIdx[old.name]; !kept && (spec.del == nil || !appendSteps(spec.del(section, old))) {
-			return nil, false
+			return blocked(unsupported, "")
 		}
 	}
 	for _, cur := range curs {
@@ -375,12 +396,15 @@ func diffObject(spec *objectSpec, oldP, newP parser.Parser, t parser.Section, se
 		}
 		changed := changedOptions(olds[i], cur)
 		if len(changed) == 0 {
-			return nil, false
+			return blocked(unsupported, "")
 		}
 		for _, name := range changed {
 			apply, found := spec.fields[name]
-			if !found || !appendSteps(apply(section, olds[i], cur)) {
-				return nil, false
+			if !found {
+				return blocked(options.BlockerUnsupportedKeyword, name)
+			}
+			if !appendSteps(apply(section, olds[i], cur)) {
+				return blocked(unsupported, name)
 			}
 		}
 	}
@@ -391,9 +415,9 @@ func diffObject(spec *objectSpec, oldP, newP parser.Parser, t parser.Section, se
 		}
 	}
 	if len(added) > 0 && (spec.add == nil || !appendSteps(spec.add(section, added))) {
-		return nil, false
+		return blocked(unsupported, "")
 	}
-	return steps, true
+	return steps, nil
 }
 
 // indexItems maps item names to their position; false on duplicate names.

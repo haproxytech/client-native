@@ -3452,6 +3452,7 @@ peers test
 resolvers test
   nameserver dns1 10.0.0.1:53
   nameserver dns1 10.0.0.1:53 # comment
+  nameserver dns1 10.0.0.1:53 interface lo
 
 traces test
   trace h1 sink buf1 level developer verbosity complete start now
@@ -4736,6 +4737,8 @@ var configTests = []configTest{{`  set-param name fmt if acl
 	{`  nameserver dns1 10.0.0.1:53
 `, 1},
 	{`  nameserver dns1 10.0.0.1:53 # comment
+`, 1},
+	{`  nameserver dns1 10.0.0.1:53 interface lo
 `, 1},
 	{`  use_backend test if TRUE
 `, 1},

@@ -140,6 +140,7 @@ func TestRuntimeCommitNilRuntime(t *testing.T) {
 	res := rec.one(t)
 	require.True(t, res.Reload)
 	require.NoError(t, res.Err)
+	require.Equal(t, &options.ReloadBlocker{Reason: options.BlockerNotAttempted}, res.Blocker)
 	require.Equal(t, tr.ID, res.TransactionID)
 	require.Equal(t, version, res.Version)
 }
@@ -156,6 +157,7 @@ func TestRuntimeCommitNoChange(t *testing.T) {
 	res := rec.one(t)
 	require.False(t, res.Reload)
 	require.NoError(t, res.Err)
+	require.Nil(t, res.Blocker)
 	require.Empty(t, l)
 }
 
@@ -222,6 +224,7 @@ func TestRuntimeCommitNoRegistryEntry(t *testing.T) {
 	res := rec.one(t)
 	require.True(t, res.Reload)
 	require.NoError(t, res.Err)
+	require.Equal(t, &options.ReloadBlocker{Reason: options.BlockerUnsupportedKeyword, Section: "backend", Keyword: "balance"}, res.Blocker)
 	require.Empty(t, l)
 }
 
@@ -237,6 +240,7 @@ func TestRuntimeCommitStepError(t *testing.T) {
 	res := rec.one(t)
 	require.True(t, res.Reload)
 	require.ErrorIs(t, res.Err, errStep)
+	require.Equal(t, &options.ReloadBlocker{Reason: options.BlockerApplyFailed}, res.Blocker)
 	require.Empty(t, l)
 	data, err := os.ReadFile(c.ConfigurationFile)
 	require.NoError(t, err)
@@ -254,6 +258,7 @@ func TestRuntimeCommitStepPanic(t *testing.T) {
 	res := rec.one(t)
 	require.True(t, res.Reload)
 	require.Error(t, res.Err)
+	require.Equal(t, &options.ReloadBlocker{Reason: options.BlockerApplyFailed}, res.Blocker)
 	require.Empty(t, l)
 }
 
@@ -265,6 +270,7 @@ func TestRuntimeCommitPlanningPanic(t *testing.T) {
 	res := rec.one(t)
 	require.True(t, res.Reload)
 	require.Error(t, res.Err)
+	require.Equal(t, &options.ReloadBlocker{Reason: options.BlockerApplyFailed}, res.Blocker)
 }
 
 func TestRuntimeCommitFailed(t *testing.T) {
@@ -348,8 +354,8 @@ func TestRuntimeCommitNonCanonicalFile(t *testing.T) {
 
 	cfg := strings.Replace(base, "10.0.5.0:8080 check weight 10", "10.0.5.0:8080 check weight 20", 1)
 	var want stepLog
-	steps, ok := runtimeSteps(testRuntimeRegistry(t, &want), newRuntimeApplyParser(t, base), newRuntimeApplyParser(t, cfg), nil)
-	require.True(t, ok)
+	steps, blocker := runtimeSteps(testRuntimeRegistry(t, &want), newRuntimeApplyParser(t, base), newRuntimeApplyParser(t, cfg), nil)
+	require.Nil(t, blocker)
 	runSteps(t, steps)
 	require.Equal(t, stepLog{"weight s0"}, want)
 

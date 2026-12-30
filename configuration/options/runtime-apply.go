@@ -28,6 +28,40 @@ type CommitResult struct {
 	// Err is why applying through the runtime API was abandoned, if it was.
 	// It is diagnostic only: the configuration file was written either way.
 	Err error
+	// Blocker is why the commit needs a reload; nil when Reload is false.
+	Blocker *ReloadBlocker
+}
+
+// Reasons a commit could not be applied through the runtime API.
+const (
+	// BlockerNotAttempted: no runtime was available, so nothing was compared.
+	BlockerNotAttempted = "not_attempted"
+	// BlockerSectionsChanged: a section of type Section was added or removed.
+	BlockerSectionsChanged = "sections_changed"
+	// BlockerUnsupportedKeyword: Keyword has no runtime equivalent.
+	BlockerUnsupportedKeyword = "unsupported_keyword"
+	// BlockerUnsupportedChange: Keyword has a runtime equivalent that cannot
+	// make this change.
+	BlockerUnsupportedChange = "unsupported_change"
+	// BlockerStructure: the two configurations could not be compared.
+	BlockerStructure = "structure"
+	// BlockerApplyFailed: comparing or a runtime command failed; Err is set.
+	BlockerApplyFailed = "apply_failed"
+)
+
+// ReloadBlocker is the first difference found that could not be applied
+// through the runtime API. The comparison stops there, so other differences of
+// the same commit that also need a reload are not reported, and section types
+// are compared in a fixed order (global and defaults first): counts by
+// keyword are a lower bound for the sections compared later.
+type ReloadBlocker struct {
+	// Reason is one of the Blocker constants.
+	Reason string
+	// Section is the section type ("backend"); empty when not tied to one.
+	Section string
+	// Keyword is the configuration keyword, or "server:<option>" for an option
+	// of a server line; empty when not tied to one.
+	Keyword string
 }
 
 type runtimeApply struct {
