@@ -138,6 +138,22 @@ millisec:
 	return itoa(ms) + string(Milli)
 }
 
+// SerializeTimeDefaultSeconds serializes a number of milliseconds for the options
+// that ParseTimeoutDefaultSeconds reads: without a unit, HAProxy takes them as seconds.
+func SerializeTimeDefaultSeconds(ms int64, preferredSuffix string) string {
+	switch TimeSuffix(preferredSuffix) {
+	case Nearest, Milli, Sec, Min, Hour:
+		return SerializeTime(ms, preferredSuffix)
+	case None:
+		fallthrough
+	default:
+		if ms%second == 0 {
+			return itoa(ms / second)
+		}
+		return itoa(ms) + string(Milli)
+	}
+}
+
 func itoa(n int64) string {
 	return strconv.FormatInt(n, 10)
 }

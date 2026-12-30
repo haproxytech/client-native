@@ -4320,7 +4320,11 @@ func serializeTuneSSLOptions(p parser.Parser, options *models.TuneSslOptions, co
 	if err := serializeBoolOption(p, "tune.ssl.ktls-unsafe", options.KtlsUnsafe); err != nil {
 		return err
 	}
-	if err := serializeTimeoutOption(p, "tune.ssl.lifetime", options.Lifetime, configOptions); err != nil {
+	var lifetime string
+	if options.Lifetime != nil {
+		lifetime = misc.SerializeTimeDefaultSeconds(*options.Lifetime, configOptions.PreferredTimeSuffix)
+	}
+	if err := serializeStringOption(p, "tune.ssl.lifetime", lifetime); err != nil {
 		return err
 	}
 	if err := serializeInt64POption(p, "tune.ssl.maxrecord", options.Maxrecord); err != nil {

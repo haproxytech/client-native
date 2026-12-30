@@ -2899,7 +2899,7 @@ func (s *SectionObject) statsOptions(field reflect.Value) error {
 	}
 	if opt.StatsRefreshDelay != nil {
 		s := &stats.Refresh{
-			Delay: misc.SerializeTime(*opt.StatsRefreshDelay, s.Options.PreferredTimeSuffix),
+			Delay: misc.SerializeTimeDefaultSeconds(*opt.StatsRefreshDelay, s.Options.PreferredTimeSuffix),
 		}
 		ss = append(ss, s)
 	}
@@ -3146,7 +3146,7 @@ func (s *SectionObject) clitcpkaIdle(field reflect.Value) error {
 		field = field.Elem()
 	}
 	v := field.Int()
-	str := misc.SerializeTime(v, s.Options.PreferredTimeSuffix)
+	str := misc.SerializeTimeDefaultSeconds(v, s.Options.PreferredTimeSuffix)
 	return s.set("clitcpka-idle", types.StringC{Value: str})
 }
 
@@ -3158,7 +3158,7 @@ func (s *SectionObject) clitcpkaIntvl(field reflect.Value) error {
 		field = field.Elem()
 	}
 	v := field.Int()
-	str := misc.SerializeTime(v, s.Options.PreferredTimeSuffix)
+	str := misc.SerializeTimeDefaultSeconds(v, s.Options.PreferredTimeSuffix)
 	return s.set("clitcpka-intvl", types.StringC{Value: str})
 }
 
@@ -3170,7 +3170,7 @@ func (s *SectionObject) srvtcpkaIdle(field reflect.Value) error {
 		field = field.Elem()
 	}
 	v := field.Int()
-	str := misc.SerializeTime(v, s.Options.PreferredTimeSuffix)
+	str := misc.SerializeTimeDefaultSeconds(v, s.Options.PreferredTimeSuffix)
 	return s.set("srvtcpka-idle", types.StringC{Value: str})
 }
 
@@ -3182,7 +3182,7 @@ func (s *SectionObject) srvtcpkaIntvl(field reflect.Value) error {
 		field = field.Elem()
 	}
 	v := field.Int()
-	str := misc.SerializeTime(v, s.Options.PreferredTimeSuffix)
+	str := misc.SerializeTimeDefaultSeconds(v, s.Options.PreferredTimeSuffix)
 	return s.set("srvtcpka-intvl", types.StringC{Value: str})
 }
 
